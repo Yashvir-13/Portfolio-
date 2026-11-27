@@ -1,0 +1,21 @@
+.spotlight {
+  position: relative;
+}
+
+.word {
+  display: inline-block;
+  transition: color 0.3s ease;
+}
+
+.wordReady {
+  opacity: 0.15;
+  will-change: opacity;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .spotlight,
+  .word,
+  .wordReady {
+    opacity: 1 !important;
+  }
+}
