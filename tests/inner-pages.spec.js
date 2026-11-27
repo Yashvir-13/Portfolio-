@@ -5,6 +5,7 @@ test.describe('Inner Pages 2.5D Interactions', () => {
     await page.goto('/photography', { waitUntil: 'domcontentloaded' });
     const firstTrigger = page.locator('[data-testid="photo-trigger"]').first();
     await expect(firstTrigger).toBeVisible();
+    await page.waitForTimeout(450);
 
     await firstTrigger.click();
     const modal = page.locator('[data-testid="lighttable-modal"]');
@@ -15,10 +16,10 @@ test.describe('Inner Pages 2.5D Interactions', () => {
   });
 
   test('/work swaps AmbientBackdrop plate when hovering an artifact', async ({ page }) => {
-    await page.goto('/work', { waitUntil: 'load' });
+    await page.goto('/work', { waitUntil: 'domcontentloaded' });
     const firstRow = page.locator('[data-testid="work-row"]').first();
     await expect(firstRow).toBeVisible();
-    await page.waitForTimeout(300);
+    await page.waitForTimeout(450);
 
     await firstRow.hover();
     await expect(page.locator('[data-testid="ambient-backdrop"] img')).toHaveCount(1);
