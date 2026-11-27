@@ -12,11 +12,31 @@
 
 /* SHOT 01 */
 .shot01 {
-  height: 100vh;
+  min-height: 100svh;
+  height: 100svh;
   display: flex;
   justify-content: center;
   align-items: center;
   text-align: center;
+  position: relative;
+}
+
+.shotNumeral {
+  position: absolute;
+  top: 8vh;
+  left: 4vw;
+  font-family: var(--font-serif);
+  font-size: clamp(7rem, 18vw, 15rem);
+  line-height: 0.85;
+  color: rgba(224, 221, 215, 0.038);
+  pointer-events: none;
+  user-select: none;
+  z-index: 0;
+}
+
+.heroScrollWrap {
+  position: relative;
+  z-index: 2;
 }
 
 .heroTitle {
@@ -73,11 +93,11 @@
 
 .shot02Meta {
   position: absolute;
-  bottom: 9vh;
-  left: 4vw;
+  bottom: 14vh;
+  left: 4.5vw;
   writing-mode: vertical-rl;
   transform: rotate(180deg);
-  opacity: 0.75;
+  opacity: 0.78;
 }
 
 /* SHOT 03 */
@@ -97,7 +117,7 @@
 
 /* SHOT 04 */
 .shot04 {
-  padding: 20vh 0;
+  padding: 18vh 0;
   position: relative;
 }
 
@@ -105,15 +125,20 @@
   display: block;
   position: relative;
   width: 100%;
-  height: 120vh;
+  height: 110vh;
+}
+
+.asteriaFrame {
+  position: absolute;
+  top: 8vh;
+  left: 4vw;
+  width: 64vw;
+  height: 86vh;
 }
 
 .asteriaVisual {
-  position: absolute;
-  top: 10vh;
-  left: -5vw;
-  width: 70vw;
-  height: 90vh;
+  width: 100%;
+  height: 100%;
   background-color: var(--surface);
   object-fit: cover;
   filter: grayscale(100%) brightness(0.9);
@@ -122,49 +147,103 @@
 }
 
 .workLink:hover .asteriaVisual {
-  filter: grayscale(0%) brightness(1.1);
+  filter: grayscale(0%) brightness(1.08);
   transform: scale(1.02) translateZ(0);
 }
 
 .asteriaTitle {
   position: absolute;
-  top: 40vh;
+  top: 38vh;
   right: 5vw;
   z-index: 10;
   color: var(--foreground);
-  text-shadow: 0 10px 40px rgba(0,0,0,0.8);
+  text-shadow: 0 12px 44px rgba(0, 0, 0, 0.85);
+  pointer-events: none;
 }
 
 .asteriaMeta {
   position: absolute;
-  bottom: 15vh;
+  bottom: 14vh;
   right: 5vw;
   display: flex;
   flex-direction: column;
   gap: 0.5rem;
   text-align: right;
-  opacity: 0.6;
+  opacity: 0.72;
+}
+
+.workHint {
+  margin-top: 0.75rem;
+  font-family: var(--font-mono);
+  font-size: 0.6rem;
+  letter-spacing: 0.2em;
+  color: var(--foreground);
+  opacity: 0.45;
+  transition: opacity 0.4s ease, transform 0.4s ease;
+}
+
+.workLink:hover .workHint {
+  opacity: 1;
+  transform: translateX(-4px);
 }
 
 /* SHOT 05 */
 .shot05 {
-  height: 80vh;
+  height: 75vh;
   display: flex;
   justify-content: center;
   align-items: center;
+  padding: 0 2rem;
 }
 
 /* SHOT 06 */
 .shot06 {
-  padding: 10vh 0;
+  padding: 10vh 4vw;
 }
 
 .cinemaLink {
   display: block;
   position: relative;
-  width: 100vw;
-  height: 100vh;
+  width: 100%;
+  height: 84vh;
   background-color: #030303;
+  overflow: hidden;
+}
+
+.cinemaFrameInner {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+
+.cinemaMatteTop,
+.cinemaMatteBottom {
+  position: absolute;
+  left: 0;
+  width: 100%;
+  height: 18%;
+  background: #0e0d0b;
+  z-index: 4;
+  pointer-events: none;
+}
+
+.cinemaMatteTop {
+  top: 0;
+  transform-origin: top center;
+}
+
+.cinemaMatteBottom {
+  bottom: 0;
+  transform-origin: bottom center;
+}
+
+.cinemaVignette {
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(ellipse at center, transparent 48%, rgba(14, 13, 11, 0.65) 100%);
+  z-index: 2;
+  pointer-events: none;
 }
 
 .cinemaStill {
@@ -183,22 +262,24 @@
 .cinemaOverlay {
   position: absolute;
   bottom: 5vh;
-  right: 5vw;
+  right: 4vw;
   text-align: right;
-  opacity: 1; 
+  opacity: 0.9;
+  z-index: 6;
   pointer-events: none;
 }
 
 .cinemaLink:hover .cinemaStill {
-  filter: grayscale(0%) brightness(1.1);
+  filter: grayscale(0%) brightness(1.08);
   transform: scale(1.02) translateZ(0);
 }
 
 /* SHOT 07 */
 .shot07 {
-  padding: 40vh 5vw;
+  padding: 36vh 5vw;
   display: flex;
   justify-content: flex-start;
+  background: radial-gradient(circle at 22% 50%, rgba(115, 38, 38, 0.08), transparent 55%);
 }
 
 .poetryBlock {
@@ -277,12 +358,24 @@
   flex-direction: column;
   gap: 2rem;
   max-width: 1200px;
-  opacity: 0.7;
-  transition: opacity 0.5s ease;
+  opacity: 0.78;
+  transition: opacity 0.45s ease, transform 0.45s ease;
+}
+
+.shot09:has(.noteItem:hover) .noteItem:not(:hover) {
+  opacity: 0.3;
+}
+
+.noteDivider {
+  width: 100%;
+  height: 1px;
+  background: linear-gradient(to right, rgba(224, 221, 215, 0.28), transparent 80%);
+  transform-origin: left center;
 }
 
 .noteItem:hover {
   opacity: 1;
+  transform: translateX(8px);
 }
 
 /* SHOT 10 */
@@ -425,13 +518,18 @@
     position: relative;
   }
 
-  .asteriaVisual {
+  .asteriaFrame {
     position: relative;
     top: auto;
     left: auto;
     width: 100%;
     height: auto;
     aspect-ratio: 16/9;
+  }
+
+  .asteriaVisual {
+    width: 100%;
+    height: 100%;
   }
 
   .asteriaTitle {
@@ -466,11 +564,23 @@
     gap: 1rem;
   }
 
-  .cinemaStill {
+  .cinemaMatteTop,
+  .cinemaMatteBottom {
+    display: none;
+  }
+
+  .cinemaFrameInner {
     position: relative;
+    inset: auto;
     width: 100%;
     height: auto;
     aspect-ratio: 16/9;
+  }
+
+  .cinemaStill {
+    position: relative;
+    width: 100%;
+    height: 100%;
   }
 
   .cinemaOverlay {

@@ -4,7 +4,10 @@ import { useEffect, useRef } from 'react';
 import Link from 'next/link';
 import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
+import { setAmbientBackdrop } from './AmbientBackdrop';
 import BrushReveal from './BrushReveal';
+import DecodeText from './DecodeText';
+import SpotlightText from './SpotlightText';
 import TactileFrame from './TactileFrame';
 import styles from '@/app/page.module.css';
 
@@ -17,8 +20,11 @@ function isVideoUrl(url) {
 }
 
 /**
- * HomeShowcase — Client choreography layer for the Living Archive Home page.
- * Preserves every CMS artifact, photograph, and signature phrase intact.
+ * HomeShowcase — Pure 2.5D editorial cinema choreography for the Living Archive.
+ * Three depth planes:
+ *  Plane 1 (Background): AmbientBackdrop dimmed photography + oversized low-contrast numerals
+ *  Plane 2 (Midground): Framed photography/cinema stills in pointer-reactive TactileFrame
+ *  Plane 3 (Foreground): Monumental serif typography, SpotlightText, BrushReveal, DecodeText
  */
 export default function HomeShowcase({
   photo0Image,
@@ -38,22 +44,98 @@ export default function HomeShowcase({
   activeNotYet,
 }) {
   const rootRef = useRef(null);
-  const heroTitleRef = useRef(null);
+  const heroScrollRef = useRef(null);
+  const heroPointerRef = useRef(null);
   const scrollCueRef = useRef(null);
   const shot02MediaRef = useRef(null);
   const shot02MetaRef = useRef(null);
+  const asteriaTitleRef = useRef(null);
+  const matteTopRef = useRef(null);
+  const matteBottomRef = useRef(null);
+  const photoLeftRef = useRef(null);
+  const photoRightRef = useRef(null);
+
+  useEffect(() => {
+    setAmbientBackdrop({ src: photo0Image, opacity: 0.22 });
+    return () => setAmbientBackdrop({ src: null, opacity: 0 });
+  }, [photo0Image]);
 
   useEffect(() => {
     const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-    if (prefersReducedMotion) return undefined;
+    const finePointer = window.matchMedia('(pointer: fine)').matches;
+
+    let removePointer = null;
+    if (!prefersReducedMotion && finePointer && heroPointerRef.current) {
+      const xTo = gsap.quickTo(heroPointerRef.current, 'x', { duration: 0.85, ease: 'power3.out' });
+      const yTo = gsap.quickTo(heroPointerRef.current, 'y', { duration: 0.85, ease: 'power3.out' });
+      const onMove = (e) => {
+        const nx = e.clientX / Math.max(1, window.innerWidth) - 0.5;
+        const ny = e.clientY / Math.max(1, window.innerHeight) - 0.5;
+        xTo(nx * 18);
+        yTo(ny * 12);
+      };
+      window.addEventListener('pointermove', onMove, { passive: true });
+      removePointer = () => window.removeEventListener('pointermove', onMove);
+    }
+
+    if (prefersReducedMotion) {
+      return () => {
+        if (removePointer) removePointer();
+      };
+    }
 
     const ctx = gsap.context(() => {
-      // SHOT 01: Monumental YASHVIR recedes & scales subtly into the darkroom on scroll
-      if (heroTitleRef.current) {
-        gsap.to(heroTitleRef.current, {
-          yPercent: -14,
-          scale: 1.07,
-          opacity: 0.22,
+      const mm = gsap.matchMedia();
+
+      // AmbientBackdrop crossfades across shots
+      ScrollTrigger.create({
+        trigger: `.${styles.shot01}`,
+        start: 'top center',
+        end: 'bottom top',
+        onEnter: () => setAmbientBackdrop({ src: photo0Image, opacity: 0.22 }),
+        onEnterBack: () => setAmbientBackdrop({ src: photo0Image, opacity: 0.22 }),
+      });
+      ScrollTrigger.create({
+        trigger: `.${styles.shot02}`,
+        start: 'top 65%',
+        end: 'bottom top',
+        onEnter: () => setAmbientBackdrop({ src: photo0Image, opacity: 0.13 }),
+        onEnterBack: () => setAmbientBackdrop({ src: photo0Image, opacity: 0.13 }),
+      });
+      ScrollTrigger.create({
+        trigger: `.${styles.shot04}`,
+        start: 'top 65%',
+        end: 'bottom top',
+        onEnter: () => setAmbientBackdrop({ src: projectImage, opacity: 0.15 }),
+        onEnterBack: () => setAmbientBackdrop({ src: projectImage, opacity: 0.15 }),
+      });
+      ScrollTrigger.create({
+        trigger: `.${styles.shot06}`,
+        start: 'top 65%',
+        end: 'bottom top',
+        onEnter: () => setAmbientBackdrop({ src: filmImage, opacity: 0.15 }),
+        onEnterBack: () => setAmbientBackdrop({ src: filmImage, opacity: 0.15 }),
+      });
+      ScrollTrigger.create({
+        trigger: `.${styles.shot08}`,
+        start: 'top 65%',
+        end: 'bottom top',
+        onEnter: () => setAmbientBackdrop({ src: photo1Image, opacity: 0.14 }),
+        onEnterBack: () => setAmbientBackdrop({ src: photo1Image, opacity: 0.14 }),
+      });
+      ScrollTrigger.create({
+        trigger: `.${styles.footer}`,
+        start: 'top 80%',
+        onEnter: () => setAmbientBackdrop({ src: null, opacity: 0 }),
+        onLeaveBack: () => setAmbientBackdrop({ src: photo1Image, opacity: 0.12 }),
+      });
+
+      // SHOT 01: Monumental YASHVIR rises and softens into the darkroom on scroll
+      if (heroScrollRef.current) {
+        gsap.to(heroScrollRef.current, {
+          yPercent: -15,
+          scale: 1.06,
+          opacity: 0.2,
           ease: 'none',
           scrollTrigger: {
             trigger: `.${styles.shot01}`,
@@ -72,11 +154,29 @@ export default function HomeShowcase({
           scrollTrigger: {
             trigger: `.${styles.shot01}`,
             start: 'top top',
-            end: '30% top',
+            end: '28% top',
             scrub: true,
           },
         });
       }
+
+      // Background numeral slow parallax drift
+      rootRef.current?.querySelectorAll(`.${styles.shotNumeral}`).forEach((num) => {
+        gsap.fromTo(
+          num,
+          { y: -35 },
+          {
+            y: 55,
+            ease: 'none',
+            scrollTrigger: {
+              trigger: num.parentElement,
+              start: 'top bottom',
+              end: 'bottom top',
+              scrub: 1,
+            },
+          }
+        );
+      });
 
       // SHOT 02: Darkroom developer exposure scrub on hero photograph
       if (shot02MediaRef.current) {
@@ -84,11 +184,11 @@ export default function HomeShowcase({
           shot02MediaRef.current,
           {
             scale: 1.07,
-            filter: 'grayscale(100%) contrast(1.22) brightness(0.62)',
+            filter: 'grayscale(100%) contrast(1.22) brightness(0.58)',
           },
           {
             scale: 1,
-            filter: 'grayscale(45%) contrast(1.06) brightness(0.94)',
+            filter: 'grayscale(40%) contrast(1.06) brightness(0.95)',
             ease: 'none',
             scrollTrigger: {
               trigger: `.${styles.shot02}`,
@@ -103,11 +203,11 @@ export default function HomeShowcase({
       if (shot02MetaRef.current) {
         gsap.fromTo(
           shot02MetaRef.current,
-          { opacity: 0.12, y: 20 },
+          { opacity: 0.15, y: 20 },
           {
-            opacity: 0.62,
+            opacity: 0.78,
             y: 0,
-            duration: 1.1,
+            duration: 1,
             ease: 'power2.out',
             scrollTrigger: {
               trigger: `.${styles.shot02}`,
@@ -117,26 +217,144 @@ export default function HomeShowcase({
           }
         );
       }
+
+      // Desktop parallax plane splits (Shot 04 title + Shot 08 dual-speed contact sheet)
+      mm.add('(min-width: 769px)', () => {
+        if (asteriaTitleRef.current) {
+          gsap.fromTo(
+            asteriaTitleRef.current,
+            { y: 55 },
+            {
+              y: -55,
+              ease: 'none',
+              scrollTrigger: {
+                trigger: `.${styles.shot04}`,
+                start: 'top bottom',
+                end: 'bottom top',
+                scrub: 0.9,
+              },
+            }
+          );
+        }
+
+        if (photoLeftRef.current && photoRightRef.current) {
+          gsap.fromTo(
+            photoLeftRef.current,
+            { y: 42 },
+            {
+              y: -48,
+              ease: 'none',
+              scrollTrigger: {
+                trigger: `.${styles.shot08}`,
+                start: 'top bottom',
+                end: 'bottom top',
+                scrub: 0.9,
+              },
+            }
+          );
+          gsap.fromTo(
+            photoRightRef.current,
+            { y: -38 },
+            {
+              y: 54,
+              ease: 'none',
+              scrollTrigger: {
+                trigger: `.${styles.shot08}`,
+                start: 'top bottom',
+                end: 'bottom top',
+                scrub: 0.9,
+              },
+            }
+          );
+        }
+      });
+
+      // SHOT 06: 2.39:1 Widescreen Cinema letterbox mattes breathe open on scroll
+      if (matteTopRef.current && matteBottomRef.current) {
+        gsap.fromTo(
+          [matteTopRef.current, matteBottomRef.current],
+          { scaleY: 1 },
+          {
+            scaleY: 0.34,
+            ease: 'none',
+            scrollTrigger: {
+              trigger: `.${styles.shot06}`,
+              start: 'top 85%',
+              end: 'center center',
+              scrub: 0.85,
+            },
+          }
+        );
+      }
+
+      // SHOT 09: Staggered 1px hairline rules draw left-to-right
+      const dividers = rootRef.current?.querySelectorAll(`.${styles.noteDivider}`);
+      if (dividers?.length) {
+        dividers.forEach((rule) => {
+          gsap.fromTo(
+            rule,
+            { scaleX: 0 },
+            {
+              scaleX: 1,
+              duration: 1.05,
+              ease: 'power2.out',
+              scrollTrigger: {
+                trigger: rule,
+                start: 'top 86%',
+                once: true,
+              },
+            }
+          );
+        });
+      }
+
+      // SHOT 10: Marginalia stagger reveal
+      const notYetItems = rootRef.current?.querySelectorAll(`.${styles.notYetItem}`);
+      if (notYetItems?.length) {
+        gsap.fromTo(
+          notYetItems,
+          { opacity: 0.15, y: 24 },
+          {
+            opacity: 1,
+            y: 0,
+            duration: 0.9,
+            stagger: 0.16,
+            ease: 'power2.out',
+            scrollTrigger: {
+              trigger: `.${styles.shot10}`,
+              start: 'top 80%',
+              once: true,
+            },
+          }
+        );
+      }
     }, rootRef);
 
-    return () => ctx.revert();
-  }, []);
+    return () => {
+      ctx.revert();
+      if (removePointer) removePointer();
+    };
+  }, [photo0Image, projectImage, filmImage, photo1Image]);
 
   return (
     <div ref={rootRef} className={styles.container}>
       {/* SHOT 01 — OPENING ROOM */}
       <section className={styles.shot01}>
-        <h1 ref={heroTitleRef} className={`${styles.heroTitle} text-hero fade-in`}>
-          YASHVIR
-        </h1>
+        <span className={styles.shotNumeral} aria-hidden="true">01</span>
+        <div ref={heroScrollRef} className={styles.heroScrollWrap}>
+          <div ref={heroPointerRef}>
+            <h1 className={`${styles.heroTitle} text-hero fade-in`}>YASHVIR</h1>
+          </div>
+        </div>
         <span ref={scrollCueRef} className={`${styles.scrollCue} text-meta`}>
-          02:17 AM / ENTER ARCHIVE
+          <DecodeText text="02:17 AM / ENTER ARCHIVE" />
         </span>
       </section>
 
       {/* SHOT 02 — HUGE PHOTOGRAPH */}
       <section className={styles.shot02}>
-        <TactileFrame className={styles.shot02Frame} intensity={3.5}>
+        <span className={styles.shotNumeral} aria-hidden="true">02</span>
+        <TactileFrame className={styles.shot02Frame} intensity={3.5} shift={16}>
           {isVideoUrl(photo0Image) ? (
             <video
               ref={shot02MediaRef}
@@ -157,72 +375,83 @@ export default function HomeShowcase({
           )}
         </TactileFrame>
         <span ref={shot02MetaRef} className={`${styles.shot02Meta} text-mono`}>
-          02:17 AM / UNKNOWN / 2026
+          <DecodeText text="02:17 AM / UNKNOWN / 2026" />
         </span>
       </section>
 
       {/* SHOT 03 — STATEMENT */}
       <section className={styles.shot03}>
-        <BrushReveal as="p" className={styles.statement}>
-          If any of this makes sense,
-          <br />
-          let me know.
-        </BrushReveal>
+        <SpotlightText
+          text={'If any of this makes sense,\nlet me know.'}
+          className={styles.statement}
+        />
       </section>
 
       {/* SHOT 04 — SELECTED WORK */}
       <section className={styles.shot04}>
+        <span className={styles.shotNumeral} aria-hidden="true">04</span>
         <Link href={`/work/${activeProject.slug}`} className={styles.workLink}>
-          {isVideoUrl(projectImage) ? (
-            <video
-              src={projectImage}
-              className={`${styles.asteriaVisual} reveal-image cinematic-image`}
-              autoPlay
-              muted
-              loop
-              playsInline
-            />
-          ) : (
-            <img
-              src={projectImage}
-              className={`${styles.asteriaVisual} reveal-image cinematic-image`}
-              alt={activeProject.title}
-            />
-          )}
-          <h2 className={`${styles.asteriaTitle} text-hero fade-in`}>
+          <TactileFrame className={styles.asteriaFrame} intensity={3.8} shift={14}>
+            {isVideoUrl(projectImage) ? (
+              <video
+                src={projectImage}
+                className={`${styles.asteriaVisual} cinematic-image`}
+                autoPlay
+                muted
+                loop
+                playsInline
+              />
+            ) : (
+              <img
+                src={projectImage}
+                className={`${styles.asteriaVisual} cinematic-image`}
+                alt={activeProject.title}
+              />
+            )}
+          </TactileFrame>
+          <h2 ref={asteriaTitleRef} className={`${styles.asteriaTitle} text-hero`}>
             {activeProject.title.toUpperCase()}
           </h2>
           <div className={styles.asteriaMeta}>
             <span className="text-mono">{activeProject.category}</span>
             <span className="text-mono">{activeProject.year}</span>
+            <span className={styles.workHint}>VIEW ARTIFACT →</span>
           </div>
         </Link>
       </section>
 
       {/* SHOT 05 — INTERRUPTION */}
       <section className={styles.shot05}>
-        <p className="interruption drift-up">Anyway, here we are.</p>
+        <BrushReveal as="p" className="interruption">
+          Anyway, here we are.
+        </BrushReveal>
       </section>
 
       {/* SHOT 06 — CINEMA */}
       <section className={styles.shot06}>
+        <span className={styles.shotNumeral} aria-hidden="true">06</span>
         <Link href={`/films/${activeFilm.slug}`} className={styles.cinemaLink}>
-          {isVideoUrl(filmImage) ? (
-            <video
-              src={filmImage}
-              className={`${styles.cinemaStill} reveal-image cinematic-image`}
-              autoPlay
-              muted
-              loop
-              playsInline
-            />
-          ) : (
-            <img
-              src={filmImage}
-              className={`${styles.cinemaStill} reveal-image cinematic-image`}
-              alt={activeFilm.title}
-            />
-          )}
+          <div ref={matteTopRef} className={styles.cinemaMatteTop} aria-hidden="true" />
+          <TactileFrame className={styles.cinemaFrameInner} intensity={2} shift={10}>
+            {isVideoUrl(filmImage) ? (
+              <video
+                src={filmImage}
+                className={`${styles.cinemaStill} cinematic-image`}
+                autoPlay
+                muted
+                loop
+                playsInline
+              />
+            ) : (
+              <img
+                src={filmImage}
+                className={`${styles.cinemaStill} cinematic-image`}
+                alt={activeFilm.title}
+              />
+            )}
+          </TactileFrame>
+          <div className={styles.cinemaVignette} aria-hidden="true" />
+          <div ref={matteBottomRef} className={styles.cinemaMatteBottom} aria-hidden="true" />
           <div className={styles.cinemaOverlay}>
             <span className="text-meta">
               FILM / {activeFilm.duration} / {activeFilm.year}
@@ -234,7 +463,7 @@ export default function HomeShowcase({
       {/* SHOT 07 — WRITING */}
       <section className={styles.shot07}>
         <Link href={`/writing/${activePoem.slug}`} className={styles.poetryBlock}>
-          <p className="text-title drift-up">{activePoem.preview}</p>
+          <SpotlightText text={activePoem.preview} className="text-title" />
           <span className={`${styles.poetryMeta} text-meta`}>
             WRITING / {activePoem.kind} / {activePoem.year}
           </span>
@@ -243,45 +472,48 @@ export default function HomeShowcase({
 
       {/* SHOT 08 — PHOTOGRAPHY */}
       <section className={styles.shot08}>
+        <span className={styles.shotNumeral} aria-hidden="true">08</span>
         <div className={styles.contactSheet}>
-          <div className={styles.photoLeft}>
-            {isVideoUrl(photo1Image) ? (
-              <video
-                src={photo1Image}
-                className={`${styles.photoPlaceholder} reveal-image cinematic-image`}
-                autoPlay
-                muted
-                loop
-                playsInline
-              />
-            ) : (
-              <img
-                src={photo1Image}
-                className={`${styles.photoPlaceholder} reveal-image cinematic-image`}
-                alt={photo1Title}
-              />
-            )}
+          <div ref={photoLeftRef} className={styles.photoLeft}>
+            <TactileFrame intensity={3.5} shift={14}>
+              {isVideoUrl(photo1Image) ? (
+                <video
+                  src={photo1Image}
+                  className={`${styles.photoPlaceholder} cinematic-image`}
+                  autoPlay
+                  muted
+                  loop
+                  playsInline
+                />
+              ) : (
+                <img
+                  src={photo1Image}
+                  className={`${styles.photoPlaceholder} cinematic-image`}
+                  alt={photo1Title}
+                />
+              )}
+            </TactileFrame>
             <span className="text-meta">{photo1Location} / 02:17</span>
           </div>
-          <div className={styles.photoRight}>
-            {isVideoUrl(photo2Image) ? (
-              <video
-                src={photo2Image}
-                className={`${styles.photoPlaceholderTall} reveal-image cinematic-image`}
-                style={{ animationDelay: '0.2s' }}
-                autoPlay
-                muted
-                loop
-                playsInline
-              />
-            ) : (
-              <img
-                src={photo2Image}
-                className={`${styles.photoPlaceholderTall} reveal-image cinematic-image`}
-                style={{ animationDelay: '0.2s' }}
-                alt={photo2Title}
-              />
-            )}
+          <div ref={photoRightRef} className={styles.photoRight}>
+            <TactileFrame intensity={3.5} shift={14}>
+              {isVideoUrl(photo2Image) ? (
+                <video
+                  src={photo2Image}
+                  className={`${styles.photoPlaceholderTall} cinematic-image`}
+                  autoPlay
+                  muted
+                  loop
+                  playsInline
+                />
+              ) : (
+                <img
+                  src={photo2Image}
+                  className={`${styles.photoPlaceholderTall} cinematic-image`}
+                  alt={photo2Title}
+                />
+              )}
+            </TactileFrame>
             <span className="text-meta">{photo2Location} / UNKNOWN</span>
           </div>
         </div>
@@ -290,12 +522,11 @@ export default function HomeShowcase({
       {/* SHOT 09 — NOTES */}
       {activeNotes.length > 0 && (
         <section className={styles.shot09}>
-          {activeNotes.map((note, idx) => (
+          {activeNotes.map((note) => (
             <Link key={note.slug} href={`/notes/${note.slug}`} className={styles.noteItem}>
+              <div className={styles.noteDivider} aria-hidden="true" />
               <span className="text-meta">NOTE / {note.title.toUpperCase()}</span>
-              <p className="text-title drift-up" style={{ animationDelay: `${idx * 0.1}s` }}>
-                {note.body || ''}
-              </p>
+              <p className="text-title">{note.body || ''}</p>
             </Link>
           ))}
         </section>
@@ -312,7 +543,7 @@ export default function HomeShowcase({
                   {item.title.toUpperCase()}
                 </h4>
                 <span className="text-meta">
-                  {item.unfinishedType} / {item.year}
+                  <DecodeText text={`${item.unfinishedType} / ${item.year}`} />
                 </span>
                 <p className={styles.notYetDesc}>{item.excerpt}</p>
               </div>
@@ -323,7 +554,9 @@ export default function HomeShowcase({
 
       {/* FOOTER */}
       <footer className={styles.footer}>
-        <p className={styles.footerStatement}>that&apos;s about it.</p>
+        <BrushReveal as="p" className={styles.footerStatement}>
+          that&apos;s about it.
+        </BrushReveal>
         <div className={styles.footerNav}>
           <a
             href="https://github.com/Yashvir-13"
