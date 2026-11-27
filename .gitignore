@@ -42,3 +42,5 @@ next-env.d.ts
 .neon
 
 .superpowers/
+/test-results/
+/playwright-report/
