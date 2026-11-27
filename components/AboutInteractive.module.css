@@ -1,0 +1,110 @@
+.keywordBtn {
+  background: none;
+  border: none;
+  padding: 0 0.1em;
+  margin: 0;
+  font-family: var(--font-serif);
+  font-style: italic;
+  font-size: inherit;
+  line-height: inherit;
+  color: var(--foreground);
+  border-bottom: 1px solid rgba(224, 221, 215, 0.35);
+  cursor: pointer;
+  transition: color 0.3s ease, border-color 0.3s ease;
+}
+
+.keywordBtn:hover,
+.keywordBtn:focus-visible,
+.keywordActive {
+  color: #ffffff;
+  border-bottom-color: #ffffff;
+}
+
+.proseDimmed p {
+  opacity: 0.4;
+  transition: opacity 0.35s ease;
+}
+
+.proseNormal p {
+  transition: opacity 0.35s ease;
+}
+
+.keywordStrip {
+  grid-column: 2 / 6;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem 1.25rem;
+  margin-top: 2rem;
+  z-index: 2;
+}
+
+.keywordPill {
+  background: none;
+  border: 1px solid rgba(224, 221, 215, 0.2);
+  color: var(--muted);
+  font-family: var(--font-mono);
+  font-size: 0.6rem;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  padding: 0.35rem 0.7rem;
+  cursor: pointer;
+  transition: color 0.25s ease, border-color 0.25s ease;
+}
+
+.keywordPill:hover,
+.keywordPill:focus-visible {
+  color: var(--foreground);
+  border-color: var(--foreground);
+}
+
+.contactDeck {
+  position: fixed;
+  right: 5vw;
+  top: 28vh;
+  display: flex;
+  gap: 1.25rem;
+  pointer-events: none;
+  z-index: 25;
+}
+
+.contactCard {
+  width: 190px;
+  background: #141311;
+  border: 1px solid rgba(224, 221, 215, 0.16);
+  padding: 0.45rem;
+  box-shadow: 0 24px 60px rgba(0, 0, 0, 0.75);
+}
+
+.contactImg {
+  width: 100%;
+  aspect-ratio: 4/5;
+  object-fit: cover;
+  display: block;
+  filter: grayscale(40%) contrast(1.08);
+}
+
+.contactLabel {
+  display: block;
+  margin-top: 0.45rem;
+  font-family: var(--font-mono);
+  font-size: 0.5rem;
+  letter-spacing: 0.14em;
+  color: var(--muted);
+  text-transform: uppercase;
+}
+
+@media (max-width: 1024px) {
+  .contactDeck {
+    display: none;
+  }
+  .keywordStrip {
+    order: 3;
+    margin-left: 5vw;
+  }
+}
+
+@media (max-width: 768px) {
+  .keywordStrip {
+    margin-left: 0;
+  }
+}

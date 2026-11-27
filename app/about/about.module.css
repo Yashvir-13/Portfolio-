@@ -1,7 +1,7 @@
 .container {
   padding: 10vh 0 20vh;
-  width: 100vw;
-  overflow: hidden;
+  width: 100%;
+  overflow-x: clip;
 }
 
 .topMeta {
@@ -64,7 +64,6 @@
   margin-bottom: 12vh;
   z-index: 2;
   position: relative;
-  pointer-events: none;
 }
 
 .intro::selection {

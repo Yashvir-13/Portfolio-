@@ -50,7 +50,11 @@
   border-top: 1px solid var(--border);
   text-decoration: none;
   color: inherit;
-  transition: border-color 0.4s ease;
+  transition: border-color 0.4s ease, opacity 0.45s ease;
+}
+
+.projectList:has(.projectItem:hover) .projectItem:not(:hover) {
+  opacity: 0.34;
 }
 
 .projectItem:last-child {

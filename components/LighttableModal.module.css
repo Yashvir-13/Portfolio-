@@ -1,0 +1,113 @@
+.overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 100;
+  background: rgba(10, 9, 8, 0.94);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  padding: 2rem 3.5rem 2.5rem;
+}
+
+.topBar {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  color: var(--muted);
+}
+
+.closeBtn {
+  background: none;
+  border: 1px solid rgba(224, 221, 215, 0.22);
+  color: var(--foreground);
+  font-family: var(--font-mono);
+  font-size: 0.65rem;
+  letter-spacing: 0.15em;
+  padding: 0.45rem 0.9rem;
+  cursor: pointer;
+  transition: border-color 0.25s ease, background-color 0.25s ease;
+}
+
+.closeBtn:hover {
+  border-color: var(--foreground);
+  background: rgba(224, 221, 215, 0.08);
+}
+
+.stage {
+  position: relative;
+  flex: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 0;
+  padding: 1.5rem 0;
+}
+
+.image {
+  max-width: 86vw;
+  max-height: 70vh;
+  width: auto;
+  height: auto;
+  object-fit: contain;
+  box-shadow: 0 24px 80px rgba(0, 0, 0, 0.85);
+}
+
+.bottomBar {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-end;
+  gap: 2rem;
+  border-top: 1px solid rgba(224, 221, 215, 0.14);
+  padding-top: 1.25rem;
+}
+
+.captionWrap {
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+}
+
+.captionTitle {
+  font-family: var(--font-serif);
+  font-size: 1.35rem;
+  color: var(--foreground);
+  margin: 0;
+}
+
+.navControls {
+  display: flex;
+  gap: 0.75rem;
+}
+
+.navBtn {
+  background: none;
+  border: 1px solid rgba(224, 221, 215, 0.2);
+  color: var(--foreground);
+  font-family: var(--font-mono);
+  font-size: 0.65rem;
+  letter-spacing: 0.15em;
+  padding: 0.45rem 0.9rem;
+  cursor: pointer;
+  transition: border-color 0.25s ease, opacity 0.25s ease;
+}
+
+.navBtn:hover {
+  border-color: var(--foreground);
+}
+
+@media (max-width: 768px) {
+  .overlay {
+    padding: 1.25rem;
+  }
+  .image {
+    max-width: 94vw;
+    max-height: 62vh;
+  }
+  .bottomBar {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 1rem;
+  }
+}
