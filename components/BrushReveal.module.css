@@ -1,0 +1,35 @@
+.brush {
+  --reveal-p: 130%;
+  position: relative;
+  display: block;
+}
+
+.brushReady {
+  --reveal-p: 0%;
+  opacity: 0.08;
+  transform: translateY(14px);
+  -webkit-mask-image: linear-gradient(
+    102deg,
+    #000 calc(var(--reveal-p) - 28%),
+    rgba(0, 0, 0, 0.55) calc(var(--reveal-p) - 12%),
+    transparent var(--reveal-p)
+  );
+  mask-image: linear-gradient(
+    102deg,
+    #000 calc(var(--reveal-p) - 28%),
+    rgba(0, 0, 0, 0.55) calc(var(--reveal-p) - 12%),
+    transparent var(--reveal-p)
+  );
+  will-change: opacity, transform;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .brush,
+  .brushReady {
+    --reveal-p: 130% !important;
+    opacity: 1 !important;
+    transform: none !important;
+    -webkit-mask-image: none !important;
+    mask-image: none !important;
+  }
+}
