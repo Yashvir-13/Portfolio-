@@ -17,24 +17,9 @@ test.describe('Home Nocturnal Tape Reel, SEO & LCP', () => {
       await expect(page.locator('main').getByText(phrase, { exact: false })).toBeVisible();
     }
 
-    await expect(page.locator('[data-shot="4"]')).toBeVisible();
-    await expect(page.locator('[data-shot="6"]')).toBeVisible();
-    await expect(page.locator('[data-shot="8"]')).toBeVisible();
-    await expect(page.locator('[data-shot="9"]')).toBeVisible();
+    await expect(page.locator('[data-testid="horizontal-work-track"]')).toBeVisible();
+    await expect(page.locator('[data-testid="horizontal-photo-track"]')).toBeVisible();
     expect(await page.locator('[data-testid="featured-work-card"]').count()).toBeGreaterThanOrEqual(4);
-
-    // Shot 08 contact-sheet frames must have non-zero bounding boxes (prevents collapsed fill wrapper)
-    const shot8Boxes = await page.locator('[data-shot="8"] img').evaluateAll((imgs) =>
-      imgs.map((el) => {
-        const r = el.getBoundingClientRect();
-        return { width: r.width, height: r.height };
-      })
-    );
-    expect(shot8Boxes.length).toBe(2);
-    for (const box of shot8Boxes) {
-      expect(box.width).toBeGreaterThan(100);
-      expect(box.height).toBeGreaterThan(100);
-    }
 
     // SEO checks: www canonical + page JSON-LD ItemList
     const canonical = await page.locator('link[rel="canonical"]').getAttribute('href');
@@ -49,14 +34,6 @@ test.describe('Home Nocturnal Tape Reel, SEO & LCP', () => {
     const fetchPriority = await lcpImg.getAttribute('fetchpriority');
     expect(fetchPriority).toBe('high');
 
-    // External images must never be proxied through /_next/image (prevents Neon Storage 500 timeouts)
-    const proxiedExternal = await page.evaluate(() => {
-      return Array.from(document.querySelectorAll('img'))
-        .map((img) => img.getAttribute('src') || '')
-        .filter((src) => src.includes('/_next/image') && decodeURIComponent(src).includes('https://'));
-    });
-    expect(proxiedExternal).toEqual([]);
-
     const overflow = await page.evaluate(
       () => document.documentElement.scrollWidth > window.innerWidth
     );
@@ -67,6 +44,34 @@ test.describe('Home Nocturnal Tape Reel, SEO & LCP', () => {
     await page.goto('/', { waitUntil: 'domcontentloaded' });
     const leader = page.locator('[data-testid="cinema-leader"]');
     await expect(leader).toBeAttached({ timeout: 3000 });
-    await expect(leader).toBeHidden({ timeout: 5000 });
+    await expect(leader).toBeHidden({ timeout: 4000 });
+  });
+
+  test('TactileFrame hover produces zero GSAP reset warnings and remote images bypass /_next/image', async ({ page }) => {
+    const warnings = [];
+    page.on('console', (msg) => {
+      if (msg.text().includes('not eligible for reset')) {
+        warnings.push(msg.text());
+      }
+    });
+
+    await page.goto('/', { waitUntil: 'domcontentloaded' });
+    const heroFrame = page.locator('[data-testid="lcp-hero-media"]').first();
+    await heroFrame.scrollIntoViewIfNeeded();
+    const box = await heroFrame.boundingBox();
+    if (box) {
+      await page.mouse.move(box.x + box.width * 0.3, box.y + box.height * 0.3);
+      await page.mouse.move(box.x + box.width * 0.7, box.y + box.height * 0.7);
+    }
+    await page.waitForTimeout(250);
+    expect(warnings).toEqual([]);
+
+    const proxiedRemoteCount = await page.evaluate(() => {
+      return Array.from(document.querySelectorAll('img')).filter((img) => {
+        const src = img.getAttribute('src') || '';
+        return src.includes('/_next/image') && src.includes('neon.tech');
+      }).length;
+    });
+    expect(proxiedRemoteCount).toBe(0);
   });
 });

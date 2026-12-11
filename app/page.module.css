@@ -5,12 +5,7 @@
   background-color: #000000;
 }
 
-.shot01, .shot02, .shot03, .shot04, .shot05, .shot06, .shot07, .shot08, .shot09, .shot10 {
-  position: relative;
-  width: 100%;
-}
-
-/* SHOT 01 */
+/* MOVEMENT I */
 .shot01 {
   min-height: 100svh;
   height: 100svh;
@@ -18,6 +13,7 @@
   justify-content: center;
   align-items: center;
   text-align: center;
+  position: relative;
 }
 
 .shotNumeral {
@@ -27,7 +23,7 @@
   font-family: var(--font-serif);
   font-size: clamp(7rem, 18vw, 15rem);
   line-height: 0.85;
-  color: rgba(224, 221, 215, 0.038);
+  color: rgba(224, 221, 215, 0.04);
   pointer-events: none;
   user-select: none;
   z-index: 0;
@@ -58,9 +54,8 @@
   pointer-events: none;
 }
 
-/* SHOT 02 */
 .shot02 {
-  min-height: 105svh;
+  min-height: 110vh;
   display: flex;
   position: relative;
   margin-top: 6vh;
@@ -71,7 +66,7 @@
   top: 6vh;
   right: 4vw;
   width: 76vw;
-  height: 84svh;
+  height: 86vh;
 }
 
 .shot02Image {
@@ -96,9 +91,8 @@
   opacity: 0.78;
 }
 
-/* SHOT 03 */
 .shot03 {
-  padding: 24vh 8vw;
+  padding: 24vh 8vw 28vh;
   display: flex;
   justify-content: flex-end;
 }
@@ -111,327 +105,233 @@
   max-width: 1120px;
 }
 
-/* SHOT 04 — VERTICAL SELECTED WORK SEQUENCE */
-.shot04 {
-  padding: 16vh 0 12vh;
+/* HORIZONTAL REELS (MOVEMENT II & III) */
+.horizontalSection {
   position: relative;
-}
-
-.workList {
+  min-height: 100vh;
+  width: 100%;
+  overflow: hidden;
   display: flex;
   flex-direction: column;
-  gap: 20vh;
+  justify-content: center;
+  padding: 5rem 0 4rem;
 }
 
-.workShowcase {
-  display: block;
+.trackHeader {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 0 4vw;
+  margin-bottom: 2.5rem;
+  color: var(--muted);
+}
+
+.horizontalTrack,
+.horizontalTrackReverse {
+  display: flex;
+  align-items: center;
+  gap: 8vw;
+  padding: 0 12vw;
+  width: max-content;
+  will-change: transform;
+}
+
+.workCard {
+  flex: 0 0 44vw;
+  max-width: 640px;
+}
+
+.workCardLink {
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+}
+
+.workCardFrame {
   position: relative;
   width: 100%;
-  height: 102svh;
-  min-height: 620px;
+  aspect-ratio: 16 / 10;
+  background: var(--surface);
+  margin-bottom: 0.5rem;
 }
 
-.workFrame {
-  position: absolute;
-  top: 6vh;
-  left: 4vw;
-  width: 62vw;
-  height: min(82svh, 760px);
-}
-
-.workShowcaseAlt .workFrame {
-  left: auto;
-  right: 4vw;
-}
-
-.workVisual {
+.cardMedia {
   width: 100%;
   height: 100%;
-  background-color: var(--surface);
   object-fit: cover;
-  filter: grayscale(100%) brightness(0.9);
-  transition: transform 1.2s cubic-bezier(0.2, 1, 0.2, 1), filter 1.2s ease;
+  display: block;
 }
 
-.workShowcase:hover .workVisual {
-  filter: grayscale(0%) brightness(1.08);
+.cardMetaRow {
+  display: flex;
+  gap: 1.5rem;
+  flex-wrap: wrap;
 }
 
-.workTitleWrap {
-  position: absolute;
-  top: 34vh;
-  right: 5vw;
-  max-width: 52vw;
-  text-align: right;
-  z-index: 10;
-  pointer-events: none;
-}
-
-.workShowcaseAlt .workTitleWrap {
-  right: auto;
-  left: 5vw;
-  text-align: left;
-}
-
-.workTitle {
+.cardTitle {
+  font-family: var(--font-serif);
+  font-size: clamp(2rem, 3.6vw, 3.2rem);
+  line-height: 1.05;
+  letter-spacing: -0.02em;
+  margin: 0;
   color: var(--foreground);
-  font-size: clamp(2.8rem, 7vw, 7.5rem);
-  line-height: 0.92;
-  letter-spacing: -0.04em;
-  text-shadow: 0 12px 44px rgba(0, 0, 0, 0.92);
+}
+
+.cardExcerpt {
+  font-size: 0.95rem;
+  line-height: 1.65;
+  color: var(--muted);
+  max-width: 48ch;
   margin: 0;
 }
 
-.workMeta {
-  position: absolute;
-  bottom: 10vh;
-  right: 5vw;
-  max-width: 34ch;
-  display: flex;
-  flex-direction: column;
-  gap: 0.45rem;
-  text-align: right;
-  opacity: 0.78;
-}
-
-.workShowcaseAlt .workMeta {
-  right: auto;
-  left: 5vw;
-  text-align: left;
-}
-
-.workExcerpt {
-  font-size: 0.88rem;
-  line-height: 1.5;
-  color: var(--muted);
-  margin: 0.25rem 0 0;
-  display: -webkit-box;
-  -webkit-line-clamp: 2;
-  -webkit-box-orient: vertical;
-  overflow: hidden;
-}
-
-.workHint {
-  margin-top: 0.5rem;
+.cardHint {
   font-family: var(--font-mono);
   font-size: 0.6rem;
-  letter-spacing: 0.2em;
+  letter-spacing: 0.18em;
   color: var(--foreground);
   opacity: 0.55;
-  transition: opacity 0.4s ease, transform 0.4s ease;
+  transition: opacity 0.3s ease, transform 0.3s ease;
 }
 
-.workShowcase:hover .workHint {
+.workCardLink:hover .cardHint {
   opacity: 1;
-  transform: translateX(-4px);
+  transform: translateX(6px);
 }
 
-.workShowcaseAlt:hover .workHint {
-  transform: translateX(4px);
-}
-
-/* SHOT 05 */
-.shot05 {
-  height: 70vh;
+.interruptionPanel {
+  flex: 0 0 48vw;
   display: flex;
   justify-content: center;
   align-items: center;
-  padding: 0 2rem;
+  padding: 0 4vw;
 }
 
-/* SHOT 06 */
-.shot06 {
-  padding: 10vh 4vw;
+.cinemaCard {
+  flex: 0 0 56vw;
+  max-width: 820px;
 }
 
-.cinemaLink {
-  display: block;
+.cinemaCardLink {
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+}
+
+.cinemaLetterbox {
   position: relative;
   width: 100%;
-  height: min(84svh, 760px);
-  background-color: #030303;
+  aspect-ratio: 16 / 9;
+  background: #000000;
   overflow: hidden;
 }
 
-.cinemaFrameInner {
-  position: absolute;
-  inset: 0;
+.cinemaInnerFrame {
+  position: relative;
   width: 100%;
   height: 100%;
 }
 
-.cinemaMatteTop,
-.cinemaMatteBottom {
+.letterboxTop,
+.letterboxBottom {
   position: absolute;
   left: 0;
   width: 100%;
-  height: 18%;
+  height: 11%;
   background: #000000;
   z-index: 4;
   pointer-events: none;
 }
 
-.cinemaMatteTop {
+.letterboxTop {
   top: 0;
-  transform-origin: top center;
 }
 
-.cinemaMatteBottom {
+.letterboxBottom {
   bottom: 0;
-  transform-origin: bottom center;
 }
 
-.cinemaVignette {
-  position: absolute;
-  inset: 0;
-  background: radial-gradient(ellipse at center, transparent 48%, rgba(14, 13, 11, 0.65) 100%);
-  z-index: 2;
-  pointer-events: none;
+.writingPanel {
+  flex: 0 0 52vw;
+  max-width: 760px;
 }
 
-.cinemaStill {
-  position: absolute;
-  top: 0;
-  left: 0;
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-  filter: grayscale(100%) brightness(0.9);
-  transition: transform 1.2s cubic-bezier(0.2, 1, 0.2, 1), filter 1.2s ease, opacity 1s ease;
-}
-
-.cinemaOverlay {
-  position: absolute;
-  bottom: 5vh;
-  right: 4vw;
-  text-align: right;
-  opacity: 0.9;
-  z-index: 6;
-  pointer-events: none;
-}
-
-.cinemaLink:hover .cinemaStill {
-  filter: grayscale(0%) brightness(1.08);
-}
-
-/* SHOT 07 */
-.shot07 {
-  padding: 30vh 5vw;
-  display: flex;
-  justify-content: flex-start;
-}
-
-.poetryBlock {
-  display: block;
-  max-width: 1200px;
-}
-
-.poetryMeta {
-  display: block;
-  margin-top: 3.5rem;
-  opacity: 0.55;
-}
-
-/* SHOT 08 */
-.shot08 {
-  padding: 26vh 5vw;
-}
-
-.contactSheet {
+.writingLink {
   display: flex;
   flex-direction: column;
-  gap: 15vh;
+  gap: 2.5rem;
 }
 
-.photoLeft {
-  width: 60vw;
-  align-self: flex-start;
+.writingExcerpt {
+  font-family: var(--font-serif);
+  font-size: clamp(2rem, 3.8vw, 3.6rem);
+  line-height: 1.15;
+  color: var(--foreground);
+  margin: 0;
 }
 
-.photoRight {
-  width: 40vw;
-  align-self: flex-end;
-  margin-right: 10vw;
+/* MOVEMENT III CARDS */
+.photoCardWide {
+  flex: 0 0 48vw;
+  max-width: 700px;
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
 }
 
-.photoLeftFrame {
+.photoCardWideFrame {
   position: relative;
   width: 100%;
-  aspect-ratio: 16 / 9;
-  background-color: var(--surface);
-  margin-bottom: 1.5rem;
+  aspect-ratio: 16 / 10;
+  background: var(--surface);
 }
 
-.photoRightFrame {
+.photoCardTall {
+  flex: 0 0 32vw;
+  max-width: 460px;
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+}
+
+.photoCardTallFrame {
   position: relative;
   width: 100%;
   aspect-ratio: 3 / 4;
-  background-color: var(--surface);
-  margin-bottom: 1.5rem;
+  background: var(--surface);
 }
 
-.photoPlaceholder {
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-  display: block;
-  filter: grayscale(100%) brightness(0.9);
-  transition: transform 1.2s cubic-bezier(0.2, 1, 0.2, 1), filter 1.2s ease;
-}
-
-.photoPlaceholderTall {
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-  display: block;
-  filter: grayscale(100%) brightness(0.9);
-  transition: transform 1.2s cubic-bezier(0.2, 1, 0.2, 1), filter 1.2s ease;
-}
-
-.photoLeft:hover .photoPlaceholder,
-.photoRight:hover .photoPlaceholderTall {
-  filter: grayscale(0%) brightness(1.1);
-}
-
-/* SHOT 09 */
-.shot09 {
-  padding: 32vh 5vw;
+.noteCard {
+  flex: 0 0 44vw;
+  max-width: 640px;
   display: flex;
   flex-direction: column;
-  gap: 24vh;
+  gap: 1.5rem;
+  border-top: 1px solid var(--border);
+  padding-top: 2rem;
+  opacity: 0.8;
+  transition: opacity 0.35s ease;
 }
 
-.noteItem {
-  display: flex;
-  flex-direction: column;
-  gap: 2rem;
-  max-width: 1200px;
-  opacity: 0.85;
-  transition: opacity 0.45s ease, transform 0.45s ease;
-}
-
-.shot09:has(.noteItem:hover) .noteItem:not(:hover) {
-  opacity: 0.35;
-}
-
-.noteDivider {
-  width: 100%;
-  height: 1px;
-  background: linear-gradient(to right, rgba(224, 221, 215, 0.28), transparent 80%);
-  transform-origin: left center;
-}
-
-.noteItem:hover {
+.noteCard:hover {
   opacity: 1;
-  transform: translateX(8px);
 }
 
-/* SHOT 10 */
+.noteCardText {
+  font-family: var(--font-serif);
+  font-size: clamp(1.8rem, 3.2vw, 3rem);
+  line-height: 1.18;
+  color: var(--foreground);
+  margin: 0;
+}
+
+/* MOVEMENT IV — NOT YET & FOOTER */
 .shot10 {
   padding: 28vh 5vw 16vh;
   display: grid;
   grid-template-columns: 1fr 3fr;
   gap: 5vw;
+  border-top: 1px solid var(--border);
 }
 
 .notYetLabel {
@@ -456,13 +356,12 @@
 .notYetDesc {
   font-family: var(--font-serif);
   font-style: italic;
-  font-size: 1.45rem;
+  font-size: 1.4rem;
   color: var(--muted);
 }
 
-/* FOOTER */
 .footer {
-  padding: 18vh 5vw 6.5rem;
+  padding: 18vh 5vw 6vh;
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -471,7 +370,7 @@
 
 .footerStatement {
   font-family: var(--font-serif);
-  font-size: 1.55rem;
+  font-size: 1.6rem;
   font-style: italic;
   color: var(--muted);
 }
@@ -481,7 +380,7 @@
   flex-wrap: wrap;
   justify-content: center;
   gap: 2.5rem;
-  opacity: 0.58;
+  opacity: 0.6;
 }
 
 .footerNav a:hover {
@@ -493,7 +392,6 @@
     min-height: 100svh;
     height: 100svh;
   }
-
   .shot10 {
     grid-template-columns: 1fr;
     gap: 4rem;
@@ -549,131 +447,46 @@
     max-width: 100%;
   }
 
-  .shot04 {
-    padding: 4rem 1.25rem;
+  .horizontalSection {
+    min-height: auto;
+    padding: 4rem 0;
   }
 
-  .workList {
-    gap: 5rem;
-  }
-
-  .workShowcase,
-  .workShowcaseAlt {
-    height: auto;
-    min-height: 0;
-    display: flex;
-    flex-direction: column;
-    gap: 1.15rem;
-  }
-
-  .workFrame,
-  .workShowcaseAlt .workFrame {
-    position: relative;
-    top: auto;
-    left: auto;
-    right: auto;
-    width: 100%;
-    height: auto;
-    aspect-ratio: 16 / 9;
-  }
-
-  .workTitleWrap,
-  .workShowcaseAlt .workTitleWrap {
-    position: static;
-    max-width: none;
-    text-align: left;
-  }
-
-  .workTitle {
-    font-size: clamp(2.1rem, 8.5vw, 3.6rem);
-    line-height: 0.96;
-  }
-
-  .workMeta,
-  .workShowcaseAlt .workMeta {
-    position: static;
-    max-width: none;
-    text-align: left;
-    opacity: 0.82;
-  }
-
-  .shot05 {
-    height: 40vh;
+  .trackHeader {
     padding: 0 1.25rem;
-    text-align: center;
+    margin-bottom: 1.5rem;
   }
 
-  .shot06 {
-    padding: 4rem 1.25rem;
-  }
-
-  .cinemaLink {
-    height: auto;
-    display: flex;
-    flex-direction: column;
-    gap: 1rem;
-  }
-
-  .cinemaMatteTop,
-  .cinemaMatteBottom {
-    display: none;
-  }
-
-  .cinemaFrameInner {
-    position: relative;
-    inset: auto;
+  .horizontalTrack,
+  .horizontalTrackReverse {
     width: 100%;
-    height: auto;
-    aspect-ratio: 16 / 9;
+    padding: 0 1.25rem;
+    gap: 1.5rem;
+    overflow-x: auto;
+    scroll-snap-type: x mandatory;
+    -webkit-overflow-scrolling: touch;
   }
 
-  .cinemaStill {
-    position: relative;
+  .horizontalTrackReverse .photoCardWide {
+    order: 1;
+  }
+  .horizontalTrackReverse .photoCardTall {
+    order: 2;
+  }
+  .horizontalTrackReverse .noteCard {
+    order: 3;
   }
 
-  .cinemaOverlay {
-    position: static;
-    opacity: 0.8;
-  }
-
-  .shot07 {
-    padding: 8vh 1.25rem;
-  }
-
-  .shot08 {
-    padding: 6vh 1.25rem;
-  }
-
-  .contactSheet {
-    flex-direction: column;
-    gap: 3.5rem;
-  }
-
-  .photoLeft,
-  .photoRight {
-    width: 100%;
-    margin: 0;
-  }
-
-  .photoLeftFrame,
-  .photoRightFrame {
-    aspect-ratio: 4 / 5;
-    margin-bottom: 1rem;
-  }
-
-  .photoPlaceholder,
-  .photoPlaceholderTall {
-    width: 100%;
-    height: 100%;
-  }
-
-  .shot09 {
-    padding: 8vh 1.25rem;
-    gap: 5vh;
-  }
-
-  .noteItem {
-    gap: 1rem;
+  .workCard,
+  .interruptionPanel,
+  .cinemaCard,
+  .writingPanel,
+  .photoCardWide,
+  .photoCardTall,
+  .noteCard {
+    flex: 0 0 84vw;
+    max-width: none;
+    scroll-snap-align: start;
   }
 
   .shot10 {
@@ -686,12 +499,11 @@
   }
 
   .footer {
-    padding: 8vh 1.25rem 5.5rem;
+    padding: 8vh 1.25rem 4vh;
     gap: 2.5rem;
   }
 
   .footerNav {
     gap: 1.5rem;
-    opacity: 0.72;
   }
 }

@@ -1,9 +1,12 @@
 import Image from 'next/image';
 
+function isLocalOptimizable(src) {
+  return Boolean(src && src.startsWith('/'));
+}
+
 /**
- * ArchiveMedia — Serves local `/images/*` assets via Next/Image (AVIF/WebP + responsive sizes)
- * and renders external CDN URLs (Neon Storage, YouTube, Drive) directly via <img> so
- * Next's server-side optimizer never times out on remote fetches.
+ * ArchiveMedia — Optimizes local `/images/*` via Next/Image (AVIF/WebP + responsive sizes)
+ * while loading remote CMS/S3 URLs directly in the browser to avoid server proxy timeouts.
  */
 export default function ArchiveMedia({
   src,
@@ -21,7 +24,6 @@ export default function ArchiveMedia({
         ref={mediaRef}
         src={src}
         className={className}
-        style={{ position: 'absolute', inset: 0, width: '100%', height: '100%', objectFit: 'cover' }}
         autoPlay
         muted
         loop
@@ -31,7 +33,7 @@ export default function ArchiveMedia({
     );
   }
 
-  if (src.startsWith('/')) {
+  if (isLocalOptimizable(src)) {
     return (
       <Image
         ref={mediaRef}
@@ -56,7 +58,7 @@ export default function ArchiveMedia({
       loading={isLcp ? 'eager' : 'lazy'}
       decoding={isLcp ? 'sync' : 'async'}
       className={className}
-      style={{ position: 'absolute', inset: 0, width: '100%', height: '100%', objectFit: 'cover' }}
+      style={{ width: '100%', height: '100%', objectFit: 'cover', display: 'block' }}
     />
   );
 }

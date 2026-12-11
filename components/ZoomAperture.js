@@ -10,8 +10,9 @@ if (typeof window !== 'undefined') {
 }
 
 /**
- * ZoomAperture — Cinema dolly-in & pull-back wrapper driven by ScrollTrigger.
- * Supports vertical scroll and horizontal ScrollTrigger containerAnimation (both R->L and L->R).
+ * ZoomAperture — Cinema dolly-in, pull-back, and horizontal windowed parallax wrapper.
+ * Adds differential `xPercent` pan whenever `containerAnimation` is provided so images visibly
+ * glide inside their frames during horizontal scroll tracks.
  */
 export default function ZoomAperture({
   children,
@@ -38,52 +39,66 @@ export default function ZoomAperture({
         scrub: 0.75,
       };
 
-      const hStart = reverse ? 'right left' : 'left right';
-      const hEnd = reverse ? 'left right' : 'right left';
+      const startPos = containerAnimation
+        ? reverse
+          ? 'right left'
+          : 'left right'
+        : 'top bottom';
+      const endPos = containerAnimation
+        ? reverse
+          ? 'left right'
+          : 'right left'
+        : 'bottom top';
+
+      const panOffset = containerAnimation ? (reverse ? -9 : 9) : 0;
 
       if (mode === 'pullback') {
         gsap.fromTo(
           track,
           {
             scale: 1.28,
+            xPercent: containerAnimation ? -panOffset * 0.6 : 0,
             clipPath: 'inset(9% 6% 9% 6%)',
           },
           {
-            scale: 1,
+            scale: 1.04,
+            xPercent: containerAnimation ? panOffset * 0.6 : 0,
             clipPath: 'inset(0% 0% 0% 0%)',
             ease: 'none',
             scrollTrigger: {
               ...triggerBase,
-              start: containerAnimation ? (reverse ? 'right 5%' : 'left 95%') : 'top 92%',
-              end: containerAnimation ? (reverse ? 'right 65%' : 'left 35%') : 'center center',
+              start: containerAnimation ? (reverse ? 'right 5%' : 'left 96%') : 'top 92%',
+              end: containerAnimation ? (reverse ? 'left 75%' : 'left 35%') : 'center center',
             },
           }
         );
       } else if (mode === 'counter-zoom') {
         gsap.fromTo(
           track,
-          { scale: 1.18 },
+          { scale: 1.2, xPercent: containerAnimation ? panOffset : 0 },
           {
-            scale: 0.9,
+            scale: 0.96,
+            xPercent: containerAnimation ? -panOffset : 0,
             ease: 'none',
             scrollTrigger: {
               ...triggerBase,
-              start: containerAnimation ? hStart : 'top bottom',
-              end: containerAnimation ? hEnd : 'bottom top',
+              start: startPos,
+              end: endPos,
             },
           }
         );
       } else {
         gsap.fromTo(
           track,
-          { scale: 0.86 },
+          { scale: 0.94, xPercent: containerAnimation ? -panOffset : 0 },
           {
-            scale: 1.15,
+            scale: 1.18,
+            xPercent: containerAnimation ? panOffset : 0,
             ease: 'none',
             scrollTrigger: {
               ...triggerBase,
-              start: containerAnimation ? hStart : 'top bottom',
-              end: containerAnimation ? hEnd : 'bottom top',
+              start: startPos,
+              end: endPos,
             },
           }
         );
