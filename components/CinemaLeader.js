@@ -22,18 +22,18 @@ export default function CinemaLeader() {
       return undefined;
     }
 
-    const stepMs = 175;
+    const stepMs = 150;
     const interval = window.setInterval(() => {
       setFrameIdx((prev) => (prev < FRAMES.length - 1 ? prev + 1 : prev));
     }, stepMs);
 
     const dismissTimer = window.setTimeout(() => {
       setDismissed(true);
-    }, 950);
+    }, 760);
 
     const unmountTimer = window.setTimeout(() => {
       setUnmounted(true);
-    }, 1550);
+    }, 1220);
 
     const dismissNow = () => setDismissed(true);
     const onKey = (e) => {
@@ -72,6 +72,7 @@ export default function CinemaLeader() {
       </div>
 
       <div className={styles.centerFrame}>
+        <span className={styles.diamondMark} aria-hidden="true" />
         <span className={styles.mark}>ARCHIVE</span>
         <div className={styles.crosshair}>
           <span className={styles.progress} />

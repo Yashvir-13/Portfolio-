@@ -1,6 +1,10 @@
 .frame {
   position: relative;
   transform-style: preserve-3d;
+  transform: perspective(1100px)
+    translate3d(var(--tx, 0px), var(--ty, 0px), 0)
+    rotateX(var(--rx, 0deg))
+    rotateY(var(--ry, 0deg));
   will-change: transform;
 }
 
@@ -12,7 +16,7 @@
   transition: opacity 0.45s ease;
   background: radial-gradient(
     circle at var(--gx, 50%) var(--gy, 50%),
-    rgba(224, 221, 215, 0.13) 0%,
+    rgba(224, 221, 215, 0.14) 0%,
     rgba(115, 38, 38, 0.05) 30%,
     transparent 64%
   );

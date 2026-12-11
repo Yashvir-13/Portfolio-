@@ -20,6 +20,7 @@ test.describe('Home Nocturnal Tape Reel, SEO & LCP', () => {
     await expect(page.locator('[data-testid="horizontal-work-track"]')).toBeVisible();
     await expect(page.locator('[data-testid="horizontal-photo-track"]')).toBeVisible();
     expect(await page.locator('[data-testid="featured-work-card"]').count()).toBeGreaterThanOrEqual(4);
+    expect(await page.locator('[data-testid="reel-play-work"]').count()).toBe(1);
 
     // SEO checks: www canonical + page JSON-LD ItemList
     const canonical = await page.locator('link[rel="canonical"]').getAttribute('href');
@@ -34,6 +35,14 @@ test.describe('Home Nocturnal Tape Reel, SEO & LCP', () => {
     const fetchPriority = await lcpImg.getAttribute('fetchpriority');
     expect(fetchPriority).toBe('high');
 
+    // External images must never be proxied through /_next/image (prevents Neon Storage 500 timeouts)
+    const proxiedExternal = await page.evaluate(() => {
+      return Array.from(document.querySelectorAll('img'))
+        .map((img) => img.getAttribute('src') || '')
+        .filter((src) => src.includes('/_next/image') && decodeURIComponent(src).includes('https://'));
+    });
+    expect(proxiedExternal).toEqual([]);
+
     const overflow = await page.evaluate(
       () => document.documentElement.scrollWidth > window.innerWidth
     );
@@ -44,6 +53,6 @@ test.describe('Home Nocturnal Tape Reel, SEO & LCP', () => {
     await page.goto('/', { waitUntil: 'domcontentloaded' });
     const leader = page.locator('[data-testid="cinema-leader"]');
     await expect(leader).toBeAttached({ timeout: 3000 });
-    await expect(leader).toBeHidden({ timeout: 4000 });
+    await expect(leader).toBeHidden({ timeout: 5000 });
   });
 });

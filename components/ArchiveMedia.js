@@ -1,27 +1,9 @@
 import Image from 'next/image';
 
-const ALLOWED_IMAGE_HOSTS = [
-  'img.youtube.com',
-  'i.ytimg.com',
-  'avatars.githubusercontent.com',
-  'raw.githubusercontent.com',
-];
-
-function isOptimizableImage(src) {
-  if (!src) return false;
-  if (src.startsWith('/')) return true;
-  try {
-    const host = new URL(src).hostname;
-    return host.endsWith('.neon.tech') || ALLOWED_IMAGE_HOSTS.includes(host);
-  } catch {
-    return false;
-  }
-}
-
 /**
- * ArchiveMedia — Serves local & whitelisted images via Next/Image (AVIF/WebP + responsive sizes)
- * with explicit LCP prioritization (`isLcp` -> fetchPriority="high", eager), and falls back safely
- * for external CMS URLs or videos.
+ * ArchiveMedia — Serves local `/images/*` assets via Next/Image (AVIF/WebP + responsive sizes)
+ * and renders external CDN URLs (Neon Storage, YouTube, Drive) directly via <img> so
+ * Next's server-side optimizer never times out on remote fetches.
  */
 export default function ArchiveMedia({
   src,
@@ -39,6 +21,7 @@ export default function ArchiveMedia({
         ref={mediaRef}
         src={src}
         className={className}
+        style={{ position: 'absolute', inset: 0, width: '100%', height: '100%', objectFit: 'cover' }}
         autoPlay
         muted
         loop
@@ -48,7 +31,7 @@ export default function ArchiveMedia({
     );
   }
 
-  if (isOptimizableImage(src)) {
+  if (src.startsWith('/')) {
     return (
       <Image
         ref={mediaRef}
@@ -73,6 +56,7 @@ export default function ArchiveMedia({
       loading={isLcp ? 'eager' : 'lazy'}
       decoding={isLcp ? 'sync' : 'async'}
       className={className}
+      style={{ position: 'absolute', inset: 0, width: '100%', height: '100%', objectFit: 'cover' }}
     />
   );
 }

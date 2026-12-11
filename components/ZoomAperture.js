@@ -11,13 +11,14 @@ if (typeof window !== 'undefined') {
 
 /**
  * ZoomAperture — Cinema dolly-in & pull-back wrapper driven by ScrollTrigger.
- * Supports vertical scroll and horizontal ScrollTrigger containerAnimation.
+ * Supports vertical scroll and horizontal ScrollTrigger containerAnimation (both R->L and L->R).
  */
 export default function ZoomAperture({
   children,
   className = '',
   mode = 'dolly-in',
   containerAnimation = null,
+  reverse = false,
 }) {
   const outerRef = useRef(null);
   const trackRef = useRef(null);
@@ -37,6 +38,9 @@ export default function ZoomAperture({
         scrub: 0.75,
       };
 
+      const hStart = reverse ? 'right left' : 'left right';
+      const hEnd = reverse ? 'left right' : 'right left';
+
       if (mode === 'pullback') {
         gsap.fromTo(
           track,
@@ -50,8 +54,8 @@ export default function ZoomAperture({
             ease: 'none',
             scrollTrigger: {
               ...triggerBase,
-              start: containerAnimation ? 'left 96%' : 'top 92%',
-              end: containerAnimation ? 'left 35%' : 'center center',
+              start: containerAnimation ? (reverse ? 'right 5%' : 'left 95%') : 'top 92%',
+              end: containerAnimation ? (reverse ? 'right 65%' : 'left 35%') : 'center center',
             },
           }
         );
@@ -64,8 +68,8 @@ export default function ZoomAperture({
             ease: 'none',
             scrollTrigger: {
               ...triggerBase,
-              start: containerAnimation ? 'left right' : 'top bottom',
-              end: containerAnimation ? 'right left' : 'bottom top',
+              start: containerAnimation ? hStart : 'top bottom',
+              end: containerAnimation ? hEnd : 'bottom top',
             },
           }
         );
@@ -78,8 +82,8 @@ export default function ZoomAperture({
             ease: 'none',
             scrollTrigger: {
               ...triggerBase,
-              start: containerAnimation ? 'left right' : 'top bottom',
-              end: containerAnimation ? 'right left' : 'bottom top',
+              start: containerAnimation ? hStart : 'top bottom',
+              end: containerAnimation ? hEnd : 'bottom top',
             },
           }
         );
@@ -87,7 +91,7 @@ export default function ZoomAperture({
     }, outerRef);
 
     return () => ctx.revert();
-  }, [mode, containerAnimation]);
+  }, [mode, containerAnimation, reverse]);
 
   return (
     <div

@@ -12,6 +12,8 @@ if (typeof window !== 'undefined') {
 /**
  * ScrubType — Reversible scroll-scrubbed character/word reveal.
  * Characters write/fade in as you scroll down and vanish in exact reverse as you scroll up.
+ * Set `reverse={true}` inside Left-to-Right horizontal containerAnimations so bounds trigger
+ * cleanly while the element enters from the left and sits centered in the viewport.
  */
 export default function ScrubType({
   text = '',
@@ -19,8 +21,9 @@ export default function ScrubType({
   className = '',
   splitBy = 'chars',
   containerAnimation = null,
-  start = 'top 92%',
-  end = 'top 42%',
+  reverse = false,
+  start = 'top 94%',
+  end = 'top 66%',
 }) {
   const ref = useRef(null);
 
@@ -32,28 +35,39 @@ export default function ScrubType({
     const glyphs = el.querySelectorAll(`.${styles.glyph}`);
     if (!glyphs.length || prefersReducedMotion) return undefined;
 
+    const triggerStart = containerAnimation
+      ? reverse
+        ? 'right 4%'
+        : 'left 92%'
+      : start;
+    const triggerEnd = containerAnimation
+      ? reverse
+        ? 'right 34%'
+        : 'left 66%'
+      : end;
+
     const ctx = gsap.context(() => {
       gsap.fromTo(
         glyphs,
-        { opacity: 0.04, yPercent: 60 },
+        { opacity: 0.04, yPercent: 22 },
         {
           opacity: 1,
           yPercent: 0,
-          stagger: splitBy === 'chars' ? 0.028 : 0.06,
+          stagger: splitBy === 'chars' ? 0.02 : 0.03,
           ease: 'none',
           scrollTrigger: {
             trigger: el,
             containerAnimation: containerAnimation || undefined,
-            start: containerAnimation ? 'left 92%' : start,
-            end: containerAnimation ? 'left 45%' : end,
-            scrub: 0.55,
+            start: triggerStart,
+            end: triggerEnd,
+            scrub: 0.4,
           },
         }
       );
     }, ref);
 
     return () => ctx.revert();
-  }, [text, splitBy, containerAnimation, start, end]);
+  }, [text, splitBy, containerAnimation, reverse, start, end]);
 
   const lines = String(text || '').split('\n');
 
@@ -65,17 +79,35 @@ export default function ScrubType({
       className={`${styles.scrub} ${className}`.trim()}
     >
       {lines.map((line, lineIdx) => {
-        const parts = splitBy === 'chars' ? Array.from(line) : line.split(/(\s+)/);
+        const tokens = line.split(/(\s+)/);
         return (
           <Fragment key={lineIdx}>
-            {parts.map((part, idx) => {
-              if (!part) return null;
-              if (/^\s+$/.test(part)) {
-                return <Fragment key={`${lineIdx}-${idx}`}>{part}</Fragment>;
+            {tokens.map((token, tokenIdx) => {
+              if (!token) return null;
+              if (/^\s+$/.test(token)) {
+                return <Fragment key={`${lineIdx}-s-${tokenIdx}`}>{token}</Fragment>;
+              }
+              if (splitBy === 'chars') {
+                return (
+                  <span
+                    key={`${lineIdx}-w-${tokenIdx}`}
+                    style={{ display: 'inline-block', whiteSpace: 'nowrap' }}
+                  >
+                    {Array.from(token).map((ch, charIdx) => (
+                      <span
+                        key={`${lineIdx}-${tokenIdx}-${charIdx}`}
+                        className={styles.mask}
+                        aria-hidden="true"
+                      >
+                        <span className={styles.glyph}>{ch}</span>
+                      </span>
+                    ))}
+                  </span>
+                );
               }
               return (
-                <span key={`${lineIdx}-${idx}`} className={styles.mask} aria-hidden="true">
-                  <span className={styles.glyph}>{part}</span>
+                <span key={`${lineIdx}-w-${tokenIdx}`} className={styles.mask} aria-hidden="true">
+                  <span className={styles.glyph}>{token}</span>
                 </span>
               );
             })}
