@@ -1,5 +1,6 @@
 import styles from './page.module.css';
 import { getPublishedContent } from '@/lib/content.js';
+import KineticLine from '@/components/KineticLine';
 import WorkArchive from '@/components/WorkArchive';
 
 export const metadata = {
@@ -51,7 +52,7 @@ export default async function Work() {
             {(projects.length || 0).toString().padStart(2, '0')} ARTIFACTS CATALOGUED
           </span>
         </div>
-        <h1 className={`${styles.title} fade-in`}>Work</h1>
+        <KineticLine as="h1" text="Work" splitBy="chars" immediate className={styles.title} />
         <p className={`${styles.subtitle} text-mono fade-in`} style={{ animationDelay: '0.15s' }}>
           Selected technical architectures, game-theoretic simulations, multi-agent frameworks, and
           computational artifacts.

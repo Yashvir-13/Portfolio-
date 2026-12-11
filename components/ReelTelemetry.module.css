@@ -1,0 +1,45 @@
+.telemetry {
+  position: fixed;
+  right: 2.25rem;
+  bottom: 2rem;
+  z-index: 40;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 0.45rem;
+  pointer-events: none;
+  mix-blend-mode: difference;
+}
+
+.label {
+  font-family: var(--font-mono);
+  font-size: 0.58rem;
+  letter-spacing: 0.22em;
+  color: rgba(224, 221, 215, 0.72);
+  text-transform: uppercase;
+}
+
+.track {
+  width: 72px;
+  height: 1px;
+  background: rgba(224, 221, 215, 0.18);
+  overflow: hidden;
+}
+
+.fill {
+  width: 100%;
+  height: 100%;
+  background: #e0ddd7;
+  transform-origin: left center;
+  transform: scaleX(0);
+}
+
+@media (max-width: 768px) {
+  .telemetry {
+    right: 1.15rem;
+    bottom: 1.1rem;
+  }
+  .track {
+    width: 48px;
+  }
+}

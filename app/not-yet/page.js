@@ -1,6 +1,7 @@
 import styles from './notYet.module.css';
 import { getPublishedContent } from '@/lib/content.js';
 import DecodeText from '@/components/DecodeText';
+import KineticLine from '@/components/KineticLine';
 
 export default async function NotYet() {
   const notYet = await getPublishedContent('unfinished');
@@ -21,7 +22,7 @@ export default async function NotYet() {
       </div>
 
       <header className={styles.header}>
-        <h1 className="text-title fade-in">NOT YET</h1>
+        <KineticLine as="h1" text="NOT YET" splitBy="chars" immediate className="text-title" />
       </header>
 
       <ul className={styles.list}>

@@ -1,10 +1,10 @@
 :root {
-  --background: #0e0d0b;
+  --background: #000000;
   --foreground: #e0ddd7;
   --accent-red: #732626;
   --muted: #7a7873;
-  --surface: #141311;
-  --border: #22211e;
+  --surface: #0a0a09;
+  --border: #1c1c1a;
 
   --font-serif: "Iowan Old Style", "Palatino Linotype", Georgia, serif;
   --font-mono: "Courier New", Courier, monospace;

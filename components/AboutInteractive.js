@@ -3,6 +3,7 @@
 import { useState } from 'react';
 import { AnimatePresence, motion } from 'motion/react';
 import TactileFrame from './TactileFrame';
+import ZoomAperture from './ZoomAperture';
 import aboutStyles from '@/app/about/about.module.css';
 import styles from './AboutInteractive.module.css';
 
@@ -70,17 +71,19 @@ export default function AboutInteractive({
       </div>
 
       <div className={aboutStyles.content}>
-        <div className={aboutStyles.portraitWrapper}>
+        <div className={aboutStyles.portraitWrapper} data-cursor="PORTRAIT">
           <TactileFrame intensity={3.5} shift={14}>
-            {profilePicUrl ? (
-              <img
-                src={profilePicUrl}
-                className={`${aboutStyles.portrait} reveal-image cinematic-image`}
-                alt="Portrait"
-              />
-            ) : (
-              <div className={`${aboutStyles.portrait} reveal-image cinematic-image`} />
-            )}
+            <ZoomAperture mode="pullback">
+              {profilePicUrl ? (
+                <img
+                  src={profilePicUrl}
+                  className={`${aboutStyles.portrait} cinematic-image`}
+                  alt="Portrait"
+                />
+              ) : (
+                <div className={`${aboutStyles.portrait} cinematic-image`} />
+              )}
+            </ZoomAperture>
           </TactileFrame>
         </div>
 

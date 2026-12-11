@@ -112,12 +112,13 @@
   line-height: 1.05;
   letter-spacing: -0.02em;
   margin: 0;
-  transition: color 0.3s ease, transform 0.3s ease;
+  transition: color 0.35s ease, transform 0.4s cubic-bezier(0.16, 1, 0.3, 1), letter-spacing 0.45s cubic-bezier(0.16, 1, 0.3, 1);
 }
 
 .projectItem:hover .itemTitle {
   color: #fff;
-  transform: translateX(4px);
+  transform: translateX(6px);
+  letter-spacing: -0.005em;
 }
 
 .statement {

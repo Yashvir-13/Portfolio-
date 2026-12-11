@@ -1,6 +1,7 @@
 import styles from './films.module.css';
 import { getPublishedContent } from '@/lib/content.js';
 import FilmsArchive from '@/components/FilmsArchive';
+import KineticLine from '@/components/KineticLine';
 
 function getThumbnail(url) {
   if (!url) return '';
@@ -26,7 +27,7 @@ export default async function Films() {
   return (
     <div className={styles.container}>
       <header className={styles.header}>
-        <h1 className="text-title fade-in">Films</h1>
+        <KineticLine as="h1" text="Films" splitBy="chars" immediate className="text-title" />
       </header>
 
       <FilmsArchive films={films} />

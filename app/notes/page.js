@@ -19,7 +19,7 @@ export default async function Notes() {
         {notes.map((note, index) => {
           const question = note.body ? note.body.split('.')[0] + '.' : '';
           return (
-            <Link key={note.slug} href={`/notes/${note.slug}`} className={styles.noteItem}>
+            <Link key={note.slug} href={`/notes/${note.slug}`} data-cursor="READ" className={styles.noteItem}>
               <div
                 className={`${styles.meta} fade-in`}
                 style={{ animationDelay: `${0.15 + index * 0.08}s` }}

@@ -4,8 +4,8 @@ import { useEffect, useRef } from 'react';
 import Link from 'next/link';
 import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
-import { setAmbientBackdrop } from './AmbientBackdrop';
 import TactileFrame from './TactileFrame';
+import ZoomAperture from './ZoomAperture';
 import styles from '@/app/work/page.module.css';
 
 if (typeof window !== 'undefined') {
@@ -44,27 +44,18 @@ export default function WorkArchive({ projects }) {
       });
     }, listRef);
 
-    return () => {
-      ctx.revert();
-      setAmbientBackdrop({ src: null, opacity: 0 });
-    };
+    return () => ctx.revert();
   }, []);
 
   return (
-    <div
-      ref={listRef}
-      className={styles.projectList}
-      onMouseLeave={() => setAmbientBackdrop({ src: null, opacity: 0 })}
-    >
+    <div ref={listRef} className={styles.projectList}>
       {projects.map((project, index) => (
         <Link
           key={project.slug}
           href={`/work/${project.slug}`}
           data-testid="work-row"
+          data-cursor="OPEN"
           className={styles.projectItem}
-          onMouseEnter={() => setAmbientBackdrop({ src: project.heroImg, opacity: 0.17 })}
-          onPointerEnter={() => setAmbientBackdrop({ src: project.heroImg, opacity: 0.17 })}
-          onFocus={() => setAmbientBackdrop({ src: project.heroImg, opacity: 0.17 })}
         >
           <div className={styles.itemInfo}>
             <div className={styles.metaRow}>
@@ -72,9 +63,7 @@ export default function WorkArchive({ projects }) {
               <span className="text-mono">{project.year}</span>
               <span className={`${styles.category} text-mono`}>{project.category}</span>
               <span
-                className={`${styles.statusPill} ${
-                  project.isActive ? styles.active : ''
-                }`}
+                className={`${styles.statusPill} ${project.isActive ? styles.active : ''}`}
               >
                 {project.status}
               </span>
@@ -95,23 +84,25 @@ export default function WorkArchive({ projects }) {
           </div>
 
           <TactileFrame className={styles.previewContainer} intensity={3.5} shift={10}>
-            {isVideoUrl(project.heroImg) ? (
-              <video
-                src={project.heroImg}
-                className={styles.previewImage}
-                autoPlay
-                muted
-                loop
-                playsInline
-              />
-            ) : (
-              <img
-                src={project.heroImg}
-                className={styles.previewImage}
-                alt={project.title}
-                loading="lazy"
-              />
-            )}
+            <ZoomAperture mode="dolly-in">
+              {isVideoUrl(project.heroImg) ? (
+                <video
+                  src={project.heroImg}
+                  className={styles.previewImage}
+                  autoPlay
+                  muted
+                  loop
+                  playsInline
+                />
+              ) : (
+                <img
+                  src={project.heroImg}
+                  className={styles.previewImage}
+                  alt={project.title}
+                  loading="lazy"
+                />
+              )}
+            </ZoomAperture>
             <div className={styles.arrowHint}>VIEW ARTIFACT →</div>
           </TactileFrame>
         </Link>

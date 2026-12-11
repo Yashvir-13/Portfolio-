@@ -2,7 +2,7 @@ import "./globals.css";
 import NoiseOverlay from "@/components/NoiseOverlay";
 import Navigation from "@/components/Navigation";
 import SmoothScrollProvider from "@/components/SmoothScrollProvider";
-import AmbientBackdrop from "@/components/AmbientBackdrop";
+import ApertureCursor from "@/components/ApertureCursor";
 import { Analytics } from "@vercel/analytics/next";
 
 // Archive pages are backed by Neon and must query live content at request time.
@@ -118,7 +118,7 @@ export default function RootLayout({ children }) {
       </head>
       <body>
         <SmoothScrollProvider>
-          <AmbientBackdrop />
+          <ApertureCursor />
           <NoiseOverlay />
           <Navigation />
           <main>{children}</main>
