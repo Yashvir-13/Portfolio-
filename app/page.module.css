@@ -5,7 +5,12 @@
   background-color: #000000;
 }
 
-/* MOVEMENT I */
+.shot01, .shot02, .shot03, .shot04, .shot05, .shot06, .shot07, .shot08, .shot09, .shot10 {
+  position: relative;
+  width: 100%;
+}
+
+/* SHOT 01 */
 .shot01 {
   min-height: 100svh;
   height: 100svh;
@@ -13,7 +18,6 @@
   justify-content: center;
   align-items: center;
   text-align: center;
-  position: relative;
 }
 
 .shotNumeral {
@@ -23,7 +27,7 @@
   font-family: var(--font-serif);
   font-size: clamp(7rem, 18vw, 15rem);
   line-height: 0.85;
-  color: rgba(224, 221, 215, 0.04);
+  color: rgba(224, 221, 215, 0.038);
   pointer-events: none;
   user-select: none;
   z-index: 0;
@@ -54,6 +58,7 @@
   pointer-events: none;
 }
 
+/* SHOT 02 */
 .shot02 {
   min-height: 105svh;
   display: flex;
@@ -91,8 +96,9 @@
   opacity: 0.78;
 }
 
+/* SHOT 03 */
 .shot03 {
-  padding: 22vh 8vw 26vh;
+  padding: 24vh 8vw;
   display: flex;
   justify-content: flex-end;
 }
@@ -105,524 +111,324 @@
   max-width: 1120px;
 }
 
-/* CONTINUOUS 35MM HORIZONTAL FILMSTRIP REELS (MOVEMENT II & III) */
-.horizontalSection {
+/* SHOT 04 — VERTICAL SELECTED WORK SEQUENCE */
+.shot04 {
+  padding: 16vh 0 12vh;
   position: relative;
-  min-height: 100svh;
-  width: 100%;
-  overflow: hidden;
+}
+
+.workList {
   display: flex;
   flex-direction: column;
-  justify-content: center;
-  padding: 3.5rem 0 2rem;
+  gap: 20vh;
 }
 
-.trackHeader {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  gap: 1rem;
-  flex-wrap: wrap;
-  padding: 0 4vw;
-  margin-bottom: 1.15rem;
-  color: var(--muted);
-}
-
-.trackControls {
-  display: flex;
-  align-items: center;
-  gap: 1rem;
-}
-
-.playToggle {
-  appearance: none;
-  background: rgba(224, 221, 215, 0.04);
-  border: 1px solid rgba(224, 221, 215, 0.22);
-  color: var(--foreground);
-  font-family: var(--font-mono);
-  font-size: 0.56rem;
-  letter-spacing: 0.2em;
-  padding: 0.42rem 0.8rem;
-  border-radius: 2px;
-  cursor: pointer;
-  transition: background-color 0.25s ease, border-color 0.25s ease;
-}
-
-.playToggle:hover,
-.playToggle:focus-visible {
-  background: rgba(224, 221, 215, 0.12);
-  border-color: rgba(224, 221, 215, 0.55);
-  outline: none;
-}
-
-.filmstripViewport {
+.workShowcase {
+  display: block;
   position: relative;
   width: 100%;
-  overflow: hidden;
-  border-top: 1px solid rgba(224, 221, 215, 0.07);
-  border-bottom: 1px solid rgba(224, 221, 215, 0.07);
-  background: radial-gradient(ellipse at center, rgba(28, 25, 22, 0.42) 0%, #000000 74%);
+  height: 102svh;
+  min-height: 620px;
 }
 
-/* Subtle fixed projector gate framing over viewport center */
-.projectorGateFrame {
+.workFrame {
   position: absolute;
-  top: 34px;
-  bottom: 34px;
-  left: 50%;
-  width: clamp(320px, 50vw, 660px);
-  transform: translateX(-50%);
-  border-left: 1px solid rgba(224, 221, 215, 0.05);
-  border-right: 1px solid rgba(224, 221, 215, 0.05);
-  box-shadow: inset 0 0 90px rgba(224, 221, 215, 0.025);
-  pointer-events: none;
-  z-index: 3;
+  top: 6vh;
+  left: 4vw;
+  width: 62vw;
+  height: min(82svh, 760px);
 }
 
-.horizontalTrack,
-.horizontalTrackReverse {
-  --reel-blur: 0px;
-  --reel-stretch: 1;
-  position: relative;
-  display: flex;
-  align-items: stretch;
-  padding: 44px 18vw 46px;
-  width: max-content;
-  background-color: #050504;
-  will-change: transform;
+.workShowcaseAlt .workFrame {
+  left: auto;
+  right: 4vw;
 }
 
-/* Continuous 35mm top & bottom celluloid sprocket rails */
-.horizontalTrack::before,
-.horizontalTrack::after,
-.horizontalTrackReverse::before,
-.horizontalTrackReverse::after {
-  content: '';
-  position: absolute;
-  left: 0;
-  right: 0;
-  height: 36px;
-  pointer-events: none;
-  z-index: 4;
-  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='52' height='36' viewBox='0 0 52 36'%3E%3Crect width='52' height='36' fill='%23161513' fill-opacity='0.94'/%3E%3Crect x='14' y='9' width='24' height='15' rx='3' fill='%23000000' stroke='%23e0ddd7' stroke-opacity='0.24' stroke-width='0.8'/%3E%3Cline x1='0' y1='31' x2='52' y2='31' stroke='%23e0ddd7' stroke-opacity='0.14' stroke-width='0.75'/%3E%3Cline x1='0' y1='33.5' x2='52' y2='33.5' stroke='%23e0ddd7' stroke-opacity='0.08' stroke-width='0.5'/%3E%3C/svg%3E");
-  background-repeat: repeat-x;
-  background-size: 52px 36px;
-}
-
-.horizontalTrack::before,
-.horizontalTrackReverse::before {
-  top: 0;
-  border-bottom: 1px solid rgba(224, 221, 215, 0.14);
-}
-
-.horizontalTrack::after,
-.horizontalTrackReverse::after {
-  bottom: 0;
-  transform: scaleY(-1);
-  border-bottom: 1px solid rgba(115, 38, 38, 0.32);
-  box-shadow: 0 -10px 26px rgba(115, 38, 38, 0.14);
-}
-
-@media (min-width: 769px) {
-  .horizontalTrackReverse {
-    flex-direction: row-reverse;
-  }
-}
-
-.reelBlurTarget {
-  filter: blur(var(--reel-blur, 0px));
-  transform: scaleX(var(--reel-stretch, 1));
-  transition: filter 0.1s linear, transform 0.1s linear;
-}
-
-/* 3-Frame Pixabay-Inspired Celluloid Leader Bridge */
-.leaderSequence {
-  display: flex;
-  align-items: stretch;
-  filter: blur(var(--reel-blur, 0px));
-  transform: scaleX(var(--reel-stretch, 1));
-  transition: filter 0.1s linear, transform 0.1s linear;
-  user-select: none;
-}
-
-.leaderCell {
-  position: relative;
-  flex: 0 0 clamp(220px, 21vw, 290px);
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  padding: 1.5rem 1.25rem;
-  border-left: 1px solid rgba(224, 221, 215, 0.11);
-  overflow: hidden;
-}
-
-.leaderStock {
-  background:
-    repeating-linear-gradient(
-      90deg,
-      rgba(224, 221, 215, 0.025) 0px,
-      rgba(224, 221, 215, 0.025) 1px,
-      rgba(5, 5, 4, 0.92) 2px,
-      rgba(5, 5, 4, 0.92) 5px
-    );
-}
-
-.leaderDiamond {
-  background: radial-gradient(circle at center, rgba(224, 221, 215, 0.05) 0%, #050504 74%);
-}
-
-.leaderSequence[data-accent='emerald'] .leaderDiamond {
-  background: radial-gradient(circle at center, rgba(162, 188, 168, 0.075) 0%, #050504 75%);
-}
-
-.leaderSequence[data-accent='indigo'] .leaderDiamond {
-  background: radial-gradient(circle at center, rgba(164, 178, 206, 0.075) 0%, #050504 75%);
-}
-
-.leaderSequence[data-accent='amber'] .leaderDiamond {
-  background: radial-gradient(circle at center, rgba(212, 184, 146, 0.075) 0%, #050504 75%);
-}
-
-.chalkBarTop,
-.chalkBarBottom {
-  position: absolute;
-  left: 50%;
-  transform: translateX(-50%);
-  width: 44px;
-  height: 2px;
-  border-radius: 1px;
-  background: rgba(224, 221, 215, 0.36);
-}
-
-.chalkBarTop {
-  top: 10px;
-}
-
-.chalkBarBottom {
-  bottom: 10px;
-}
-
-.redCueTick {
-  position: absolute;
-  left: 0;
-  top: 28%;
-  width: 6px;
-  height: 28px;
-  background: rgba(154, 48, 42, 0.72);
-}
-
-.safetyStamp {
-  writing-mode: vertical-rl;
-  transform: rotate(180deg);
-  font-family: var(--font-mono);
-  font-size: 0.56rem;
-  letter-spacing: 0.28em;
-  color: rgba(224, 221, 215, 0.45);
-  text-transform: uppercase;
-}
-
-.diamondSvg {
-  width: 112px;
-  height: 112px;
-}
-
-.diamondGlow {
-  fill: none;
-  stroke: rgba(224, 221, 215, 0.16);
-  stroke-width: 6;
-  filter: blur(2.5px);
-}
-
-.diamondCore {
-  fill: none;
-  stroke: rgba(224, 221, 215, 0.78);
-  stroke-width: 1.4;
-}
-
-.diamondTick {
-  stroke: rgba(224, 221, 215, 0.42);
-  stroke-width: 1;
-}
-
-.leaderSub {
-  position: absolute;
-  bottom: 1.15rem;
-  font-family: var(--font-mono);
-  font-size: 0.52rem;
-  letter-spacing: 0.24em;
-  color: rgba(224, 221, 215, 0.42);
-}
-
-.leaderGate {
-  background: #060605;
-}
-
-.gateFlashAperture {
-  position: relative;
-  width: 100%;
-  height: min(29svh, 250px);
-  border-radius: 10px;
-  background: radial-gradient(circle at center, rgba(224, 221, 215, 0.14) 0%, rgba(224, 221, 215, 0.04) 70%, rgba(12, 11, 10, 0.9) 100%);
-  border: 1px solid rgba(224, 221, 215, 0.2);
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  box-shadow: inset 0 0 28px rgba(0, 0, 0, 0.72);
-}
-
-.targetSvg {
-  position: absolute;
-  width: 96px;
-  height: 96px;
-}
-
-.targetCircle {
-  fill: none;
-  stroke: rgba(224, 221, 215, 0.35);
-  stroke-width: 1.25;
-}
-
-.targetNotch {
-  stroke: rgba(224, 221, 215, 0.5);
-  stroke-width: 1.2;
-}
-
-.gateNumeral {
-  font-family: var(--font-serif);
-  font-size: clamp(2.1rem, 3.2vw, 3rem);
-  color: #e0ddd7;
-  letter-spacing: -0.02em;
-  opacity: 0.88;
-}
-
-/* PROJECT, FILM, WRITING & PHOTO FILMSTRIP CELLS INSIDE PROJECTOR GATES */
-.workCell {
-  flex: 0 0 clamp(340px, 44vw, 590px);
-  padding: 1.15rem 2.25rem;
-  border-left: 1px solid rgba(224, 221, 215, 0.11);
-  display: flex;
-  align-items: center;
-}
-
-.workCardLink {
-  width: 100%;
-  display: flex;
-  flex-direction: column;
-  gap: 0.5rem;
-}
-
-.gateAperture,
-.gateApertureWide,
-.gateApertureTall {
-  position: relative;
-  width: 100%;
-  border-radius: 10px;
-  overflow: hidden;
-  border: 1px solid rgba(224, 221, 215, 0.18);
-  box-shadow: inset 0 0 26px rgba(0, 0, 0, 0.72), 0 0 0 1px rgba(0, 0, 0, 0.85);
-  background: var(--surface);
-  margin-bottom: 0.25rem;
-}
-
-.workCardFrame {
-  position: relative;
-  width: 100%;
-  height: min(35svh, 300px);
-}
-
-.cardMedia {
+.workVisual {
   width: 100%;
   height: 100%;
+  background-color: var(--surface);
   object-fit: cover;
-  display: block;
+  filter: grayscale(100%) brightness(0.9);
+  transition: transform 1.2s cubic-bezier(0.2, 1, 0.2, 1), filter 1.2s ease;
 }
 
-.cardMetaRow {
-  display: flex;
-  gap: 1.1rem;
-  flex-wrap: wrap;
+.workShowcase:hover .workVisual {
+  filter: grayscale(0%) brightness(1.08);
 }
 
-.cardTitle {
-  font-family: var(--font-serif);
-  font-size: clamp(1.4rem, 2.5vw, 2.25rem);
-  line-height: 1.04;
-  letter-spacing: -0.02em;
-  margin: 0;
+.workTitleWrap {
+  position: absolute;
+  top: 34vh;
+  right: 5vw;
+  max-width: 52vw;
+  text-align: right;
+  z-index: 10;
+  pointer-events: none;
+}
+
+.workShowcaseAlt .workTitleWrap {
+  right: auto;
+  left: 5vw;
+  text-align: left;
+}
+
+.workTitle {
   color: var(--foreground);
+  font-size: clamp(2.8rem, 7vw, 7.5rem);
+  line-height: 0.92;
+  letter-spacing: -0.04em;
+  text-shadow: 0 12px 44px rgba(0, 0, 0, 0.92);
+  margin: 0;
 }
 
-.cardExcerpt {
-  font-size: clamp(0.8rem, 0.95vw, 0.88rem);
-  line-height: 1.48;
+.workMeta {
+  position: absolute;
+  bottom: 10vh;
+  right: 5vw;
+  max-width: 34ch;
+  display: flex;
+  flex-direction: column;
+  gap: 0.45rem;
+  text-align: right;
+  opacity: 0.78;
+}
+
+.workShowcaseAlt .workMeta {
+  right: auto;
+  left: 5vw;
+  text-align: left;
+}
+
+.workExcerpt {
+  font-size: 0.88rem;
+  line-height: 1.5;
   color: var(--muted);
-  max-width: 48ch;
-  margin: 0;
+  margin: 0.25rem 0 0;
   display: -webkit-box;
   -webkit-line-clamp: 2;
   -webkit-box-orient: vertical;
   overflow: hidden;
 }
 
-.cardHint {
+.workHint {
+  margin-top: 0.5rem;
   font-family: var(--font-mono);
-  font-size: 0.56rem;
-  letter-spacing: 0.18em;
+  font-size: 0.6rem;
+  letter-spacing: 0.2em;
   color: var(--foreground);
-  opacity: 0.6;
-  transition: opacity 0.3s ease, transform 0.3s ease;
+  opacity: 0.55;
+  transition: opacity 0.4s ease, transform 0.4s ease;
 }
 
-.workCardLink:hover .cardHint {
+.workShowcase:hover .workHint {
   opacity: 1;
-  transform: translateX(6px);
+  transform: translateX(-4px);
 }
 
-.interruptionCell {
-  flex: 0 0 clamp(320px, 44vw, 620px);
-  padding: 1.5rem 2.75rem;
-  border-left: 1px solid rgba(224, 221, 215, 0.11);
+.workShowcaseAlt:hover .workHint {
+  transform: translateX(4px);
+}
+
+/* SHOT 05 */
+.shot05 {
+  height: 70vh;
   display: flex;
   justify-content: center;
   align-items: center;
+  padding: 0 2rem;
 }
 
-.textGateAperture {
-  width: 100%;
-  padding: 2rem 1.75rem;
-  border-radius: 10px;
-  border: 1px solid rgba(224, 221, 215, 0.12);
-  background: radial-gradient(circle at center, rgba(224, 221, 215, 0.035) 0%, #050504 82%);
+/* SHOT 06 */
+.shot06 {
+  padding: 10vh 4vw;
 }
 
-.cinemaCell {
-  flex: 0 0 clamp(360px, 48vw, 680px);
-  padding: 1.15rem 2.25rem;
-  border-left: 1px solid rgba(224, 221, 215, 0.11);
-  display: flex;
-  align-items: center;
-}
-
-.cinemaCardLink {
-  width: 100%;
-  display: flex;
-  flex-direction: column;
-  gap: 0.55rem;
-}
-
-.cinemaLetterbox {
-  height: min(37svh, 330px);
-  background: #000000;
-}
-
-.cinemaInnerFrame {
+.cinemaLink {
+  display: block;
   position: relative;
+  width: 100%;
+  height: min(84svh, 760px);
+  background-color: #030303;
+  overflow: hidden;
+}
+
+.cinemaFrameInner {
+  position: absolute;
+  inset: 0;
   width: 100%;
   height: 100%;
 }
 
-.letterboxTop,
-.letterboxBottom {
+.cinemaMatteTop,
+.cinemaMatteBottom {
   position: absolute;
   left: 0;
   width: 100%;
-  height: 11%;
+  height: 18%;
   background: #000000;
   z-index: 4;
   pointer-events: none;
 }
 
-.letterboxTop {
+.cinemaMatteTop {
   top: 0;
+  transform-origin: top center;
 }
 
-.letterboxBottom {
+.cinemaMatteBottom {
   bottom: 0;
+  transform-origin: bottom center;
 }
 
-.writingCell {
-  flex: 0 0 clamp(340px, 44vw, 620px);
-  padding: 1.5rem 2.25rem;
-  border-left: 1px solid rgba(224, 221, 215, 0.11);
-  display: flex;
-  align-items: center;
+.cinemaVignette {
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(ellipse at center, transparent 48%, rgba(14, 13, 11, 0.65) 100%);
+  z-index: 2;
+  pointer-events: none;
 }
 
-.writingLink {
+.cinemaStill {
+  position: absolute;
+  top: 0;
+  left: 0;
   width: 100%;
-  display: flex;
-  flex-direction: column;
-  gap: 1.25rem;
+  height: 100%;
+  object-fit: cover;
+  filter: grayscale(100%) brightness(0.9);
+  transition: transform 1.2s cubic-bezier(0.2, 1, 0.2, 1), filter 1.2s ease, opacity 1s ease;
 }
 
-.writingExcerpt {
-  font-family: var(--font-serif);
-  font-size: clamp(1.5rem, 2.8vw, 2.55rem);
-  line-height: 1.18;
-  color: var(--foreground);
-  margin: 0;
-}
-
-/* MOVEMENT III CELLS */
-.photoCellWide {
-  flex: 0 0 clamp(340px, 44vw, 620px);
-  padding: 1.15rem 2.25rem;
-  border-left: 1px solid rgba(224, 221, 215, 0.11);
-  display: flex;
-  flex-direction: column;
-  justify-content: center;
-  gap: 0.7rem;
-}
-
-.photoCardWideFrame {
-  position: relative;
-  width: 100%;
-  height: min(40svh, 340px);
-}
-
-.photoCellTall {
-  flex: 0 0 clamp(260px, 28vw, 390px);
-  padding: 1.15rem 2rem;
-  border-left: 1px solid rgba(224, 221, 215, 0.11);
-  display: flex;
-  flex-direction: column;
-  justify-content: center;
-  gap: 0.7rem;
-}
-
-.photoCardTallFrame {
-  position: relative;
-  width: 100%;
-  height: min(44svh, 380px);
-}
-
-.noteCell {
-  flex: 0 0 clamp(320px, 42vw, 590px);
-  padding: 1.5rem 2.25rem;
-  border-left: 1px solid rgba(224, 221, 215, 0.11);
-  display: flex;
-  flex-direction: column;
-  justify-content: center;
+.cinemaOverlay {
+  position: absolute;
+  bottom: 5vh;
+  right: 4vw;
+  text-align: right;
   opacity: 0.9;
-  transition: opacity 0.35s ease;
+  z-index: 6;
+  pointer-events: none;
 }
 
-.noteCell:hover {
+.cinemaLink:hover .cinemaStill {
+  filter: grayscale(0%) brightness(1.08);
+}
+
+/* SHOT 07 */
+.shot07 {
+  padding: 30vh 5vw;
+  display: flex;
+  justify-content: flex-start;
+}
+
+.poetryBlock {
+  display: block;
+  max-width: 1200px;
+}
+
+.poetryMeta {
+  display: block;
+  margin-top: 3.5rem;
+  opacity: 0.55;
+}
+
+/* SHOT 08 */
+.shot08 {
+  padding: 26vh 5vw;
+}
+
+.contactSheet {
+  display: flex;
+  flex-direction: column;
+  gap: 15vh;
+}
+
+.photoLeft {
+  width: 60vw;
+  align-self: flex-start;
+}
+
+.photoRight {
+  width: 40vw;
+  align-self: flex-end;
+  margin-right: 10vw;
+}
+
+.photoLeftFrame {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  background-color: var(--surface);
+  margin-bottom: 1.5rem;
+}
+
+.photoRightFrame {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 3 / 4;
+  background-color: var(--surface);
+  margin-bottom: 1.5rem;
+}
+
+.photoPlaceholder {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+  filter: grayscale(100%) brightness(0.9);
+  transition: transform 1.2s cubic-bezier(0.2, 1, 0.2, 1), filter 1.2s ease;
+}
+
+.photoPlaceholderTall {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+  filter: grayscale(100%) brightness(0.9);
+  transition: transform 1.2s cubic-bezier(0.2, 1, 0.2, 1), filter 1.2s ease;
+}
+
+.photoLeft:hover .photoPlaceholder,
+.photoRight:hover .photoPlaceholderTall {
+  filter: grayscale(0%) brightness(1.1);
+}
+
+/* SHOT 09 */
+.shot09 {
+  padding: 32vh 5vw;
+  display: flex;
+  flex-direction: column;
+  gap: 24vh;
+}
+
+.noteItem {
+  display: flex;
+  flex-direction: column;
+  gap: 2rem;
+  max-width: 1200px;
+  opacity: 0.85;
+  transition: opacity 0.45s ease, transform 0.45s ease;
+}
+
+.shot09:has(.noteItem:hover) .noteItem:not(:hover) {
+  opacity: 0.35;
+}
+
+.noteDivider {
+  width: 100%;
+  height: 1px;
+  background: linear-gradient(to right, rgba(224, 221, 215, 0.28), transparent 80%);
+  transform-origin: left center;
+}
+
+.noteItem:hover {
   opacity: 1;
+  transform: translateX(8px);
 }
 
-.noteCardText {
-  font-family: var(--font-serif);
-  font-size: clamp(1.45rem, 2.6vw, 2.4rem);
-  line-height: 1.2;
-  color: var(--foreground);
-  margin: 0.85rem 0 0;
-}
-
-/* MOVEMENT IV — NOT YET & CLOSING */
+/* SHOT 10 */
 .shot10 {
-  padding: 24vh 5vw 14vh;
+  padding: 28vh 5vw 16vh;
   display: grid;
   grid-template-columns: 1fr 3fr;
   gap: 5vw;
@@ -638,7 +444,7 @@
 .notYetList {
   display: flex;
   flex-direction: column;
-  gap: 10vh;
+  gap: 12vh;
 }
 
 .notYetItem {
@@ -650,12 +456,13 @@
 .notYetDesc {
   font-family: var(--font-serif);
   font-style: italic;
-  font-size: 1.4rem;
+  font-size: 1.45rem;
   color: var(--muted);
 }
 
+/* FOOTER */
 .footer {
-  padding: 16vh 5vw 6.5rem;
+  padding: 18vh 5vw 6.5rem;
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -664,7 +471,7 @@
 
 .footerStatement {
   font-family: var(--font-serif);
-  font-size: 1.6rem;
+  font-size: 1.55rem;
   font-style: italic;
   color: var(--muted);
 }
@@ -674,17 +481,11 @@
   flex-wrap: wrap;
   justify-content: center;
   gap: 2.5rem;
-  opacity: 0.6;
+  opacity: 0.58;
 }
 
 .footerNav a:hover {
   opacity: 1;
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .playToggle {
-    display: none;
-  }
 }
 
 @media (max-width: 1024px) {
@@ -748,81 +549,131 @@
     max-width: 100%;
   }
 
-  .horizontalSection {
-    min-height: auto;
-    padding: 3rem 0;
+  .shot04 {
+    padding: 4rem 1.25rem;
   }
 
-  .trackHeader {
+  .workList {
+    gap: 5rem;
+  }
+
+  .workShowcase,
+  .workShowcaseAlt {
+    height: auto;
+    min-height: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 1.15rem;
+  }
+
+  .workFrame,
+  .workShowcaseAlt .workFrame {
+    position: relative;
+    top: auto;
+    left: auto;
+    right: auto;
+    width: 100%;
+    height: auto;
+    aspect-ratio: 16 / 9;
+  }
+
+  .workTitleWrap,
+  .workShowcaseAlt .workTitleWrap {
+    position: static;
+    max-width: none;
+    text-align: left;
+  }
+
+  .workTitle {
+    font-size: clamp(2.1rem, 8.5vw, 3.6rem);
+    line-height: 0.96;
+  }
+
+  .workMeta,
+  .workShowcaseAlt .workMeta {
+    position: static;
+    max-width: none;
+    text-align: left;
+    opacity: 0.82;
+  }
+
+  .shot05 {
+    height: 40vh;
     padding: 0 1.25rem;
+    text-align: center;
+  }
+
+  .shot06 {
+    padding: 4rem 1.25rem;
+  }
+
+  .cinemaLink {
+    height: auto;
+    display: flex;
+    flex-direction: column;
+    gap: 1rem;
+  }
+
+  .cinemaMatteTop,
+  .cinemaMatteBottom {
+    display: none;
+  }
+
+  .cinemaFrameInner {
+    position: relative;
+    inset: auto;
+    width: 100%;
+    height: auto;
+    aspect-ratio: 16 / 9;
+  }
+
+  .cinemaStill {
+    position: relative;
+  }
+
+  .cinemaOverlay {
+    position: static;
+    opacity: 0.8;
+  }
+
+  .shot07 {
+    padding: 8vh 1.25rem;
+  }
+
+  .shot08 {
+    padding: 6vh 1.25rem;
+  }
+
+  .contactSheet {
+    flex-direction: column;
+    gap: 3.5rem;
+  }
+
+  .photoLeft,
+  .photoRight {
+    width: 100%;
+    margin: 0;
+  }
+
+  .photoLeftFrame,
+  .photoRightFrame {
+    aspect-ratio: 4 / 5;
     margin-bottom: 1rem;
   }
 
-  .playToggle {
-    display: none;
+  .photoPlaceholder,
+  .photoPlaceholderTall {
+    width: 100%;
+    height: 100%;
   }
 
-  .projectorGateFrame {
-    display: none;
+  .shot09 {
+    padding: 8vh 1.25rem;
+    gap: 5vh;
   }
 
-  .filmstripViewport {
-    overflow-x: auto;
-    scroll-snap-type: x mandatory;
-    -webkit-overflow-scrolling: touch;
-    scrollbar-width: none;
-  }
-
-  .filmstripViewport::-webkit-scrollbar {
-    display: none;
-  }
-
-  .horizontalTrack,
-  .horizontalTrackReverse {
-    width: max-content;
-    padding: 38px 1.25rem;
-    gap: 0;
-  }
-
-  /* On mobile swipe-snap, show only the compact diamond spacer frame so swiping stays snappy */
-  .leaderStock,
-  .leaderGate {
-    display: none;
-  }
-
-  .leaderCell {
-    flex: 0 0 104px;
-    padding: 0.75rem;
-  }
-
-  .diamondSvg {
-    width: 68px;
-    height: 68px;
-  }
-
-  .workCell,
-  .interruptionCell,
-  .cinemaCell,
-  .writingCell,
-  .photoCellWide,
-  .photoCellTall,
-  .noteCell {
-    flex: 0 0 82vw;
-    max-width: none;
-    padding: 1rem 1.15rem;
-    scroll-snap-align: start;
-  }
-
-  .workCardFrame,
-  .cinemaLetterbox,
-  .photoCardWideFrame {
-    height: auto;
-    aspect-ratio: 16 / 10;
-  }
-
-  .photoCardTallFrame {
-    height: auto;
-    aspect-ratio: 3 / 4;
+  .noteItem {
+    gap: 1rem;
   }
 
   .shot10 {
@@ -841,5 +692,6 @@
 
   .footerNav {
     gap: 1.5rem;
+    opacity: 0.72;
   }
 }

@@ -1,6 +1,6 @@
 'use client';
 
-import { Fragment, useCallback, useEffect, useRef, useState } from 'react';
+import { useEffect, useRef } from 'react';
 import Link from 'next/link';
 import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
@@ -18,169 +18,14 @@ if (typeof window !== 'undefined') {
 }
 
 /**
- * Pixabay-inspired 3-frame 35mm celluloid leader bridge separating reel items:
- * 1) Dark striated stock with splice bar & SAFETY FILM mark
- * 2) Centered Diamond alignment frame
- * 3) Feathered rounded light gate with registration target & frame numeral
- */
-function FilmLeaderBridge({ code, numeral, accent = 'amber' }) {
-  return (
-    <div className={styles.leaderSequence} data-accent={accent} aria-hidden="true">
-      {/* Frame A: Striated dark celluloid spacer */}
-      <div className={`${styles.leaderCell} ${styles.leaderStock}`}>
-        <span className={styles.chalkBarTop} />
-        <span className={styles.redCueTick} />
-        <span className={styles.safetyStamp}>SAFETY FILM / {code}</span>
-        <span className={styles.chalkBarBottom} />
-      </div>
-
-      {/* Frame B: Diamond alignment aperture */}
-      <div className={`${styles.leaderCell} ${styles.leaderDiamond}`}>
-        <span className={styles.chalkBarTop} />
-        <svg viewBox="0 0 120 120" className={styles.diamondSvg} focusable="false">
-          <polygon points="60,18 102,60 60,102 18,60" className={styles.diamondGlow} />
-          <polygon points="60,22 98,60 60,98 22,60" className={styles.diamondCore} />
-          <line x1="8" y1="60" x2="26" y2="60" className={styles.diamondTick} />
-          <line x1="94" y1="60" x2="112" y2="60" className={styles.diamondTick} />
-        </svg>
-        <span className={styles.leaderSub}>{code} / ALIGN</span>
-        <span className={styles.chalkBarBottom} />
-      </div>
-
-      {/* Frame C: Feathered rounded gate with registration circle & countdown numeral */}
-      <div className={`${styles.leaderCell} ${styles.leaderGate}`}>
-        <div className={styles.gateFlashAperture}>
-          <svg viewBox="0 0 120 120" className={styles.targetSvg} focusable="false">
-            <circle cx="60" cy="60" r="38" className={styles.targetCircle} />
-            <line x1="18" y1="60" x2="32" y2="60" className={styles.targetNotch} />
-            <line x1="88" y1="60" x2="102" y2="60" className={styles.targetNotch} />
-          </svg>
-          <span className={styles.gateNumeral}>{numeral}</span>
-        </div>
-        <span className={styles.leaderSub}>24 FPS</span>
-      </div>
-    </div>
-  );
-}
-
-/**
- * Builds a high-contrast 35mm film-reel ScrollTrigger timeline:
- * - Slow-motion glide & clear focus while passing each [data-reel-card]
- * - Fast blurred whip-pan across the 3-frame diamond/target leader sequence
- */
-function buildReelTimeline({ wrap, track, reverse = false }) {
-  const cards = Array.from(track.querySelectorAll('[data-reel-card]'));
-  const vw = window.innerWidth;
-  const maxDist = Math.max(0, track.scrollWidth - vw);
-
-  const getTargetX = (card) => {
-    const centerOffset = card.offsetLeft + card.offsetWidth / 2 - vw / 2;
-    return -Math.max(0, Math.min(maxDist, centerOffset));
-  };
-
-  // flex-direction: row-reverse places cards[0] near -maxDist so cards[0..N-1] advance L -> R
-  const startX = cards.length ? getTargetX(cards[0]) : reverse ? -maxDist : 0;
-  gsap.set(track, { x: startX, y: 0 });
-
-  const tl = gsap.timeline({
-    scrollTrigger: {
-      trigger: wrap,
-      pin: true,
-      scrub: 1.05,
-      anticipatePin: 1,
-      invalidateOnRefresh: true,
-      end: () => `+=${Math.max(1600, track.scrollWidth * 0.92)}`,
-    },
-  });
-
-  tl.fromTo(
-    track,
-    { opacity: 0.6 },
-    { opacity: 1, duration: 0.18, ease: 'power1.out' }
-  );
-
-  cards.forEach((card, idx) => {
-    const cx = getTargetX(card);
-    const drift = reverse ? 44 : -44;
-    const dwellEnd =
-      idx === cards.length - 1
-        ? cx
-        : Math.max(-maxDist, Math.min(0, cx + drift));
-
-    // Slow-motion passage while inside projector gate (~1.5x–2s scroll cadence feel)
-    tl.to(track, {
-      x: dwellEnd,
-      duration: 1.55,
-      ease: 'none',
-    });
-
-    // Rapid whip-pan across the 3-frame diamond & countdown leader sequence
-    if (idx < cards.length - 1) {
-      const nextX = getTargetX(cards[idx + 1]);
-      const whipDur = 0.42;
-      const whipStart = tl.duration();
-
-      tl.to(track, {
-        x: nextX,
-        duration: whipDur,
-        ease: 'power2.inOut',
-      });
-
-      // Subtle gate weave vertical tremor during whip, dead steady during slow-motion dwell
-      tl.to(
-        track,
-        {
-          y: idx % 2 === 0 ? -1.5 : 1.5,
-          duration: whipDur * 0.45,
-          ease: 'power1.inOut',
-        },
-        whipStart
-      ).to(
-        track,
-        {
-          y: 0,
-          duration: whipDur * 0.55,
-          ease: 'power1.out',
-        },
-        whipStart + whipDur * 0.45
-      );
-
-      // Directional blur pulse across streaking celluloid frames, snapping tack-sharp at arrival
-      tl.to(
-        track,
-        {
-          '--reel-blur': '5px',
-          '--reel-stretch': '1.032',
-          duration: whipDur * 0.48,
-          ease: 'power1.in',
-        },
-        whipStart
-      ).to(
-        track,
-        {
-          '--reel-blur': '0px',
-          '--reel-stretch': '1',
-          duration: whipDur * 0.52,
-          ease: 'power2.out',
-        },
-        whipStart + whipDur * 0.48
-      );
-    }
-  });
-
-  tl.to(track, { opacity: 0.72, duration: 0.18, ease: 'power1.in' });
-
-  return tl;
-}
-
-/**
- * HomeShowcase — Solid #000000 Living Archive featuring continuous 35mm horizontal filmstrips,
- * diamond/target leader sequences, slow-motion projector gates, reversible ScrubType, and ZoomAperture.
+ * HomeShowcase — Restored solid #000000 vertical 10-shot editorial flow
+ * with kinetic typography, reversible ScrubType, calibrated ZoomAperture zooms,
+ * direct CDN ArchiveMedia, and 4 curated vertical work showcases.
  */
 export default function HomeShowcase({
   photo0Image,
   photo0Title,
-  featuredProjects,
+  featuredProjects = [],
   activeFilm,
   filmImage,
   activePoem,
@@ -190,8 +35,8 @@ export default function HomeShowcase({
   photo2Image,
   photo2Title,
   photo2Location,
-  activeNotes,
-  activeNotYet,
+  activeNotes = [],
+  activeNotYet = [],
 }) {
   const rootRef = useRef(null);
   const heroScrollRef = useRef(null);
@@ -199,88 +44,11 @@ export default function HomeShowcase({
   const scrollCueRef = useRef(null);
   const shot02MediaRef = useRef(null);
   const shot02MetaRef = useRef(null);
-  const workWrapRef = useRef(null);
-  const workTrackRef = useRef(null);
-  const photoWrapRef = useRef(null);
-  const photoTrackRef = useRef(null);
-  const autoScrollRef = useRef({ rafId: null, reel: null });
-
-  const [workTween, setWorkTween] = useState(null);
-  const [photoTween, setPhotoTween] = useState(null);
-  const [playingReel, setPlayingReel] = useState(null);
-
-  const stopAutoPlay = useCallback(() => {
-    if (autoScrollRef.current.rafId !== null) {
-      window.cancelAnimationFrame(autoScrollRef.current.rafId);
-      autoScrollRef.current.rafId = null;
-      autoScrollRef.current.reel = null;
-      setPlayingReel(null);
-    }
-  }, []);
-
-  const toggleAutoPlay = useCallback(
-    (reelName, tween) => {
-      if (playingReel === reelName) {
-        stopAutoPlay();
-        return;
-      }
-
-      stopAutoPlay();
-      const st = tween?.scrollTrigger;
-      if (!st) return;
-
-      const startY = st.start + 12;
-      const endY = st.end - 12;
-      if (endY <= startY) return;
-
-      if (window.scrollY < startY - 40 || window.scrollY >= endY) {
-        window.scrollTo({ top: startY, behavior: 'auto' });
-      }
-
-      setPlayingReel(reelName);
-      autoScrollRef.current.reel = reelName;
-
-      // Speed calibrated to ~1.5s slow-motion project passage & ~0.4s diamond leader whip
-      const pxPerSec = Math.max(260, (endY - startY) / 14.5);
-      let lastTs = performance.now();
-
-      const step = (now) => {
-        const dt = Math.min(0.05, (now - lastTs) / 1000);
-        lastTs = now;
-        const nextY = Math.min(endY, window.scrollY + pxPerSec * dt);
-        window.scrollTo(0, nextY);
-
-        if (nextY >= endY - 2) {
-          stopAutoPlay();
-          return;
-        }
-        autoScrollRef.current.rafId = window.requestAnimationFrame(step);
-      };
-
-      autoScrollRef.current.rafId = window.requestAnimationFrame(step);
-    },
-    [playingReel, stopAutoPlay]
-  );
-
-  useEffect(() => {
-    const cancelOnManualInput = () => stopAutoPlay();
-    const onKeyDown = (e) => {
-      if (e.key === 'Escape' || e.key === 'ArrowDown' || e.key === 'ArrowUp' || e.key === ' ') {
-        stopAutoPlay();
-      }
-    };
-
-    window.addEventListener('wheel', cancelOnManualInput, { passive: true });
-    window.addEventListener('touchstart', cancelOnManualInput, { passive: true });
-    window.addEventListener('keydown', onKeyDown);
-
-    return () => {
-      stopAutoPlay();
-      window.removeEventListener('wheel', cancelOnManualInput);
-      window.removeEventListener('touchstart', cancelOnManualInput);
-      window.removeEventListener('keydown', onKeyDown);
-    };
-  }, [stopAutoPlay]);
+  const shot03StanzaRef = useRef(null);
+  const matteTopRef = useRef(null);
+  const matteBottomRef = useRef(null);
+  const photoLeftRef = useRef(null);
+  const photoRightRef = useRef(null);
 
   useEffect(() => {
     const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -309,7 +77,7 @@ export default function HomeShowcase({
     const ctx = gsap.context(() => {
       const mm = gsap.matchMedia();
 
-      // Movement I: Monumental YASHVIR zooms outward into darkness
+      // SHOT 01: Monumental YASHVIR zooms outward & widens as you leave the opening room
       if (heroScrollRef.current) {
         gsap.to(heroScrollRef.current, {
           yPercent: -18,
@@ -339,7 +107,25 @@ export default function HomeShowcase({
         });
       }
 
-      // Shot 02: Darkroom tonal exposure scrub
+      // Background numerals slow parallax drift
+      rootRef.current?.querySelectorAll(`.${styles.shotNumeral}`).forEach((num) => {
+        gsap.fromTo(
+          num,
+          { y: -35 },
+          {
+            y: 55,
+            ease: 'none',
+            scrollTrigger: {
+              trigger: num.parentElement,
+              start: 'top bottom',
+              end: 'bottom top',
+              scrub: 1,
+            },
+          }
+        );
+      });
+
+      // SHOT 02: Darkroom tonal exposure scrub on lead photograph
       if (shot02MediaRef.current) {
         gsap.fromTo(
           shot02MediaRef.current,
@@ -375,31 +161,115 @@ export default function HomeShowcase({
         );
       }
 
-      // Movement II & III: Pinned 35mm horizontal filmstrip reels on desktop/tablet
+      // Desktop vertical parallax & opposing title drift across Shots 03, 04, and 08
       mm.add('(min-width: 769px)', () => {
-        if (workWrapRef.current && workTrackRef.current) {
-          const wt = buildReelTimeline({
-            wrap: workWrapRef.current,
-            track: workTrackRef.current,
-            reverse: false,
-          });
-          setWorkTween(wt);
+        if (shot03StanzaRef.current) {
+          gsap.fromTo(
+            shot03StanzaRef.current,
+            { x: 28 },
+            {
+              x: 0,
+              ease: 'none',
+              scrollTrigger: {
+                trigger: `.${styles.shot03}`,
+                start: 'top 85%',
+                end: 'center center',
+                scrub: 0.8,
+              },
+            }
+          );
         }
 
-        if (photoWrapRef.current && photoTrackRef.current) {
-          const pt = buildReelTimeline({
-            wrap: photoWrapRef.current,
-            track: photoTrackRef.current,
-            reverse: true,
-          });
-          setPhotoTween(pt);
-        }
+        rootRef.current?.querySelectorAll(`.${styles.workTitleWrap}`).forEach((titleEl) => {
+          const card = titleEl.closest(`.${styles.workShowcase}`);
+          if (!card) return;
+          gsap.fromTo(
+            titleEl,
+            { y: 55, scale: 0.94 },
+            {
+              y: -55,
+              scale: 1.05,
+              ease: 'none',
+              scrollTrigger: {
+                trigger: card,
+                start: 'top bottom',
+                end: 'bottom top',
+                scrub: 0.9,
+              },
+            }
+          );
+        });
 
-        return () => {
-          setWorkTween(null);
-          setPhotoTween(null);
-        };
+        if (photoLeftRef.current && photoRightRef.current) {
+          gsap.fromTo(
+            photoLeftRef.current,
+            { y: 56 },
+            {
+              y: -62,
+              ease: 'none',
+              scrollTrigger: {
+                trigger: `.${styles.shot08}`,
+                start: 'top bottom',
+                end: 'bottom top',
+                scrub: 0.9,
+              },
+            }
+          );
+          gsap.fromTo(
+            photoRightRef.current,
+            { y: -48 },
+            {
+              y: 66,
+              ease: 'none',
+              scrollTrigger: {
+                trigger: `.${styles.shot08}`,
+                start: 'top bottom',
+                end: 'bottom top',
+                scrub: 0.9,
+              },
+            }
+          );
+        }
       });
+
+      // SHOT 06: 2.39:1 Widescreen Cinema letterbox mattes breathe open on scroll
+      if (matteTopRef.current && matteBottomRef.current) {
+        gsap.fromTo(
+          [matteTopRef.current, matteBottomRef.current],
+          { scaleY: 1 },
+          {
+            scaleY: 0.34,
+            ease: 'none',
+            scrollTrigger: {
+              trigger: `.${styles.shot06}`,
+              start: 'top 85%',
+              end: 'center center',
+              scrub: 0.85,
+            },
+          }
+        );
+      }
+
+      // SHOT 09: Staggered 1px hairline rules draw left-to-right (reversible with scroll)
+      const dividers = rootRef.current?.querySelectorAll(`.${styles.noteDivider}`);
+      if (dividers?.length) {
+        dividers.forEach((rule) => {
+          gsap.fromTo(
+            rule,
+            { scaleX: 0 },
+            {
+              scaleX: 1,
+              ease: 'none',
+              scrollTrigger: {
+                trigger: rule,
+                start: 'top 90%',
+                end: 'top 55%',
+                scrub: 0.6,
+              },
+            }
+          );
+        });
+      }
     }, rootRef);
 
     return () => {
@@ -410,9 +280,9 @@ export default function HomeShowcase({
 
   return (
     <div ref={rootRef} className={styles.container}>
-      <ReelTelemetry totalShots={5} />
+      <ReelTelemetry totalShots={10} />
 
-      {/* MOVEMENT I — OPENING ROOM & LEAD PHOTOGRAPH */}
+      {/* SHOT 01 — OPENING ROOM */}
       <section data-shot="1" className={styles.shot01}>
         <span className={styles.shotNumeral} aria-hidden="true">01</span>
         <div ref={heroScrollRef} className={styles.heroScrollWrap}>
@@ -432,6 +302,7 @@ export default function HomeShowcase({
         </span>
       </section>
 
+      {/* SHOT 02 — LEAD PHOTOGRAPH */}
       <section data-shot="2" className={styles.shot02}>
         <span className={styles.shotNumeral} aria-hidden="true">02</span>
         <TactileFrame className={styles.shot02Frame} intensity={4.8} shift={22}>
@@ -457,242 +328,183 @@ export default function HomeShowcase({
         </span>
       </section>
 
-      <section data-shot="2" className={styles.shot03}>
+      {/* SHOT 03 — STATEMENT */}
+      <section data-shot="3" className={styles.shot03}>
+        <div ref={shot03StanzaRef}>
+          <ScrubType
+            text={'If any of this makes sense,\nlet me know.'}
+            className={styles.statement}
+            splitBy="chars"
+          />
+        </div>
+      </section>
+
+      {/* SHOT 04 — SELECTED WORK (VERTICAL EDITORIAL SEQUENCE) */}
+      <section data-shot="4" className={styles.shot04}>
+        <span className={styles.shotNumeral} aria-hidden="true">04</span>
+        <div className={styles.workList}>
+          {featuredProjects.map((proj, idx) => {
+            const isAlt = idx % 2 === 1;
+            return (
+              <Link
+                key={proj.slug}
+                href={`/work/${proj.slug}`}
+                data-testid="featured-work-card"
+                className={`${styles.workShowcase} ${isAlt ? styles.workShowcaseAlt : ''}`}
+                data-cursor="OPEN"
+              >
+                <TactileFrame className={styles.workFrame} intensity={4.2} shift={18}>
+                  <ZoomAperture mode={isAlt ? 'pullback' : 'dolly-in'}>
+                    <ArchiveMedia
+                      src={proj.image}
+                      alt={proj.title}
+                      className={`${styles.workVisual} cinematic-image`}
+                      sizes="(max-width: 768px) 100vw, 64vw"
+                    />
+                  </ZoomAperture>
+                </TactileFrame>
+
+                <div className={styles.workTitleWrap}>
+                  <KineticLine
+                    as="h2"
+                    text={proj.title.toUpperCase()}
+                    splitBy="chars"
+                    velocityTrack
+                    className={`${styles.workTitle} text-hero`}
+                  />
+                </div>
+
+                <div className={styles.workMeta}>
+                  <span className="text-mono">
+                    {(idx + 1).toString().padStart(2, '0')} / {proj.category}
+                  </span>
+                  <span className="text-mono">{proj.year}</span>
+                  {proj.excerpt ? <p className={styles.workExcerpt}>{proj.excerpt}</p> : null}
+                  <span className={styles.workHint}>VIEW ARTIFACT →</span>
+                </div>
+              </Link>
+            );
+          })}
+        </div>
+      </section>
+
+      {/* SHOT 05 — INTERRUPTION */}
+      <section data-shot="5" className={styles.shot05}>
         <ScrubType
-          text={'If any of this makes sense,\nlet me know.'}
-          className={styles.statement}
+          text="Anyway, here we are."
+          as="p"
+          className="interruption"
           splitBy="chars"
         />
       </section>
 
-      {/* MOVEMENT II — 35MM HORIZONTAL FILMSTRIP REEL I (R -> L) */}
-      <section
-        ref={workWrapRef}
-        data-shot="3"
-        data-testid="horizontal-work-track"
-        className={styles.horizontalSection}
-      >
-        <div className={styles.trackHeader}>
-          <span className="text-mono">REEL I / 35MM WORK, FILM &amp; VERSE</span>
-          <div className={styles.trackControls}>
-            <span className="text-meta">SCROLL FOR SLOW-MO GATE →</span>
-            <button
-              type="button"
-              data-testid="reel-play-work"
-              className={styles.playToggle}
-              onClick={() => toggleAutoPlay('work', workTween)}
-            >
-              {playingReel === 'work' ? 'PAUSE REEL' : 'PLAY REEL'}
-            </button>
+      {/* SHOT 06 — CINEMA */}
+      <section data-shot="6" className={styles.shot06}>
+        <span className={styles.shotNumeral} aria-hidden="true">06</span>
+        <Link href={`/films/${activeFilm.slug}`} className={styles.cinemaLink} data-cursor="FILM">
+          <div ref={matteTopRef} className={styles.cinemaMatteTop} aria-hidden="true" />
+          <TactileFrame className={styles.cinemaFrameInner} intensity={3} shift={14}>
+            <ZoomAperture mode="dolly-in">
+              <ArchiveMedia
+                src={filmImage}
+                alt={activeFilm.title}
+                className={`${styles.cinemaStill} cinematic-image`}
+                sizes="(max-width: 768px) 100vw, 92vw"
+              />
+            </ZoomAperture>
+          </TactileFrame>
+          <div className={styles.cinemaVignette} aria-hidden="true" />
+          <div ref={matteBottomRef} className={styles.cinemaMatteBottom} aria-hidden="true" />
+          <div className={styles.cinemaOverlay}>
+            <span className="text-meta">
+              FILM / {activeFilm.duration} / {activeFilm.year}
+            </span>
           </div>
-        </div>
+        </Link>
+      </section>
 
-        <div className={styles.filmstripViewport}>
-          <div className={styles.projectorGateFrame} aria-hidden="true" />
-          <div ref={workTrackRef} className={styles.horizontalTrack}>
-            <FilmLeaderBridge code="HEAD" numeral="00" accent="amber" />
+      {/* SHOT 07 — WRITING */}
+      <section data-shot="7" className={styles.shot07}>
+        <Link href={`/writing/${activePoem.slug}`} className={styles.poetryBlock} data-cursor="READ">
+          <ScrubType
+            text={activePoem.preview}
+            as="p"
+            className="text-title"
+            splitBy="words"
+          />
+          <span className={`${styles.poetryMeta} text-meta`}>
+            WRITING / {activePoem.kind} / {activePoem.year}
+          </span>
+        </Link>
+      </section>
 
-            {featuredProjects.map((proj, idx) => (
-              <Fragment key={proj.slug}>
-                <article
-                  data-reel-card
-                  data-testid="featured-work-card"
-                  className={styles.workCell}
-                >
-                  <Link href={`/work/${proj.slug}`} className={styles.workCardLink} data-cursor="OPEN">
-                    <div className={styles.gateAperture}>
-                      <TactileFrame className={styles.workCardFrame} intensity={4.5} shift={18}>
-                        <ZoomAperture
-                          mode={idx % 2 === 0 ? 'dolly-in' : 'pullback'}
-                          containerAnimation={workTween}
-                        >
-                          <ArchiveMedia
-                            src={proj.image}
-                            alt={proj.title}
-                            className={`${styles.cardMedia} ${styles.reelBlurTarget} cinematic-image`}
-                            sizes="(max-width: 768px) 84vw, 44vw"
-                          />
-                        </ZoomAperture>
-                      </TactileFrame>
-                    </div>
-
-                    <div className={styles.cardMetaRow}>
-                      <span className="text-meta">{(idx + 1).toString().padStart(2, '0')}</span>
-                      <span className="text-meta">{proj.category}</span>
-                      <span className="text-meta">{proj.year}</span>
-                    </div>
-                    <h2 className={styles.cardTitle}>{proj.title}</h2>
-                    {proj.excerpt ? <p className={styles.cardExcerpt}>{proj.excerpt}</p> : null}
-                    <span className={styles.cardHint}>VIEW ARTIFACT →</span>
-                  </Link>
-                </article>
-                <FilmLeaderBridge
-                  code={`0${idx + 1}A`}
-                  numeral={String(idx + 2).padStart(2, '0')}
-                  accent={idx % 2 === 0 ? 'emerald' : 'amber'}
+      {/* SHOT 08 — PHOTOGRAPHY CONTACT SHEET */}
+      <section data-shot="8" className={styles.shot08}>
+        <span className={styles.shotNumeral} aria-hidden="true">08</span>
+        <div className={styles.contactSheet}>
+          <div ref={photoLeftRef} className={styles.photoLeft} data-cursor="PHOTO">
+            <TactileFrame className={styles.photoLeftFrame} intensity={4.5} shift={20}>
+              <ZoomAperture mode="dolly-in">
+                <ArchiveMedia
+                  src={photo1Image}
+                  alt={photo1Title}
+                  className={`${styles.photoPlaceholder} cinematic-image`}
+                  sizes="(max-width: 768px) 100vw, 60vw"
                 />
-              </Fragment>
-            ))}
+              </ZoomAperture>
+            </TactileFrame>
+            <span className="text-meta">{photo1Location} / 02:17</span>
+          </div>
 
-            {/* Interruption Panel */}
-            <div data-reel-card className={styles.interruptionCell}>
-              <div className={styles.textGateAperture}>
-                <ScrubType
-                  text="Anyway, here we are."
-                  as="p"
-                  className="interruption"
-                  splitBy="chars"
-                  containerAnimation={workTween}
+          <div ref={photoRightRef} className={styles.photoRight} data-cursor="PHOTO">
+            <TactileFrame className={styles.photoRightFrame} intensity={4.5} shift={20}>
+              <ZoomAperture mode="counter-zoom">
+                <ArchiveMedia
+                  src={photo2Image}
+                  alt={photo2Title}
+                  className={`${styles.photoPlaceholderTall} cinematic-image`}
+                  sizes="(max-width: 768px) 100vw, 40vw"
                 />
-              </div>
-            </div>
-            <FilmLeaderBridge code="05B" numeral="06" accent="indigo" />
-
-            {/* Cinema Panel */}
-            <article data-reel-card className={styles.cinemaCell}>
-              <Link href={`/films/${activeFilm.slug}`} className={styles.cinemaCardLink} data-cursor="FILM">
-                <div className={`${styles.gateAperture} ${styles.cinemaLetterbox}`}>
-                  <TactileFrame className={styles.cinemaInnerFrame} intensity={3.5} shift={14}>
-                    <ZoomAperture mode="dolly-in" containerAnimation={workTween}>
-                      <ArchiveMedia
-                        src={filmImage}
-                        alt={activeFilm.title}
-                        className={`${styles.cardMedia} ${styles.reelBlurTarget} cinematic-image`}
-                        sizes="(max-width: 768px) 88vw, 52vw"
-                      />
-                    </ZoomAperture>
-                  </TactileFrame>
-                  <span className={styles.letterboxTop} aria-hidden="true" />
-                  <span className={styles.letterboxBottom} aria-hidden="true" />
-                </div>
-                <div className={styles.cardMetaRow}>
-                  <span className="text-meta">FILM / {activeFilm.duration} / {activeFilm.year}</span>
-                </div>
-                <h2 className={styles.cardTitle}>{activeFilm.title}</h2>
-              </Link>
-            </article>
-            <FilmLeaderBridge code="06C" numeral="07" accent="amber" />
-
-            {/* Writing Panel */}
-            <article data-reel-card className={styles.writingCell}>
-              <Link href={`/writing/${activePoem.slug}`} className={styles.writingLink} data-cursor="READ">
-                <div className={styles.textGateAperture}>
-                  <ScrubType
-                    text={activePoem.preview}
-                    as="p"
-                    className={styles.writingExcerpt}
-                    splitBy="words"
-                    containerAnimation={workTween}
-                  />
-                </div>
-                <span className="text-meta">
-                  WRITING / {activePoem.kind} / {activePoem.year}
-                </span>
-              </Link>
-            </article>
+              </ZoomAperture>
+            </TactileFrame>
+            <span className="text-meta">{photo2Location} / UNKNOWN</span>
           </div>
         </div>
       </section>
 
-      {/* MOVEMENT III — REVERSE 35MM FILMSTRIP REEL II (L -> R) */}
-      <section
-        ref={photoWrapRef}
-        data-shot="4"
-        data-testid="horizontal-photo-track"
-        className={styles.horizontalSection}
-      >
-        <div className={styles.trackHeader}>
-          <span className="text-mono">REEL II / 35MM PHOTOGRAPHY &amp; NOTES</span>
-          <div className={styles.trackControls}>
-            <span className="text-meta">← REVERSE REEL</span>
-            <button
-              type="button"
-              data-testid="reel-play-photo"
-              className={styles.playToggle}
-              onClick={() => toggleAutoPlay('photo', photoTween)}
+      {/* SHOT 09 — NOTES */}
+      {activeNotes.length > 0 && (
+        <section data-shot="9" className={styles.shot09}>
+          {activeNotes.map((note) => (
+            <Link
+              key={note.slug}
+              href={`/notes/${note.slug}`}
+              className={styles.noteItem}
+              data-cursor="READ"
             >
-              {playingReel === 'photo' ? 'PAUSE REEL' : 'PLAY REEL'}
-            </button>
-          </div>
-        </div>
+              <div className={styles.noteDivider} aria-hidden="true" />
+              <span className="text-meta">NOTE / {note.title.toUpperCase()}</span>
+              <ScrubType
+                text={note.body || ''}
+                as="p"
+                className="text-title"
+                splitBy="words"
+              />
+            </Link>
+          ))}
+        </section>
+      )}
 
-        <div className={styles.filmstripViewport}>
-          <div className={styles.projectorGateFrame} aria-hidden="true" />
-          <div ref={photoTrackRef} className={styles.horizontalTrackReverse}>
-            <figure data-reel-card className={styles.photoCellWide} data-cursor="PHOTO">
-              <div className={styles.gateApertureWide}>
-                <TactileFrame className={styles.photoCardWideFrame} intensity={4.5} shift={20}>
-                  <ZoomAperture mode="dolly-in" containerAnimation={photoTween} reverse>
-                    <ArchiveMedia
-                      src={photo1Image}
-                      alt={photo1Title}
-                      className={`${styles.cardMedia} ${styles.reelBlurTarget} cinematic-image`}
-                      sizes="(max-width: 768px) 86vw, 44vw"
-                    />
-                  </ZoomAperture>
-                </TactileFrame>
-              </div>
-              <figcaption className="text-meta">{photo1Location} / 02:17</figcaption>
-            </figure>
-            <FilmLeaderBridge code="07A" numeral="P1" accent="indigo" />
-
-            <figure data-reel-card className={styles.photoCellTall} data-cursor="PHOTO">
-              <div className={styles.gateApertureTall}>
-                <TactileFrame className={styles.photoCardTallFrame} intensity={4.5} shift={20}>
-                  <ZoomAperture mode="counter-zoom" containerAnimation={photoTween} reverse>
-                    <ArchiveMedia
-                      src={photo2Image}
-                      alt={photo2Title}
-                      className={`${styles.cardMedia} ${styles.reelBlurTarget} cinematic-image`}
-                      sizes="(max-width: 768px) 78vw, 32vw"
-                    />
-                  </ZoomAperture>
-                </TactileFrame>
-              </div>
-              <figcaption className="text-meta">{photo2Location} / UNKNOWN</figcaption>
-            </figure>
-
-            {activeNotes.map((note, idx) => (
-              <Fragment key={note.slug}>
-                <FilmLeaderBridge
-                  code={`0${idx + 8}N`}
-                  numeral={`N${idx + 1}`}
-                  accent={idx % 2 === 0 ? 'emerald' : 'amber'}
-                />
-                <Link
-                  data-reel-card
-                  href={`/notes/${note.slug}`}
-                  className={styles.noteCell}
-                  data-cursor="READ"
-                >
-                  <div className={styles.textGateAperture}>
-                    <span className="text-meta">NOTE / {note.title.toUpperCase()}</span>
-                    <ScrubType
-                      text={note.body || ''}
-                      as="p"
-                      className={styles.noteCardText}
-                      splitBy="words"
-                      containerAnimation={photoTween}
-                      reverse
-                    />
-                  </div>
-                </Link>
-              </Fragment>
-            ))}
-          </div>
-        </div>
-      </section>
-
-      {/* MOVEMENT IV — NOT YET & CLOSING */}
+      {/* SHOT 10 — NOT YET */}
       {activeNotYet.length > 0 && (
-        <section data-shot="5" className={styles.shot10}>
+        <section data-shot="10" className={styles.shot10}>
           <div className={styles.notYetLabel}>NOT YET</div>
           <div className={styles.notYetList}>
             {activeNotYet.map((item) => (
               <div key={item.slug} className={styles.notYetItem}>
                 <ScrubType
                   text={item.title.toUpperCase()}
-                  as="h3"
+                  as="h4"
                   className="text-title"
                   splitBy="chars"
                   start="top 94%"
@@ -708,6 +520,7 @@ export default function HomeShowcase({
         </section>
       )}
 
+      {/* FOOTER */}
       <footer className={styles.footer}>
         <ScrubType
           text="that's about it."

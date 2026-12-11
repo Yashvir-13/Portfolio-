@@ -17,10 +17,24 @@ test.describe('Home Nocturnal Tape Reel, SEO & LCP', () => {
       await expect(page.locator('main').getByText(phrase, { exact: false })).toBeVisible();
     }
 
-    await expect(page.locator('[data-testid="horizontal-work-track"]')).toBeVisible();
-    await expect(page.locator('[data-testid="horizontal-photo-track"]')).toBeVisible();
+    await expect(page.locator('[data-shot="4"]')).toBeVisible();
+    await expect(page.locator('[data-shot="6"]')).toBeVisible();
+    await expect(page.locator('[data-shot="8"]')).toBeVisible();
+    await expect(page.locator('[data-shot="9"]')).toBeVisible();
     expect(await page.locator('[data-testid="featured-work-card"]').count()).toBeGreaterThanOrEqual(4);
-    expect(await page.locator('[data-testid="reel-play-work"]').count()).toBe(1);
+
+    // Shot 08 contact-sheet frames must have non-zero bounding boxes (prevents collapsed fill wrapper)
+    const shot8Boxes = await page.locator('[data-shot="8"] img').evaluateAll((imgs) =>
+      imgs.map((el) => {
+        const r = el.getBoundingClientRect();
+        return { width: r.width, height: r.height };
+      })
+    );
+    expect(shot8Boxes.length).toBe(2);
+    for (const box of shot8Boxes) {
+      expect(box.width).toBeGreaterThan(100);
+      expect(box.height).toBeGreaterThan(100);
+    }
 
     // SEO checks: www canonical + page JSON-LD ItemList
     const canonical = await page.locator('link[rel="canonical"]').getAttribute('href');
