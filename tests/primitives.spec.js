@@ -1,29 +1,24 @@
 import { test, expect } from '@playwright/test';
 
-test.describe('Solid Black Kinetic Primitives', () => {
-  test('uses solid #000000 background with no AmbientBackdrop', async ({ page }) => {
-    await page.goto('/', { waitUntil: 'domcontentloaded' });
-    await expect(page.locator('[data-testid="ambient-backdrop"]')).toHaveCount(0);
-
-    const bgColor = await page.evaluate(() => getComputedStyle(document.body).backgroundColor);
-    expect(bgColor).toBe('rgb(0, 0, 0)');
-  });
-
-  test('KineticLine, ZoomAperture, SpotlightText, and BrushReveal stay visible under reduced motion', async ({ page }) => {
+test.describe('Solid Black Kinetic & Entry Primitives', () => {
+  test('uses solid #000000 background and skips CinemaLeader under reduced motion', async ({ page }) => {
     await page.emulateMedia({ reducedMotion: 'reduce' });
     await page.goto('/', { waitUntil: 'domcontentloaded' });
 
-    const kineticCount = await page.locator('[data-testid="kinetic-line"]').count();
-    expect(kineticCount).toBeGreaterThan(0);
+    const bgColor = await page.evaluate(() => getComputedStyle(document.body).backgroundColor);
+    expect(bgColor).toBe('rgb(0, 0, 0)');
 
-    const zoomCount = await page.locator('[data-testid="zoom-aperture"]').count();
-    expect(zoomCount).toBeGreaterThan(0);
+    await expect(page.locator('[data-testid="cinema-leader"]')).toHaveCount(0);
+  });
 
-    for (const selector of [
-      '[data-testid="kinetic-line"]',
-      '[data-testid="spotlight-text"]',
-      '[data-testid="brush-reveal"]',
-    ]) {
+  test('ScrubType, KineticLine, and ZoomAperture stay visible under reduced motion', async ({ page }) => {
+    await page.emulateMedia({ reducedMotion: 'reduce' });
+    await page.goto('/', { waitUntil: 'domcontentloaded' });
+
+    expect(await page.locator('[data-testid="scrub-type"]').count()).toBeGreaterThan(0);
+    expect(await page.locator('[data-testid="zoom-aperture"]').count()).toBeGreaterThan(0);
+
+    for (const selector of ['[data-testid="scrub-type"]', '[data-testid="kinetic-line"]']) {
       const els = page.locator(selector);
       const count = await els.count();
       expect(count).toBeGreaterThan(0);
@@ -32,5 +27,11 @@ test.describe('Solid Black Kinetic Primitives', () => {
         expect(opacity).toBe('1');
       }
     }
+
+    await page.goto('/notes', { waitUntil: 'domcontentloaded' });
+    const spotlight = page.locator('[data-testid="spotlight-text"]').first();
+    await expect(spotlight).toBeAttached();
+    const sOpacity = await spotlight.evaluate((el) => getComputedStyle(el).opacity);
+    expect(sOpacity).toBe('1');
   });
 });

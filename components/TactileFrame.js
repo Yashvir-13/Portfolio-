@@ -11,8 +11,8 @@ import styles from './TactileFrame.module.css';
 export default function TactileFrame({
   children,
   className = '',
-  intensity = 4,
-  shift = 14,
+  intensity = 4.8,
+  shift = 20,
   perspective = 1100,
 }) {
   const ref = useRef(null);

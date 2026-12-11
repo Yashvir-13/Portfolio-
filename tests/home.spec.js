@@ -7,8 +7,8 @@ const PRESERVED_PHRASES = [
   "that's about it.",
 ];
 
-test.describe('Home Solid-Black Kinetic Cinema', () => {
-  test('preserves all signature phrases and mounts KineticLine, ZoomAperture, SpotlightText, and ReelTelemetry', async ({ page }) => {
+test.describe('Home Nocturnal Tape Reel, SEO & LCP', () => {
+  test('preserves all phrases, mounts horizontal reels, 4 works, SEO canonical/JSON-LD, and high-priority LCP', async ({ page }) => {
     await page.emulateMedia({ reducedMotion: 'reduce' });
     await page.goto('/', { waitUntil: 'domcontentloaded' });
 
@@ -17,17 +17,33 @@ test.describe('Home Solid-Black Kinetic Cinema', () => {
       await expect(page.locator('main').getByText(phrase, { exact: false })).toBeVisible();
     }
 
-    await expect(page.locator('[data-testid="ambient-backdrop"]')).toHaveCount(0);
-    await expect(page.locator('[data-testid="reel-telemetry"]')).toBeVisible();
+    await expect(page.locator('[data-testid="horizontal-work-track"]')).toBeVisible();
+    await expect(page.locator('[data-testid="horizontal-photo-track"]')).toBeVisible();
+    expect(await page.locator('[data-testid="featured-work-card"]').count()).toBeGreaterThanOrEqual(4);
 
-    expect(await page.locator('[data-testid="kinetic-line"]').count()).toBeGreaterThanOrEqual(2);
-    expect(await page.locator('[data-testid="zoom-aperture"]').count()).toBeGreaterThanOrEqual(4);
-    expect(await page.locator('[data-testid="spotlight-text"]').count()).toBeGreaterThanOrEqual(2);
-    expect(await page.locator('[data-testid="brush-reveal"]').count()).toBeGreaterThanOrEqual(2);
+    // SEO checks: www canonical + page JSON-LD ItemList
+    const canonical = await page.locator('link[rel="canonical"]').getAttribute('href');
+    expect(canonical).toContain('www.yashvirafterhours.me');
+
+    const jsonLdCount = await page.locator('script[type="application/ld+json"]').count();
+    expect(jsonLdCount).toBeGreaterThanOrEqual(2);
+
+    // LCP image priority check
+    const lcpImg = page.locator('[data-testid="lcp-hero-media"] img').first();
+    await expect(lcpImg).toBeAttached();
+    const fetchPriority = await lcpImg.getAttribute('fetchpriority');
+    expect(fetchPriority).toBe('high');
 
     const overflow = await page.evaluate(
       () => document.documentElement.scrollWidth > window.innerWidth
     );
     expect(overflow).toBe(false);
+  });
+
+  test('CinemaLeader renders on initial load and dismisses cleanly', async ({ page }) => {
+    await page.goto('/', { waitUntil: 'domcontentloaded' });
+    const leader = page.locator('[data-testid="cinema-leader"]');
+    await expect(leader).toBeAttached({ timeout: 3000 });
+    await expect(leader).toBeHidden({ timeout: 4000 });
   });
 });

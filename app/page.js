@@ -1,13 +1,92 @@
 import HomeShowcase from '@/components/HomeShowcase';
 import { getPublishedContent, getPublishedContentMultiType } from '@/lib/content.js';
 
+const SITE_URL = process.env.NEXT_PUBLIC_SITE_URL || 'https://www.yashvirafterhours.me';
+
 function getThumbnail(url) {
   if (!url) return '';
-  const ytMatch = url.match(/(?:youtube\.com\/(?:[^\/]+\/.+\/|(?:v|e(?:mbed)?)\/|.*[?&]v=)|youtu\.be\/)([^"&?\/\s]{11})/i);
+  const ytMatch = url.match(
+    /(?:youtube\.com\/(?:[^\/]+\/.+\/|(?:v|e(?:mbed)?)\/|.*[?&]v=)|youtu\.be\/)([^"&?\/\s]{11})/i
+  );
   if (ytMatch) {
     return `https://img.youtube.com/vi/${ytMatch[1]}/maxresdefault.jpg`;
   }
   return url;
+}
+
+const FALLBACK_PROJECTS = [
+  {
+    slug: 'sonus',
+    title: 'Sonus',
+    excerpt: 'An audio-driven large language architecture built around sound and intent.',
+    hero_image: '/images/sonus.jpg',
+    metadata: { category: 'Audio / LLM System' },
+    date: '2026-01-01',
+  },
+  {
+    slug: 'sira',
+    title: 'SIRA',
+    excerpt: 'Structured inquiry and reasoning architecture designed for deliberate synthesis.',
+    hero_image: '/images/asteria.jpg',
+    metadata: { category: 'Reasoning / System' },
+    date: '2026-01-01',
+  },
+  {
+    slug: 'fathom',
+    title: 'Fathom',
+    excerpt: 'An epistemically constrained conversational agent exploring cognitive modeling.',
+    hero_image: '/images/fathom.png',
+    metadata: { category: 'Cognitive Modeling' },
+    date: '2026-01-01',
+  },
+  {
+    slug: 'multiagent-llm',
+    title: 'Multi-Agent LLM',
+    excerpt: 'Emergent coordination and diversity dynamics across interacting language agents.',
+    hero_image: '/images/multiagent-llm.jpg',
+    metadata: { category: 'Multi-Agent Research' },
+    date: '2026-01-01',
+  },
+];
+
+function selectFeaturedProjects(projects) {
+  const matchers = [
+    (p) => `${p.slug} ${p.title}`.toLowerCase().includes('sonus'),
+    (p) => `${p.slug} ${p.title}`.toLowerCase().includes('sira'),
+    (p) => `${p.slug} ${p.title}`.toLowerCase().includes('fathom'),
+    (p) => {
+      const hay = `${p.slug} ${p.title}`.toLowerCase();
+      return hay.includes('multi') || hay.includes('swarm') || hay.includes('agent') || hay.includes('llm');
+    },
+  ];
+
+  const picked = [];
+  const usedSlugs = new Set();
+
+  for (let i = 0; i < matchers.length; i++) {
+    const found = projects.find((p) => !usedSlugs.has(p.slug) && matchers[i](p));
+    if (found) {
+      usedSlugs.add(found.slug);
+      picked.push(found);
+    } else {
+      const nextFallback = projects.find((p) => !usedSlugs.has(p.slug));
+      if (nextFallback) {
+        usedSlugs.add(nextFallback.slug);
+        picked.push(nextFallback);
+      } else {
+        picked.push(FALLBACK_PROJECTS[i]);
+      }
+    }
+  }
+
+  return picked.map((proj) => ({
+    slug: proj.slug,
+    title: proj.title,
+    excerpt: proj.excerpt || '',
+    category: proj.metadata?.category?.toUpperCase() || 'PROJECT',
+    year: proj.date ? String(new Date(proj.date).getFullYear()) : '2026',
+    image: getThumbnail(proj.hero_image || '/images/fathom.png'),
+  }));
 }
 
 export default async function Home() {
@@ -20,7 +99,7 @@ export default async function Home() {
 
   try {
     const results = await Promise.all([
-      getPublishedContent('project', { limit: 1 }),
+      getPublishedContent('project', { limit: 25 }),
       getPublishedContent('film', { limit: 1 }),
       getPublishedContentMultiType(['poem', 'fragment', 'essay'], { limit: 1 }),
       getPublishedContent('photograph', { limit: 3 }),
@@ -37,20 +116,7 @@ export default async function Home() {
     console.warn('Database query fallback activated:', err?.message || err);
   }
 
-  const activeProjectRaw = projects[0] || {
-    title: 'Asteria',
-    slug: 'asteria',
-    hero_image: '/images/fathom.png',
-    metadata: { category: 'Artifact / System' },
-    date: new Date('2026-01-01'),
-  };
-  const activeProject = {
-    slug: activeProjectRaw.slug,
-    title: activeProjectRaw.title,
-    category: activeProjectRaw.metadata?.category?.toUpperCase() || 'PROJECT',
-    year: activeProjectRaw.date ? String(new Date(activeProjectRaw.date).getFullYear()) : '2026',
-  };
-  const projectImage = getThumbnail(activeProjectRaw.hero_image || '/images/fathom.png');
+  const featuredProjects = selectFeaturedProjects(projects);
 
   const activeFilmRaw = films[0] || {
     title: 'Where Nothing Happens',
@@ -83,14 +149,15 @@ export default async function Home() {
     date: new Date('2026-01-01'),
   };
   const poemPreview = activePoemRaw.excerpt
-    ? activePoemRaw.excerpt.length > 80
-      ? activePoemRaw.excerpt.substring(0, 80) + '...'
+    ? activePoemRaw.excerpt.length > 96
+      ? activePoemRaw.excerpt.substring(0, 96) + '...'
       : activePoemRaw.excerpt
     : activePoemRaw.body
-      ? activePoemRaw.body.replace(/<[^>]+>/g, '').substring(0, 80) + '...'
+      ? activePoemRaw.body.replace(/<[^>]+>/g, '').substring(0, 96) + '...'
       : activePoemRaw.title;
   const activePoem = {
     slug: activePoemRaw.slug,
+    title: activePoemRaw.title,
     preview: poemPreview,
     kind: (activePoemRaw.type || 'FRAGMENT').toUpperCase(),
     year: activePoemRaw.date ? String(new Date(activePoemRaw.date).getFullYear()) : '2026',
@@ -111,11 +178,11 @@ export default async function Home() {
   const photo1Image = getThumbnail(photo1.hero_image || '/images/tree.jpg');
 
   const photo2 = photos[2] || {
-    hero_image: '/images/fire.jpg',
+    hero_image: '/images/flames.jpg',
     title: 'Archive Night',
     metadata: { location: 'OBSERVATORY' },
   };
-  const photo2Image = getThumbnail(photo2.hero_image || '/images/fire.jpg');
+  const photo2Image = getThumbnail(photo2.hero_image || '/images/flames.jpg');
 
   const activeNotesRaw =
     notes.length > 0
@@ -165,23 +232,71 @@ export default async function Home() {
     excerpt: item.excerpt || '',
   }));
 
+  const homeJsonLd = {
+    '@context': 'https://schema.org',
+    '@type': 'CollectionPage',
+    '@id': `${SITE_URL}/#home`,
+    url: `${SITE_URL}/`,
+    name: 'Yashvir Singh — Software, Films, Photography & Writing',
+    isPartOf: { '@id': `${SITE_URL}/#website` },
+    about: { '@id': `${SITE_URL}/#person` },
+    mainEntity: {
+      '@type': 'ItemList',
+      itemListElement: [
+        ...featuredProjects.map((p, idx) => ({
+          '@type': 'ListItem',
+          position: idx + 1,
+          item: {
+            '@type': 'CreativeWork',
+            name: p.title,
+            description: p.excerpt,
+            url: `${SITE_URL}/work/${p.slug}`,
+          },
+        })),
+        {
+          '@type': 'ListItem',
+          position: featuredProjects.length + 1,
+          item: {
+            '@type': 'Movie',
+            name: activeFilm.title,
+            url: `${SITE_URL}/films/${activeFilm.slug}`,
+          },
+        },
+        {
+          '@type': 'ListItem',
+          position: featuredProjects.length + 2,
+          item: {
+            '@type': 'CreativeWork',
+            name: activePoem.title,
+            url: `${SITE_URL}/writing/${activePoem.slug}`,
+          },
+        },
+      ],
+    },
+  };
+
   return (
-    <HomeShowcase
-      photo0Image={photo0Image}
-      photo0Title={photo0.title || 'Archive'}
-      activeProject={activeProject}
-      projectImage={projectImage}
-      activeFilm={activeFilm}
-      filmImage={filmImage}
-      activePoem={activePoem}
-      photo1Image={photo1Image}
-      photo1Title={photo1.title || 'Archive Photography'}
-      photo1Location={photo1.metadata?.location?.toUpperCase() || 'ARCHIVE'}
-      photo2Image={photo2Image}
-      photo2Title={photo2.title || 'Archive Photography'}
-      photo2Location={photo2.metadata?.location?.toUpperCase() || 'ARCHIVE'}
-      activeNotes={activeNotes}
-      activeNotYet={activeNotYet}
-    />
+    <>
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(homeJsonLd) }}
+      />
+      <HomeShowcase
+        photo0Image={photo0Image}
+        photo0Title={photo0.title || 'Archive'}
+        featuredProjects={featuredProjects}
+        activeFilm={activeFilm}
+        filmImage={filmImage}
+        activePoem={activePoem}
+        photo1Image={photo1Image}
+        photo1Title={photo1.title || 'Archive Photography'}
+        photo1Location={photo1.metadata?.location?.toUpperCase() || 'ARCHIVE'}
+        photo2Image={photo2Image}
+        photo2Title={photo2.title || 'Archive Photography'}
+        photo2Location={photo2.metadata?.location?.toUpperCase() || 'ARCHIVE'}
+        activeNotes={activeNotes}
+        activeNotYet={activeNotYet}
+      />
+    </>
   );
 }

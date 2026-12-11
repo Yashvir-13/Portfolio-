@@ -1,5 +1,5 @@
 export default function robots() {
-  const baseUrl = process.env.NEXT_PUBLIC_SITE_URL || 'https://yashvirafterhours.me';
+  const baseUrl = process.env.NEXT_PUBLIC_SITE_URL || 'https://www.yashvirafterhours.me';
 
   return {
     rules: [

@@ -11,15 +11,13 @@ if (typeof window !== 'undefined') {
 
 /**
  * ZoomAperture — Cinema dolly-in & pull-back wrapper driven by ScrollTrigger.
- * Modes:
- *  - 'pullback': starts tight & zoomed in inside an aperture mask, pulls back as it centers
- *  - 'dolly-in': zooms smoothly inward as the viewer travels through the frame
- *  - 'counter-zoom': subtle reverse pull-back paired with dolly-in frames
+ * Supports vertical scroll and horizontal ScrollTrigger containerAnimation.
  */
 export default function ZoomAperture({
   children,
   className = '',
   mode = 'dolly-in',
+  containerAnimation = null,
 }) {
   const outerRef = useRef(null);
   const trackRef = useRef(null);
@@ -33,52 +31,55 @@ export default function ZoomAperture({
     if (prefersReducedMotion) return undefined;
 
     const ctx = gsap.context(() => {
+      const triggerBase = {
+        trigger: outer,
+        containerAnimation: containerAnimation || undefined,
+        scrub: 0.75,
+      };
+
       if (mode === 'pullback') {
         gsap.fromTo(
           track,
           {
-            scale: 1.18,
-            clipPath: 'inset(7% 5% 7% 5%)',
+            scale: 1.28,
+            clipPath: 'inset(9% 6% 9% 6%)',
           },
           {
             scale: 1,
             clipPath: 'inset(0% 0% 0% 0%)',
             ease: 'none',
             scrollTrigger: {
-              trigger: outer,
-              start: 'top 90%',
-              end: 'center center',
-              scrub: 0.85,
+              ...triggerBase,
+              start: containerAnimation ? 'left 96%' : 'top 92%',
+              end: containerAnimation ? 'left 35%' : 'center center',
             },
           }
         );
       } else if (mode === 'counter-zoom') {
         gsap.fromTo(
           track,
-          { scale: 1.12 },
+          { scale: 1.18 },
           {
-            scale: 0.96,
+            scale: 0.9,
             ease: 'none',
             scrollTrigger: {
-              trigger: outer,
-              start: 'top bottom',
-              end: 'bottom top',
-              scrub: 0.9,
+              ...triggerBase,
+              start: containerAnimation ? 'left right' : 'top bottom',
+              end: containerAnimation ? 'right left' : 'bottom top',
             },
           }
         );
       } else {
         gsap.fromTo(
           track,
-          { scale: 0.94 },
+          { scale: 0.86 },
           {
-            scale: 1.08,
+            scale: 1.15,
             ease: 'none',
             scrollTrigger: {
-              trigger: outer,
-              start: 'top bottom',
-              end: 'bottom top',
-              scrub: 0.9,
+              ...triggerBase,
+              start: containerAnimation ? 'left right' : 'top bottom',
+              end: containerAnimation ? 'right left' : 'bottom top',
             },
           }
         );
@@ -86,7 +87,7 @@ export default function ZoomAperture({
     }, outerRef);
 
     return () => ctx.revert();
-  }, [mode]);
+  }, [mode, containerAnimation]);
 
   return (
     <div

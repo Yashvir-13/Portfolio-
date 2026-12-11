@@ -3,52 +3,66 @@ import NoiseOverlay from "@/components/NoiseOverlay";
 import Navigation from "@/components/Navigation";
 import SmoothScrollProvider from "@/components/SmoothScrollProvider";
 import ApertureCursor from "@/components/ApertureCursor";
+import CinemaLeader from "@/components/CinemaLeader";
 import { Analytics } from "@vercel/analytics/next";
 
 // Archive pages are backed by Neon and must query live content at request time.
 // This keeps deployment builds independent of database network access.
 export const dynamic = "force-dynamic";
 
+const SITE_URL = process.env.NEXT_PUBLIC_SITE_URL || "https://www.yashvirafterhours.me";
+
 export const metadata = {
-  metadataBase: new URL(process.env.NEXT_PUBLIC_SITE_URL || 'https://yashvirafterhours.me'),
+  metadataBase: new URL(SITE_URL),
   title: {
-    default: "Yashvir Singh — Living Archive | Software, Research & Cinema",
-    template: "%s | Yashvir Singh"
+    default: "Yashvir Singh — Software, Films, Photography & Writing",
+    template: "%s | Yashvir Singh",
   },
-  description: "Personal archive and portfolio of Yashvir Singh (Yashvir). Computer science researcher and software engineer working on multi-agent LLM systems, game theory, audio DSP architectures, literature, and cinema.",
+  description:
+    "Personal archive of Yashvir Singh — projects like Sonus, SIRA, and Fathom alongside short films, photographs, poems, and late-night notes.",
   keywords: [
     "Yashvir",
     "Yashvir Singh",
-    "Yashvir portfolio",
     "Yashvir Singh portfolio",
     "Yashvir-13",
     "yashvirafterhours.me",
-    "Multi-Agent LLM",
-    "Game Theory Research",
-    "Asteria",
     "Sonus",
-    "Living Archive",
-    "Computer Science Researcher",
-    "Software Engineer"
+    "Sonus LLM",
+    "SIRA",
+    "Fathom",
+    "Multi-Agent LLM",
+    "Asteria",
+    "Where Nothing Happens",
   ],
-  authors: [{ name: "Yashvir Singh", url: "https://yashvirafterhours.me" }],
+  authors: [{ name: "Yashvir Singh", url: SITE_URL }],
   creator: "Yashvir Singh",
   publisher: "Yashvir Singh",
   alternates: {
     canonical: "/",
   },
   openGraph: {
-    title: "Yashvir Singh — Living Archive",
-    description: "Personal archive and portfolio of Yashvir Singh (Yashvir): technical architectures, game-theoretic simulations, multi-agent LLM systems, and cinema.",
-    url: "https://yashvirafterhours.me",
-    siteName: "Yashvir Singh — Living Archive",
+    title: "Yashvir Singh — Software, Films, Photography & Writing",
+    description:
+      "Personal archive of Yashvir Singh: Sonus, SIRA, Fathom, multi-agent research, short films, photography, and poems.",
+    url: SITE_URL,
+    siteName: "Yashvir Singh",
     locale: "en_US",
     type: "website",
+    images: [
+      {
+        url: "/images/asteria.jpg",
+        width: 1200,
+        height: 630,
+        alt: "Yashvir Singh — Archive",
+      },
+    ],
   },
   twitter: {
     card: "summary_large_image",
-    title: "Yashvir Singh — Living Archive",
-    description: "Personal archive and portfolio of Yashvir Singh (Yashvir): technical architectures, game-theoretic simulations, multi-agent LLM systems, and cinema.",
+    title: "Yashvir Singh — Software, Films, Photography & Writing",
+    description:
+      "Personal archive of Yashvir Singh: Sonus, SIRA, Fathom, multi-agent research, short films, photography, and poems.",
+    images: ["/images/asteria.jpg"],
   },
   robots: {
     index: true,
@@ -56,13 +70,13 @@ export const metadata = {
     googleBot: {
       index: true,
       follow: true,
-      'max-video-preview': -1,
-      'max-image-preview': 'large',
-      'max-snippet': -1,
+      "max-video-preview": -1,
+      "max-image-preview": "large",
+      "max-snippet": -1,
     },
   },
   verification: {
-    google: process.env.NEXT_PUBLIC_GOOGLE_SITE_VERIFICATION || '',
+    google: process.env.NEXT_PUBLIC_GOOGLE_SITE_VERIFICATION || "",
   },
 };
 
@@ -71,40 +85,44 @@ const jsonLd = {
   "@graph": [
     {
       "@type": "Person",
-      "@id": "https://yashvirafterhours.me/#person",
-      "name": "Yashvir Singh",
-      "givenName": "Yashvir",
-      "familyName": "Singh",
-      "alternateName": ["Yashvir", "Yashvir-13", "yashvirafterhours"],
-      "url": "https://yashvirafterhours.me",
-      "image": "https://yashvirafterhours.me/images/asteria.jpg",
-      "sameAs": [
+      "@id": `${SITE_URL}/#person`,
+      name: "Yashvir Singh",
+      givenName: "Yashvir",
+      familyName: "Singh",
+      alternateName: ["Yashvir", "Yashvir-13", "yashvirafterhours"],
+      url: SITE_URL,
+      image: `${SITE_URL}/images/asteria.jpg`,
+      sameAs: [
         "https://github.com/Yashvir-13",
         "https://www.linkedin.com/in/yashvir-s-71281228a",
-        "https://doi.org/10.5281/zenodo.23187620"
+        "https://doi.org/10.5281/zenodo.23187620",
       ],
-      "jobTitle": "Computer Science Researcher & Software Engineer",
-      "knowsAbout": [
+      jobTitle: "Software Engineer & Computer Science Researcher",
+      knowsAbout: [
+        "Sonus",
+        "SIRA",
+        "Fathom",
         "Multi-Agent LLM Systems",
         "Game Theory",
-        "Full-Stack Software Architecture",
-        "Audio Systems",
-        "Philosophy & Literature",
-        "Cinematography & Visual Arts"
+        "Cinema",
+        "Photography",
+        "Poetry",
+        "Music",
       ],
-      "description": "Personal archive of Yashvir Singh: multi-agent AI systems, full-stack software, photography, and cinema."
+      description:
+        "Personal archive of Yashvir Singh: software projects (Sonus, SIRA, Fathom), multi-agent LLM research, films, photography, and writing.",
     },
     {
       "@type": "WebSite",
-      "@id": "https://yashvirafterhours.me/#website",
-      "url": "https://yashvirafterhours.me",
-      "name": "Yashvir Singh — Living Archive",
-      "description": "Personal archive and portfolio of Yashvir Singh",
-      "publisher": {
-        "@id": "https://yashvirafterhours.me/#person"
-      }
-    }
-  ]
+      "@id": `${SITE_URL}/#website`,
+      url: SITE_URL,
+      name: "Yashvir Singh",
+      description: "Personal archive of Yashvir Singh",
+      publisher: {
+        "@id": `${SITE_URL}/#person`,
+      },
+    },
+  ],
 };
 
 export default function RootLayout({ children }) {
@@ -118,6 +136,7 @@ export default function RootLayout({ children }) {
       </head>
       <body>
         <SmoothScrollProvider>
+          <CinemaLeader />
           <ApertureCursor />
           <NoiseOverlay />
           <Navigation />

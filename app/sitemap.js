@@ -1,7 +1,7 @@
 import { getPublishedContent, getPublishedContentMultiType } from '@/lib/content.js';
 
 export default async function sitemap() {
-  const baseUrl = process.env.NEXT_PUBLIC_SITE_URL || 'https://yashvirafterhours.me';
+  const baseUrl = process.env.NEXT_PUBLIC_SITE_URL || 'https://www.yashvirafterhours.me';
   const currentDate = new Date();
 
   // Core static pages with their priority and change frequency
