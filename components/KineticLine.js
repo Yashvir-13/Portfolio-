@@ -52,23 +52,33 @@ export default function KineticLine({
         }
       );
 
+      let resetTimer = null;
+      const handleScrollEnd = () => {
+        if (skewSetter) skewSetter(0);
+      };
+      let skewSetter = null;
+
       if (velocityTrack) {
-        const skewSetter = gsap.quickTo(el, 'skewY', { duration: 0.45, ease: 'power3.out' });
+        skewSetter = gsap.quickTo(el, 'skewY', { duration: 0.45, ease: 'power3.out' });
         ScrollTrigger.create({
           start: 0,
           end: 'max',
           onUpdate: (self) => {
             const v = Math.max(-2.2, Math.min(2.2, self.getVelocity() / 650));
             skewSetter(v);
-            gsap.to(el, {
-              skewY: 0,
-              duration: 0.65,
-              ease: 'power2.out',
-              overwrite: 'auto',
-            });
+            if (resetTimer) window.clearTimeout(resetTimer);
+            resetTimer = window.setTimeout(() => {
+              skewSetter(0);
+            }, 120);
           },
         });
+        ScrollTrigger.addEventListener('scrollEnd', handleScrollEnd);
       }
+
+      return () => {
+        if (resetTimer) window.clearTimeout(resetTimer);
+        ScrollTrigger.removeEventListener('scrollEnd', handleScrollEnd);
+      };
     }, ref);
 
     return () => ctx.revert();
