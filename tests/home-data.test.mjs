@@ -49,4 +49,14 @@ test('buildHomeData strips UNKNOWN metadata noise and deduplicates DB photos aga
   assert.equal(result.featuredWritings.length, 3);
   assert.equal(result.featuredWritings[1].preview, 'others jumped in vain. They all stood');
   assert.equal(result.featuredWritings[2].preview, 'Verse line Imagine drawing a picture.');
+  assert.deepEqual(result.featuredWritings[2].bodyLines, ['Verse line', 'Imagine drawing a picture.']);
+});
+
+test('buildHomeData avoids duplicate project slugs when DB contains only a single later project', () => {
+  const result = buildHomeData({
+    projects: [{ slug: 'fathom', title: 'Fathom', date: new Date('2026-01-01') }],
+  });
+  const slugs = result.featuredProjects.map((p) => p.slug);
+  assert.equal(slugs.length, 4);
+  assert.equal(new Set(slugs).size, 4);
 });

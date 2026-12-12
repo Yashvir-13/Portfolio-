@@ -1,6 +1,10 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { getActivePortalIndex, getPortalLayerSpecs } from '../lib/portalTimeline.js';
+import {
+  getActivePortalIndex,
+  getInteractivePortalIndex,
+  getPortalLayerSpecs,
+} from '../lib/portalTimeline.js';
 
 test('getActivePortalIndex maps continuous scroll progress 0..1 across 4 nested portals', () => {
   assert.equal(getActivePortalIndex(-0.1, 4), 0);
@@ -10,6 +14,17 @@ test('getActivePortalIndex maps continuous scroll progress 0..1 across 4 nested 
   assert.equal(getActivePortalIndex(0.6, 4), 2);
   assert.equal(getActivePortalIndex(0.88, 4), 3);
   assert.equal(getActivePortalIndex(1.2, 4), 3);
+});
+
+test('getInteractivePortalIndex gates invisible scaled-up transitions and exited final portal', () => {
+  assert.equal(getInteractivePortalIndex(0, 4), 0);
+  assert.equal(getInteractivePortalIndex(0.16, 4), -1);
+  assert.equal(getInteractivePortalIndex(0.28, 4), 1);
+  assert.equal(getInteractivePortalIndex(0.41, 4), -1);
+  assert.equal(getInteractivePortalIndex(0.55, 4), 2);
+  assert.equal(getInteractivePortalIndex(0.66, 4), -1);
+  assert.equal(getInteractivePortalIndex(0.8, 4), 3);
+  assert.equal(getInteractivePortalIndex(0.95, 4), -1);
 });
 
 test('getPortalLayerSpecs returns ordered normalized keyframe ranges for each nested layer', () => {

@@ -15,15 +15,23 @@ function subscribeNoop() {
  */
 export default function LighttableModal({ photos, activeIndex, onClose, onNavigate }) {
   const isClient = useSyncExternalStore(subscribeNoop, () => true, () => false);
+  const modalRef = useRef(null);
   const closeRef = useRef(null);
   const isOpen = activeIndex !== null && activeIndex >= 0 && activeIndex < photos.length;
   const current = isOpen ? photos[activeIndex] : null;
 
   useEffect(() => {
     if (!isOpen) return undefined;
-
     document.body.style.overflow = 'hidden';
-    closeRef.current?.focus();
+    const rafId = window.requestAnimationFrame(() => closeRef.current?.focus());
+    return () => {
+      window.cancelAnimationFrame(rafId);
+      document.body.style.overflow = '';
+    };
+  }, [isOpen]);
+
+  useEffect(() => {
+    if (!isOpen) return undefined;
 
     const onKeyDown = (e) => {
       if (e.key === 'Escape') {
@@ -32,14 +40,23 @@ export default function LighttableModal({ photos, activeIndex, onClose, onNaviga
         onNavigate((activeIndex + 1) % photos.length);
       } else if (e.key === 'ArrowLeft') {
         onNavigate((activeIndex - 1 + photos.length) % photos.length);
+      } else if (e.key === 'Tab') {
+        const focusables = modalRef.current?.querySelectorAll('button:not([disabled])');
+        if (!focusables || focusables.length === 0) return;
+        const first = focusables[0];
+        const last = focusables[focusables.length - 1];
+        if (e.shiftKey && document.activeElement === first) {
+          e.preventDefault();
+          last.focus();
+        } else if (!e.shiftKey && document.activeElement === last) {
+          e.preventDefault();
+          first.focus();
+        }
       }
     };
 
     window.addEventListener('keydown', onKeyDown);
-    return () => {
-      document.body.style.overflow = '';
-      window.removeEventListener('keydown', onKeyDown);
-    };
+    return () => window.removeEventListener('keydown', onKeyDown);
   }, [isOpen, activeIndex, photos.length, onClose, onNavigate]);
 
   if (!isClient) return null;
@@ -48,6 +65,7 @@ export default function LighttableModal({ photos, activeIndex, onClose, onNaviga
     <AnimatePresence>
       {isOpen && current && (
         <motion.div
+          ref={modalRef}
           data-testid="lighttable-modal"
           className={styles.overlay}
           role="dialog"

@@ -5,7 +5,12 @@ import Link from 'next/link';
 import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import ArchiveMedia from './ArchiveMedia';
-import { getActivePortalIndex, getPortalLayerSpecs } from '@/lib/portalTimeline';
+import {
+  getActivePortalIndex,
+  getInteractivePortalIndex,
+  getPortalLayerSpecs,
+} from '@/lib/portalTimeline';
+import { usePrefersReducedMotion } from '@/lib/useReducedMotion';
 import styles from './ProjectPortalTunnel.module.css';
 
 if (typeof window !== 'undefined') {
@@ -23,14 +28,13 @@ export default function ProjectPortalTunnel({ projects = [] }) {
   const stageRef = useRef(null);
   const layerRefs = useRef([]);
   const copyRefs = useRef([]);
+  const prefersReducedMotion = usePrefersReducedMotion();
   const [activeIdx, setActiveIdx] = useState(0);
+  const [interactiveIdx, setInteractiveIdx] = useState(0);
 
   useEffect(() => {
     const wrap = wrapRef.current;
-    if (!wrap || !projects.length) return undefined;
-
-    const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-    if (prefersReducedMotion) return undefined;
+    if (!wrap || !projects.length || prefersReducedMotion) return undefined;
 
     const specs = getPortalLayerSpecs(projects.length);
 
@@ -71,8 +75,10 @@ export default function ProjectPortalTunnel({ projects = [] }) {
           anticipatePin: 1,
           invalidateOnRefresh: true,
           onUpdate: (self) => {
-            const next = getActivePortalIndex(self.progress, projects.length);
-            setActiveIdx((prev) => (prev === next ? prev : next));
+            const nextHud = getActivePortalIndex(self.progress, projects.length);
+            const nextInteractive = getInteractivePortalIndex(self.progress, projects.length);
+            setActiveIdx((prev) => (prev === nextHud ? prev : nextHud));
+            setInteractiveIdx((prev) => (prev === nextInteractive ? prev : nextInteractive));
           },
         },
       });
@@ -159,11 +165,16 @@ export default function ProjectPortalTunnel({ projects = [] }) {
     }, wrapRef);
 
     return () => ctx.revert();
-  }, [projects]);
+  }, [projects, prefersReducedMotion]);
 
   if (!projects.length) return null;
   const safeIdx = Math.min(activeIdx, projects.length - 1);
   const focal = projects[safeIdx];
+  const hudLabel = prefersReducedMotion
+    ? `01—${projects.length.toString().padStart(2, '0')} · ARCHIVE`
+    : `${(safeIdx + 1).toString().padStart(2, '0')} / ${projects.length
+        .toString()
+        .padStart(2, '0')} · ${focal.title.toUpperCase()}`;
 
   return (
     <section
@@ -176,15 +187,14 @@ export default function ProjectPortalTunnel({ projects = [] }) {
       <div className={styles.hudBar}>
         <span className="text-mono">02 / PORTAL SEQUENCE</span>
         <div data-testid="portal-hud" className={styles.hudRight}>
-          <span className="text-meta">
-            {(safeIdx + 1).toString().padStart(2, '0')} /{' '}
-            {projects.length.toString().padStart(2, '0')} · {focal.title.toUpperCase()}
-          </span>
+          <span className={`text-meta ${styles.hudTitle}`}>{hudLabel}</span>
           <div className={styles.tickRow} aria-hidden="true">
             {projects.map((p, idx) => (
               <span
                 key={p.slug}
-                className={`${styles.tick} ${idx === safeIdx ? styles.tickActive : ''}`}
+                className={`${styles.tick} ${
+                  prefersReducedMotion || idx === safeIdx ? styles.tickActive : ''
+                }`}
               />
             ))}
           </div>
@@ -193,7 +203,8 @@ export default function ProjectPortalTunnel({ projects = [] }) {
 
       <div ref={stageRef} className={styles.portalStage}>
         {projects.map((proj, idx) => {
-          const isFocal = idx === safeIdx;
+          const isFocal = prefersReducedMotion || idx === safeIdx;
+          const isInteractive = prefersReducedMotion || idx === interactiveIdx;
           return (
             <article
               key={proj.slug}
@@ -202,9 +213,10 @@ export default function ProjectPortalTunnel({ projects = [] }) {
               }}
               data-testid="portal-layer"
               data-active={isFocal ? 'true' : 'false'}
+              inert={!isInteractive}
               style={{
                 zIndex: idx + 1,
-                pointerEvents: isFocal ? 'auto' : 'none',
+                pointerEvents: isInteractive ? 'auto' : 'none',
               }}
               className={styles.portalLayer}
             >
@@ -238,7 +250,7 @@ export default function ProjectPortalTunnel({ projects = [] }) {
                 <Link
                   href={`/work/${proj.slug}`}
                   data-testid="portal-link"
-                  tabIndex={isFocal ? 0 : -1}
+                  tabIndex={isInteractive ? 0 : -1}
                   className={styles.artifactLink}
                   data-cursor="OPEN"
                 >

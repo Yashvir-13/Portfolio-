@@ -14,6 +14,18 @@ test.describe('Inner Pages Solid-Black Kinetic Interactions', () => {
     const isPortaledOutOfMain = await modal.evaluate((el) => el.closest('main') === null);
     expect(isPortaledOutOfMain).toBe(true);
 
+    // Clicking NEXT keeps focus on the NEXT button instead of yanking back to [ESC / CLOSE]
+    const nextBtn = modal.getByRole('button', { name: /NEXT/i });
+    await nextBtn.click();
+    await expect(nextBtn).toBeFocused();
+
+    // Tabbing repeatedly stays trapped inside the open LighttableModal
+    for (let i = 0; i < 6; i++) {
+      await page.keyboard.press('Tab');
+      const focusInsideModal = await modal.evaluate((el) => el.contains(document.activeElement));
+      expect(focusInsideModal).toBe(true);
+    }
+
     await page.keyboard.press('Escape');
     await expect(modal).toBeHidden();
   });

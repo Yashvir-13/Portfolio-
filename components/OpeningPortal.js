@@ -1,12 +1,13 @@
 'use client';
 
-import { useEffect, useRef } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import ArchiveMedia from './ArchiveMedia';
 import DecodeText from './DecodeText';
 import KineticLine from './KineticLine';
 import ScrubType from './ScrubType';
+import { usePrefersReducedMotion } from '@/lib/useReducedMotion';
 import styles from './OpeningPortal.module.css';
 
 if (typeof window !== 'undefined') {
@@ -24,15 +25,14 @@ export default function OpeningPortal({ leadPhoto, onInspectPhoto }) {
   const cueRef = useRef(null);
   const skyStageRef = useRef(null);
   const triggerRef = useRef(null);
+  const prefersReducedMotion = usePrefersReducedMotion();
+  const [skyRevealed, setSkyRevealed] = useState(false);
 
   useEffect(() => {
     const pinWrap = pinWrapRef.current;
     const heroWrap = heroWrapRef.current;
     const skyStage = skyStageRef.current;
-    if (!pinWrap || !heroWrap || !skyStage) return undefined;
-
-    const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-    if (prefersReducedMotion) return undefined;
+    if (!pinWrap || !heroWrap || !skyStage || prefersReducedMotion) return undefined;
 
     const ctx = gsap.context(() => {
       gsap.set(skyStage, {
@@ -51,6 +51,10 @@ export default function OpeningPortal({ leadPhoto, onInspectPhoto }) {
           refreshPriority: 10,
           anticipatePin: 1,
           invalidateOnRefresh: true,
+          onUpdate: (self) => {
+            const revealed = self.progress >= 0.35;
+            setSkyRevealed((prev) => (prev === revealed ? prev : revealed));
+          },
         },
       });
 
@@ -93,8 +97,9 @@ export default function OpeningPortal({ leadPhoto, onInspectPhoto }) {
     }, pinWrapRef);
 
     return () => ctx.revert();
-  }, []);
+  }, [prefersReducedMotion]);
 
+  const skyInteractive = prefersReducedMotion || skyRevealed;
   const metaParts = ['02:17 AM', leadPhoto?.location, leadPhoto?.year].filter(Boolean);
 
   return (
@@ -121,12 +126,18 @@ export default function OpeningPortal({ leadPhoto, onInspectPhoto }) {
         </span>
 
         {/* Layer B: Opening sky emerging from pitch black inside YASHVIR's wake */}
-        <div ref={skyStageRef} className={styles.skyLayer}>
+        <div
+          ref={skyStageRef}
+          className={styles.skyLayer}
+          inert={!skyInteractive}
+          style={{ pointerEvents: skyInteractive ? 'auto' : 'none' }}
+        >
           <button
             ref={triggerRef}
             type="button"
             data-testid="opening-photo-trigger"
             data-cursor="INSPECT"
+            tabIndex={skyInteractive ? 0 : -1}
             className={styles.photoButton}
             onClick={() => onInspectPhoto?.(0, triggerRef.current)}
             aria-label={`Inspect ${leadPhoto?.title || 'Opening photograph'} in Lighttable`}

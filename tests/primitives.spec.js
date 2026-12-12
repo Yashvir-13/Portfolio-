@@ -4,6 +4,7 @@ test.describe('Solid Black Kinetic & Entry Primitives', () => {
   test('uses solid #000000 background and skips CinemaLeader under reduced motion', async ({ page }) => {
     await page.emulateMedia({ reducedMotion: 'reduce' });
     await page.goto('/', { waitUntil: 'domcontentloaded' });
+    await expect(page.locator('[data-scroll-ready="true"]')).toBeAttached({ timeout: 10000 });
 
     const bgColor = await page.evaluate(() => getComputedStyle(document.body).backgroundColor);
     expect(bgColor).toBe('rgb(0, 0, 0)');
@@ -14,6 +15,7 @@ test.describe('Solid Black Kinetic & Entry Primitives', () => {
   test('ScrubType, KineticLine, and ZoomAperture stay visible under reduced motion', async ({ page }) => {
     await page.emulateMedia({ reducedMotion: 'reduce' });
     await page.goto('/', { waitUntil: 'domcontentloaded' });
+    await expect(page.locator('[data-scroll-ready="true"]')).toBeAttached({ timeout: 10000 });
 
     expect(await page.locator('[data-testid="scrub-type"]').count()).toBeGreaterThan(0);
     expect(await page.locator('[data-testid="zoom-aperture"]').count()).toBeGreaterThan(0);
@@ -38,6 +40,7 @@ test.describe('Solid Black Kinetic & Entry Primitives', () => {
   test('ScrubType and KineticLine wrap whole words without mid-word character splits', async ({ page }) => {
     await page.emulateMedia({ reducedMotion: 'reduce' });
     await page.goto('/', { waitUntil: 'domcontentloaded' });
+    await expect(page.locator('[data-scroll-ready="true"]')).toBeAttached({ timeout: 10000 });
 
     const stats = await page.evaluate(() => {
       const words = Array.from(document.querySelectorAll('[data-word="true"]'));
@@ -55,5 +58,21 @@ test.describe('Solid Black Kinetic & Entry Primitives', () => {
 
     const filamentCount = await page.locator('[data-testid="scrub-type"][data-variant="filament"]').count();
     expect(filamentCount).toBeGreaterThan(0);
+
+    // Reduced motion keeps all 4 project portal links keyboard-reachable
+    const portalLinks = page.locator('[data-testid="portal-link"]');
+    await expect(portalLinks).toHaveCount(4);
+    for (let i = 0; i < 4; i++) {
+      await expect(portalLinks.nth(i)).toHaveAttribute('tabindex', '0');
+    }
+
+    // Complex Indic scripts render without splitting vowel matras across glyph spans
+    const brokenIndicWords = await page.evaluate(() => {
+      return Array.from(document.querySelectorAll('[data-testid="scrub-type"]')).filter((el) => {
+        const label = el.getAttribute('aria-label') || '';
+        return /[\u0900-\u097F]/.test(label) && el.querySelectorAll('[data-word="true"]').length > 0;
+      }).length;
+    });
+    expect(brokenIndicWords).toBe(0);
   });
 });

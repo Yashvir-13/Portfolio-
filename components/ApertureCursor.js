@@ -50,13 +50,21 @@ export default function ApertureCursor() {
       setLabel('');
     };
 
+    const onKeyDown = (e) => {
+      if (e.key === 'Enter' || e.key === ' ') {
+        setLabel('');
+      }
+    };
+
     window.addEventListener('pointermove', onMove, { passive: true });
     window.addEventListener('pointerdown', onDown, { passive: true });
+    window.addEventListener('keydown', onKeyDown, { passive: true });
     document.addEventListener('mouseleave', onLeave);
 
     return () => {
       window.removeEventListener('pointermove', onMove);
       window.removeEventListener('pointerdown', onDown);
+      window.removeEventListener('keydown', onKeyDown);
       document.removeEventListener('mouseleave', onLeave);
     };
   }, [pathname]);

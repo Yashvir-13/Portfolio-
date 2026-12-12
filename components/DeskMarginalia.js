@@ -83,7 +83,7 @@ export default function DeskMarginalia({ activeNotes = [], activeNotYet = [] }) 
           className={styles.footerStatement}
           splitBy="chars"
           start="top 97%"
-          end="top 82%"
+          end="clamp(top 82%)"
         />
         <nav aria-label="Footer archive navigation" className={styles.footerNav}>
           <Link href="/work" className="text-mono" data-cursor="OPEN">

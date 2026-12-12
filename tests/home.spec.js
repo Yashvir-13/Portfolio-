@@ -56,6 +56,9 @@ test.describe('Home Z-Portal Scrollytelling, SEO & LCP', () => {
     const portal = page.locator('[data-testid="project-portal-tunnel"]');
     await expect(portal).toBeVisible();
 
+    // At scroll=0, hidden unrevealed sky photo must not trap Tab focus or pointer clicks
+    await expect(page.locator('[data-testid="opening-photo-trigger"]')).toHaveAttribute('tabindex', '-1');
+
     const hud = page.locator('[data-testid="portal-hud"]');
     await expect(hud).toContainText('01 / 04');
 
@@ -108,8 +111,18 @@ test.describe('Home Z-Portal Scrollytelling, SEO & LCP', () => {
 
     // Footer Contact link clears bottom-right REEL telemetry without overlap
     const contactLink = page.locator('[data-testid="footer-contact-link"]');
+    await page.evaluate(() => window.scrollTo(0, document.documentElement.scrollHeight));
     await contactLink.scrollIntoViewIfNeeded();
-    await page.waitForTimeout(250);
+    await page.waitForTimeout(450);
+    const footerStatementOpacity = await page
+      .locator('[data-testid="scrub-type"]')
+      .filter({ hasText: "that's about it." })
+      .first()
+      .evaluate((el) => {
+        const glyphs = Array.from(el.querySelectorAll('span'));
+        return Math.min(...glyphs.map((g) => Number.parseFloat(getComputedStyle(g).opacity) || 0));
+      });
+    expect(footerStatementOpacity).toBeGreaterThanOrEqual(0.98);
     const contactBox = await contactLink.boundingBox();
     const telemetryBox = await page.locator('[data-testid="reel-telemetry"]').boundingBox();
     expect(contactBox).toBeTruthy();

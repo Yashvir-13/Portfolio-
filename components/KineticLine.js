@@ -3,6 +3,7 @@
 import { Fragment, useEffect, useRef } from 'react';
 import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
+import { hasComplexScript, segmentGraphemes } from '@/lib/textSegmentation';
 import styles from './KineticLine.module.css';
 
 if (typeof window !== 'undefined') {
@@ -103,14 +104,14 @@ export default function KineticLine({
               if (/^\s+$/.test(token)) {
                 return <Fragment key={`${lineIdx}-s-${tokenIdx}`}>{token}</Fragment>;
               }
-              if (splitBy === 'chars') {
+              if (splitBy === 'chars' && !hasComplexScript(token)) {
                 return (
                   <span
                     key={`${lineIdx}-w-${tokenIdx}`}
                     data-word="true"
                     style={{ display: 'inline-block', whiteSpace: 'nowrap' }}
                   >
-                    {Array.from(token).map((ch, charIdx) => (
+                    {segmentGraphemes(token).map((ch, charIdx) => (
                       <span
                         key={`${lineIdx}-${tokenIdx}-${charIdx}`}
                         className={styles.mask}

@@ -26,6 +26,14 @@
   display: flex;
   align-items: center;
   gap: 0.9rem;
+  min-width: 0;
+}
+
+.hudTitle {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 
 .tickRow {
@@ -166,6 +174,16 @@
     top: 4.5rem;
     left: 1.25rem;
     right: 1.25rem;
+    flex-wrap: wrap;
+    row-gap: 0.45rem;
+  }
+
+  .hudRight {
+    max-width: 100%;
+  }
+
+  .hudTitle {
+    max-width: 62vw;
   }
 
   .portalLayer {
