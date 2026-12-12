@@ -3,7 +3,11 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { Canvas, useFrame, useThree } from '@react-three/fiber';
 import * as THREE from 'three';
-import { getWebglFallbackUrl, resolveWebglTextureUrl } from '@/lib/webglTextureUrl';
+import {
+  FALLBACK_WEBGL_TEXTURES,
+  getWebglFallbackUrl,
+  resolveWebglTextureUrl,
+} from '@/lib/webglTextureUrl';
 
 // Vertex curvature computed strictly in group-local coordinates along track Y so all 3
 // parallel strips per assembly bend concentrically without rectangular corners crossing gaps.
@@ -52,14 +56,10 @@ const FRAGMENT_SHADER = `
   }
 `;
 
-// Long tracks (totalLength = 7.68) ensure top-left, bottom-right, and outer corners stay lush.
-// Concentric parallel spacings:
-// Left: -2.41 (w=0.30) | 0.09 gap | -1.44 (w=1.46) | 0.09 gap | -0.47 (w=0.30)
-// Open center avenue: -0.32 .. +0.32 for camera Z-inward flight
-// Right: +0.47 (w=0.30) | 0.09 gap | +1.44 (w=1.46) | 0.09 gap | +2.41 (w=0.30)
 const TRACK_SPECS = [
   {
     id: 'left-outer-mini',
+    side: 'left',
     x: -2.41,
     imageSize: [0.3, 0.44],
     gap: 0.04,
@@ -73,6 +73,7 @@ const TRACK_SPECS = [
   },
   {
     id: 'left-main',
+    side: 'left',
     x: -1.44,
     imageSize: [1.46, 0.9],
     gap: 0.06,
@@ -86,6 +87,7 @@ const TRACK_SPECS = [
   },
   {
     id: 'left-inner-mini',
+    side: 'left',
     x: -0.47,
     imageSize: [0.3, 0.44],
     gap: 0.04,
@@ -99,6 +101,7 @@ const TRACK_SPECS = [
   },
   {
     id: 'right-inner-mini',
+    side: 'right',
     x: 0.47,
     imageSize: [0.3, 0.44],
     gap: 0.04,
@@ -112,6 +115,7 @@ const TRACK_SPECS = [
   },
   {
     id: 'right-main',
+    side: 'right',
     x: 1.44,
     imageSize: [1.46, 0.9],
     gap: 0.06,
@@ -125,6 +129,7 @@ const TRACK_SPECS = [
   },
   {
     id: 'right-outer-mini',
+    side: 'right',
     x: 2.41,
     imageSize: [0.3, 0.44],
     gap: 0.04,
@@ -208,10 +213,19 @@ function RibbonSlot({ geometry, texture, slotData, registerSlot, onSelectPhoto }
 function DualDiagonalScene({ photos, externalScrollRef, onSelectPhoto }) {
   const { viewport } = useThree();
   const groupRef = useRef(null);
-  const scrollStateRef = useRef({ travel: 0, smoothVelocity: 0, smoothZoom: 0, ambient: 0 });
+  const leftGroupRef = useRef(null);
+  const rightGroupRef = useRef(null);
+  const scrollStateRef = useRef({
+    travel: 0,
+    smoothVelocity: 0,
+    smoothEnter: 0,
+    smoothZoom: 0,
+    ambient: 0,
+  });
   const slotMapRef = useRef(new Map());
   const sharedGeo = useMemo(() => new THREE.PlaneGeometry(1, 1, 14, 14), []);
   const placeholderTex = useMemo(() => createFallbackDataTexture(), []);
+  const [seedTextures, setSeedTextures] = useState([]);
   const [loadedTextures, setLoadedTextures] = useState([]);
 
   useEffect(() => {
@@ -225,6 +239,40 @@ function DualDiagonalScene({ photos, externalScrollRef, onSelectPhoto }) {
     if (!photos.length) return [getWebglFallbackUrl(0)];
     return photos.map((p, idx) => resolveWebglTextureUrl(p.hero_image, idx));
   }, [photos]);
+
+  // Pre-seed immediately from fast local compressed 512px WebP thumbs (9-42KB each)
+  // so slower remote proxy images never leave empty black slots on initial sweep-in.
+  useEffect(() => {
+    let active = true;
+    const loader = new THREE.TextureLoader();
+    loader.setCrossOrigin('anonymous');
+    const createdSeeds = [];
+
+    FALLBACK_WEBGL_TEXTURES.forEach((seedUrl, idx) => {
+      loader.load(seedUrl, (tex) => {
+        if (!active) {
+          tex.dispose();
+          return;
+        }
+        tex.colorSpace = THREE.SRGBColorSpace;
+        tex.generateMipmaps = false;
+        tex.minFilter = THREE.LinearFilter;
+        tex.magFilter = THREE.LinearFilter;
+        tex.needsUpdate = true;
+        createdSeeds.push(tex);
+        setSeedTextures((prev) => {
+          const next = [...prev];
+          next[idx] = tex;
+          return next;
+        });
+      });
+    });
+
+    return () => {
+      active = false;
+      createdSeeds.forEach((t) => t.dispose());
+    };
+  }, []);
 
   useEffect(() => {
     let active = true;
@@ -251,17 +299,7 @@ function DualDiagonalScene({ photos, externalScrollRef, onSelectPhoto }) {
         });
       };
 
-      loader.load(
-        url,
-        assignLoaded,
-        undefined,
-        () => {
-          const fallback = getWebglFallbackUrl(idx);
-          if (fallback !== url) {
-            loader.load(fallback, assignLoaded, undefined, () => {});
-          }
-        }
-      );
+      loader.load(url, assignLoaded, undefined, () => {});
     });
 
     return () => {
@@ -271,14 +309,16 @@ function DualDiagonalScene({ photos, externalScrollRef, onSelectPhoto }) {
     };
   }, [photoUrls]);
 
-  const slots = useMemo(() => {
-    const items = [];
+  const { leftSlots, rightSlots } = useMemo(() => {
+    const left = [];
+    const right = [];
     const safeLen = Math.max(1, photos.length);
     for (const spec of TRACK_SPECS) {
       const stride = spec.imageSize[1] + spec.gap;
       const totalLength = spec.repeats * stride;
+      const target = spec.side === 'left' ? left : right;
       for (let i = 0; i < spec.repeats; i++) {
-        items.push({
+        target.push({
           key: `${spec.id}-${i}`,
           x: spec.x,
           width: spec.imageSize[0],
@@ -294,7 +334,7 @@ function DualDiagonalScene({ photos, externalScrollRef, onSelectPhoto }) {
         });
       }
     }
-    return items;
+    return { leftSlots: left, rightSlots: right };
   }, [photos.length]);
 
   const registerSlot = useMemo(
@@ -308,7 +348,7 @@ function DualDiagonalScene({ photos, externalScrollRef, onSelectPhoto }) {
     []
   );
 
-  // Single centralized useFrame loop animating ribbon travel + camera Z inward flight
+  // Single centralized useFrame loop: border-sweep entry -> ribbon travel -> +Z camera dive
   useFrame((_, delta) => {
     const ext = externalScrollRef.current;
     const state = scrollStateRef.current;
@@ -321,18 +361,33 @@ function DualDiagonalScene({ photos, externalScrollRef, onSelectPhoto }) {
     const targetVel = Math.max(-1.6, Math.min(1.6, (ext?.velocity || 0) * 0.00055));
     state.smoothVelocity += (targetVel - state.smoothVelocity) * Math.min(1, dt * 8);
 
+    const targetEnter = Math.max(0, Math.min(1, ext?.enter ?? 1));
+    state.smoothEnter += (targetEnter - state.smoothEnter) * Math.min(1, dt * 8);
+
     const targetZoom = Math.max(0, Math.min(1, ext?.zoomIn || 0));
     state.smoothZoom += (targetZoom - state.smoothZoom) * Math.min(1, dt * 7);
 
+    // All Z-axis choreography:
+    // 1. enter (0->1): pull BACK smoothly along Z from close border void (+2.45 -> 0) and widen X inward (zoom out to reveal full dual curved reels)
+    // 2. zoomIn (0->1): push straight INWARD (+2.6) past camera into "Anyway, here we are."
+    const easeEnter = 1 - Math.pow(1 - state.smoothEnter, 3);
+    const borderOffset = (1 - easeEnter) * 2.25;
+    if (leftGroupRef.current) leftGroupRef.current.position.x = -borderOffset;
+    if (rightGroupRef.current) rightGroupRef.current.position.x = borderOffset;
+
     const responsiveScale = viewport.aspect < 0.85 ? 0.56 : viewport.aspect < 1.2 ? 0.8 : 0.96;
 
-    // Dolly the entire diagonal corridor straight past the camera lens along +Z
     if (groupRef.current) {
-      groupRef.current.position.z = state.smoothZoom * 2.6;
-      const zoomScale = responsiveScale * (1 + state.smoothZoom * 0.45);
+      const zEnterOffset = (1 - easeEnter) * 2.45;
+      const zDiveOffset = state.smoothZoom * 2.6;
+      groupRef.current.position.z = zEnterOffset + zDiveOffset;
+      const zoomScale = responsiveScale * (1 + (1 - easeEnter) * 0.25 + state.smoothZoom * 0.45);
       groupRef.current.scale.set(zoomScale, zoomScale, 1);
     }
-    const fadeFactor = Math.max(0, 1 - Math.max(0, state.smoothZoom - 0.5) / 0.45);
+
+    const enterAlpha = Math.min(1, easeEnter * 1.15);
+    const diveFade = Math.max(0, 1 - Math.max(0, state.smoothZoom - 0.5) / 0.45);
+    const masterOpacity = enterAlpha * diveFade;
 
     slotMapRef.current.forEach(({ mesh, mat, slotData }) => {
       if (!mesh || !mat) return;
@@ -344,31 +399,49 @@ function DualDiagonalScene({ photos, externalScrollRef, onSelectPhoto }) {
       mesh.position.y = wrapped;
       mat.uniforms.uMeshY.value = wrapped;
       mat.uniforms.uScrollSpeed.value = state.smoothVelocity * slotData.bowScale;
-      mat.uniforms.uOpacity.value = slotData.opacity * fadeFactor;
+      mat.uniforms.uOpacity.value = slotData.opacity * masterOpacity;
     });
   });
 
   const responsiveScale = viewport.aspect < 0.85 ? 0.56 : viewport.aspect < 1.2 ? 0.8 : 0.96;
+  const pickTexture = (photoIdx) =>
+    loadedTextures[photoIdx] ||
+    seedTextures[photoIdx % Math.max(1, seedTextures.length)] ||
+    placeholderTex;
 
   return (
     <group ref={groupRef} rotation={[0, 0, Math.PI / 4]} scale={responsiveScale}>
-      {slots.map((slotData) => (
-        <RibbonSlot
-          key={slotData.key}
-          geometry={sharedGeo}
-          texture={loadedTextures[slotData.photoIndex] || placeholderTex}
-          slotData={slotData}
-          registerSlot={registerSlot}
-          onSelectPhoto={onSelectPhoto}
-        />
-      ))}
+      <group ref={leftGroupRef}>
+        {leftSlots.map((slotData) => (
+          <RibbonSlot
+            key={slotData.key}
+            geometry={sharedGeo}
+            texture={pickTexture(slotData.photoIndex)}
+            slotData={slotData}
+            registerSlot={registerSlot}
+            onSelectPhoto={onSelectPhoto}
+          />
+        ))}
+      </group>
+      <group ref={rightGroupRef}>
+        {rightSlots.map((slotData) => (
+          <RibbonSlot
+            key={slotData.key}
+            geometry={sharedGeo}
+            texture={pickTexture(slotData.photoIndex)}
+            slotData={slotData}
+            registerSlot={registerSlot}
+            onSelectPhoto={onSelectPhoto}
+          />
+        ))}
+      </group>
     </group>
   );
 }
 
 /**
- * Renders Experiment 6 dual diagonal curved ribbons + seamless Z-axis inward camera dive
- * directly into "Anyway, here we are.". Sleeps when out of view via frameloop="demand".
+ * Renders Experiment 6 concentric dual diagonal curved ribbons with pre-seeded 512px WebP
+ * textures, outer-border convergence, and Z-axis inward camera dive into darkness.
  */
 export default function PhotographyRibbonsCanvas({
   photos = [],

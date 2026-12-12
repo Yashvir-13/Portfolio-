@@ -6,6 +6,7 @@ import Link from 'next/link';
 import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import ArchiveMedia from './ArchiveMedia';
+import KineticTokens from './KineticTokens';
 import ScrubType from './ScrubType';
 import { usePrefersReducedMotion } from '@/lib/useReducedMotion';
 import styles from './PhotographyExperience.module.css';
@@ -13,6 +14,8 @@ import styles from './PhotographyExperience.module.css';
 if (typeof window !== 'undefined') {
   gsap.registerPlugin(ScrollTrigger);
 }
+
+const INWARD_PHRASE = 'Anyway, here we are.';
 
 const PhotographyRibbonsCanvas = dynamic(() => import('./PhotographyRibbonsCanvas'), {
   ssr: false,
@@ -67,15 +70,16 @@ function StaticPhotographyFallback({ photos, onInspectPhoto }) {
 }
 
 /**
- * PhotographyExperience — Beat 3: Experiment 6 dual diagonal curved shader ribbons
- * transitioning via an inward Z-axis camera dive straight into "Anyway, here we are.".
+ * PhotographyExperience — Beat 3: Experiment 6 ribbons sweep in from screen borders,
+ * roll in opposing diagonal flow, then dive along +Z straight into kinetic
+ * per-character "Anyway, here we are." typography.
  */
 export default function PhotographyExperience({ photos = [], onInspectPhoto }) {
   const sectionRef = useRef(null);
   const stageRef = useRef(null);
   const controlsRef = useRef(null);
   const statementRef = useRef(null);
-  const scrollStateRef = useRef({ progress: 0, velocity: 0, zoomIn: 0 });
+  const scrollStateRef = useRef({ progress: 0, velocity: 0, enter: 0, zoomIn: 0 });
   const prefersReducedMotion = usePrefersReducedMotion();
   const [inView, setInView] = useState(true);
 
@@ -97,22 +101,21 @@ export default function PhotographyExperience({ photos = [], onInspectPhoto }) {
   useEffect(() => {
     const section = sectionRef.current;
     const stage = stageRef.current;
+    const statement = statementRef.current;
     if (!section || !stage || prefersReducedMotion) return undefined;
 
     const ctx = gsap.context(() => {
-      const envelopeTl = gsap.timeline({
-        scrollTrigger: {
-          trigger: section,
-          start: 'top bottom',
-          end: 'bottom top',
-          scrub: 0.9,
-          invalidateOnRefresh: true,
+      // Borders sweep in smoothly as soon as Photography enters viewport bottom
+      ScrollTrigger.create({
+        trigger: section,
+        start: 'top bottom',
+        end: '28% top',
+        scrub: true,
+        invalidateOnRefresh: true,
+        onUpdate: (self) => {
+          scrollStateRef.current.enter = self.progress;
         },
       });
-
-      envelopeTl
-        .fromTo(stage, { opacity: 0.16 }, { opacity: 1, duration: 0.16, ease: 'power2.out' }, 0)
-        .to(stage, { opacity: 1, duration: 0.84, ease: 'none' }, 0.16);
 
       ScrollTrigger.create({
         trigger: section,
@@ -123,12 +126,26 @@ export default function PhotographyExperience({ photos = [], onInspectPhoto }) {
         onUpdate: (self) => {
           scrollStateRef.current.progress = self.progress;
           scrollStateRef.current.velocity = self.getVelocity();
-          // Camera starts zooming straight INWARD after 58% of Photography runway
           scrollStateRef.current.zoomIn = Math.max(0, Math.min(1, (self.progress - 0.56) / 0.36));
         },
       });
 
       if (controlsRef.current) {
+        gsap.fromTo(
+          controlsRef.current,
+          { opacity: 0 },
+          {
+            opacity: 1,
+            ease: 'power2.out',
+            scrollTrigger: {
+              trigger: section,
+              start: '8% top',
+              end: '22% top',
+              scrub: 0.6,
+            },
+          }
+        );
+
         gsap.to(controlsRef.current, {
           opacity: 0,
           pointerEvents: 'none',
@@ -142,22 +159,30 @@ export default function PhotographyExperience({ photos = [], onInspectPhoto }) {
         });
       }
 
-      if (statementRef.current) {
-        gsap.fromTo(
-          statementRef.current,
-          { scale: 0.78, opacity: 0 },
-          {
-            scale: 1,
-            opacity: 1,
-            ease: 'power2.out',
-            scrollTrigger: {
-              trigger: section,
-              start: '64% top',
-              end: '92% bottom',
-              scrub: 0.9,
-            },
-          }
-        );
+      // Kinetic character reveal inside dark central Z-inward chamber
+      if (statement) {
+        const chars = statement.querySelectorAll(`.${styles.inwardChar}`);
+        gsap.set(statement, { opacity: 1 });
+        if (chars.length) {
+          gsap.fromTo(
+            chars,
+            { opacity: 0, yPercent: 48, color: '#732626', scale: 0.88 },
+            {
+              opacity: 1,
+              yPercent: 0,
+              color: '#e0ddd7',
+              scale: 1,
+              stagger: 0.032,
+              ease: 'power2.out',
+              scrollTrigger: {
+                trigger: section,
+                start: '60% top',
+                end: '90% bottom',
+                scrub: 0.85,
+              },
+            }
+          );
+        }
       }
     }, sectionRef);
 
@@ -185,7 +210,7 @@ export default function PhotographyExperience({ photos = [], onInspectPhoto }) {
             </Link>
           </div>
           <div data-testid="z-inward-statement" className={styles.reducedStatement}>
-            <ScrubType text="Anyway, here we are." as="p" className={styles.statementText} splitBy="chars" />
+            <ScrubType text={INWARD_PHRASE} as="p" className={styles.statementText} splitBy="chars" />
           </div>
         </div>
       ) : (
@@ -201,19 +226,20 @@ export default function PhotographyExperience({ photos = [], onInspectPhoto }) {
             </WebglBoundary>
           </div>
 
-          {/* Soft perimeter edge vignettes keeping corners richly visible */}
           <div className={`${styles.vignette} ${styles.vignetteTop}`} aria-hidden="true" />
           <div className={`${styles.vignette} ${styles.vignetteBottom}`} aria-hidden="true" />
           <div className={`${styles.vignette} ${styles.vignetteLeft}`} aria-hidden="true" />
           <div className={`${styles.vignette} ${styles.vignetteRight}`} aria-hidden="true" />
 
-          {/* Emerges inside dark central corridor as R3F camera dives INWARD */}
+          {/* Kinetic character write-in inside dark central corridor as camera dives inward */}
           <div
             ref={statementRef}
             data-testid="z-inward-statement"
             className={styles.inwardStatement}
           >
-            <p className={styles.statementText}>Anyway, here we are.</p>
+            <p aria-label={INWARD_PHRASE} className={styles.statementText}>
+              <KineticTokens text={INWARD_PHRASE} charClassName={styles.inwardChar} />
+            </p>
           </div>
 
           <div ref={controlsRef} className={styles.bottomControls}>

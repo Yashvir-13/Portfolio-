@@ -8,7 +8,7 @@
 .runway {
   position: relative;
   width: 100%;
-  height: 185svh;
+  height: 245svh;
 }
 
 .pinStage {
@@ -20,6 +20,8 @@
   overflow: hidden;
   display: grid;
   place-items: center;
+  perspective: 1400px;
+  transform-style: preserve-3d;
   background: #000000;
 }
 
@@ -28,14 +30,16 @@
   z-index: 4;
   text-align: center;
   padding: 0 4vw;
-  will-change: transform, opacity, filter;
+  transform-style: preserve-3d;
+  will-change: transform, opacity;
   pointer-events: none;
 }
 
 .heroTitle {
-  font-family: var(--font-serif);
+  font-family: var(--font-display);
   font-size: clamp(4.2rem, 18.5vw, 16.5rem);
-  letter-spacing: -0.05em;
+  font-weight: 300;
+  letter-spacing: -0.04em;
   line-height: 0.85;
   text-transform: uppercase;
   margin: 0 auto;
@@ -62,8 +66,9 @@
   justify-content: center;
   align-items: center;
   gap: 1.15rem;
-  padding: 5.5rem 4vw 3rem;
-  will-change: transform, opacity, filter;
+  padding: 6rem 4vw 3rem;
+  transform-style: preserve-3d;
+  will-change: transform, opacity;
 }
 
 .photoButton {
@@ -72,9 +77,9 @@
   border: 0;
   padding: 0;
   margin: 0;
-  width: min(76vw, 1080px);
-  height: 68svh;
-  max-height: 700px;
+  width: min(74vw, 1020px);
+  height: 64svh;
+  max-height: 660px;
   cursor: pointer;
   display: block;
 }
@@ -89,14 +94,14 @@
   height: 100%;
   -webkit-mask-image: radial-gradient(
     ellipse 82% 80% at 50% 50%,
-    #000000 44%,
-    rgba(0, 0, 0, 0.72) 72%,
+    #000000 42%,
+    rgba(0, 0, 0, 0.7) 72%,
     transparent 98%
   );
   mask-image: radial-gradient(
     ellipse 82% 80% at 50% 50%,
-    #000000 44%,
-    rgba(0, 0, 0, 0.72) 72%,
+    #000000 42%,
+    rgba(0, 0, 0, 0.7) 72%,
     transparent 98%
   );
 }
@@ -131,18 +136,33 @@
   margin: 0;
 }
 
-.statementWrap {
-  padding: 14vh 6vw 10vh;
-  display: flex;
-  justify-content: flex-end;
+.statementLayer {
+  position: absolute;
+  inset: 0;
+  z-index: 5;
+  display: grid;
+  place-items: center;
+  padding: 5.5rem 6vw 3rem;
+  pointer-events: none;
+  transform-style: preserve-3d;
+  will-change: transform, opacity;
 }
 
 .statement {
-  font-family: var(--font-serif);
-  font-size: clamp(2.2rem, 5.2vw, 4.6rem);
-  line-height: 1.14;
-  text-align: right;
-  max-width: 1060px;
+  font-family: var(--font-display);
+  font-style: italic;
+  font-weight: 400;
+  font-size: clamp(2.2rem, 5.4vw, 4.8rem);
+  line-height: 1.18;
+  text-align: center;
+  max-width: 960px;
+  margin: 0;
+  color: var(--foreground);
+}
+
+.dissolveChar {
+  display: inline-block;
+  will-change: transform, opacity, color;
 }
 
 @media (max-width: 768px) {
@@ -152,17 +172,11 @@
 
   .photoButton {
     width: 90vw;
-    height: 54svh;
-  }
-
-  .statementWrap {
-    padding: 12vh 1.25rem 14vh;
-    justify-content: flex-start;
+    height: 52svh;
   }
 
   .statement {
-    font-size: clamp(1.85rem, 6.8vw, 2.75rem);
-    text-align: left;
+    font-size: clamp(1.9rem, 7.2vw, 2.9rem);
   }
 
   .scrollCue {
@@ -187,12 +201,12 @@
   }
 
   .heroLayer,
-  .skyLayer {
+  .skyLayer,
+  .statementLayer {
     position: relative;
     inset: auto;
     transform: none !important;
     opacity: 1 !important;
-    filter: none !important;
     padding: 0;
   }
 

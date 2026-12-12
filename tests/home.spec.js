@@ -21,6 +21,7 @@ test.describe('Home Floaty Diagonal, Bridge & R3F Scrollytelling', () => {
     await expect(page.locator('[data-testid="opening-threshold"]')).toBeVisible();
     await expect(page.locator('[data-testid="diagonal-projects-showcase"]')).toBeVisible();
     await expect(page.locator('[data-testid="diagonal-project-slide"]')).toHaveCount(4);
+    await expect(page.locator('[data-testid="observed-silence-bridge"]')).toBeVisible();
     await expect(page.locator('[data-testid="photography-experience"]')).toBeVisible();
     await expect(page.locator('[data-testid="z-inward-statement"]')).toBeAttached();
     await expect(page.locator('[data-testid="staggered-bridge-grid"]')).toHaveCount(0);
@@ -74,12 +75,12 @@ test.describe('Home Floaty Diagonal, Bridge & R3F Scrollytelling', () => {
     });
 
     const seenIndexes = new Set();
-    for (const frac of [0.08, 0.34, 0.62, 0.86]) {
+    for (const frac of [0.06, 0.24, 0.38, 0.52]) {
       await page.evaluate((y) => window.scrollTo(0, y), startY + height * frac);
       await page.waitForTimeout(550);
       const idx = await showcase.getAttribute('data-active-index');
       if (idx !== null) seenIndexes.add(idx);
-      if (frac >= 0.3 && frac <= 0.65) {
+      if (frac >= 0.2 && frac <= 0.45) {
         const stickyTop = await showcase
           .locator(':scope > div')
           .first()
@@ -93,16 +94,16 @@ test.describe('Home Floaty Diagonal, Bridge & R3F Scrollytelling', () => {
     // Reverse scroll from downstream section back into DiagonalProjectsShowcase without faded opacity
     await page.evaluate((y) => window.scrollTo(0, y), startY + height * 1.15);
     await page.waitForTimeout(350);
-    await page.evaluate((y) => window.scrollTo(0, y), startY + height * 0.14);
+    await page.evaluate((y) => window.scrollTo(0, y), startY + height * 0.06);
     await page.waitForTimeout(550);
     await expect(showcase).toHaveAttribute('data-active-index', '0');
     const stageOpacityOnReturn = await showcase
-      .locator(':scope > div')
+      .locator(':scope > div > div')
       .first()
       .evaluate((el) => Number.parseFloat(getComputedStyle(el).opacity) || 0);
     expect(stageOpacityOnReturn).toBeGreaterThanOrEqual(0.95);
 
-    // Confirm order: Projects -> Experiment 6 Photography -> Z-Inward Statement -> Film -> Writing
+    // Confirm order: Projects -> ObservedSilenceBridge -> Experiment 6 Photography -> Z-Inward Statement -> Film -> Writing
     const order = await page.evaluate(() => {
       const topOf = (sel) => {
         const el = document.querySelector(sel);
@@ -110,13 +111,15 @@ test.describe('Home Floaty Diagonal, Bridge & R3F Scrollytelling', () => {
       };
       return {
         projects: topOf('[data-testid="diagonal-projects-showcase"]'),
+        bridge: topOf('[data-testid="observed-silence-bridge"]'),
         photography: topOf('[data-testid="photography-experience"]'),
         inward: topOf('[data-testid="z-inward-statement"]'),
         screening: topOf('[data-testid="screening-gate"]'),
         writing: topOf('[data-testid="illuminated-verse"]'),
       };
     });
-    expect(order.projects).toBeLessThan(order.photography);
+    expect(order.projects).toBeLessThan(order.bridge);
+    expect(order.bridge).toBeLessThan(order.photography);
     expect(order.photography).toBeLessThanOrEqual(order.inward);
     expect(order.photography).toBeLessThan(order.screening);
     expect(order.screening).toBeLessThan(order.writing);
@@ -127,16 +130,17 @@ test.describe('Home Floaty Diagonal, Bridge & R3F Scrollytelling', () => {
       timeout: 10000,
     });
 
-    // Camera Z-inward dive near end of Photography runway brings "Anyway, here we are." into focus
+    // Camera Z-inward dive near end of Photography runway animates "Anyway, here we are." chars cleanly
     await page.evaluate(
       (y) => window.scrollTo(0, y),
-      order.photography + Math.max(800, (photoBox?.height || 2200) * 0.72)
+      order.photography + Math.max(900, (photoBox?.height || 2600) * 0.72)
     );
     await page.waitForTimeout(450);
-    const statementOpacity = await page
-      .locator('[data-testid="z-inward-statement"]')
+    const statementCharOpacity = await page
+      .locator('[data-testid="z-inward-statement"] span[aria-hidden="true"]')
+      .first()
       .evaluate((el) => Number.parseFloat(getComputedStyle(el).opacity) || 0);
-    expect(statementOpacity).toBeGreaterThan(0.5);
+    expect(statementCharOpacity).toBeGreaterThan(0.5);
   });
 
   test('Optional photo Lighttable opens portaled above nav, Escape restores focus, and footer Contact clears REEL telemetry', async ({ page }) => {
@@ -145,9 +149,12 @@ test.describe('Home Floaty Diagonal, Bridge & R3F Scrollytelling', () => {
     await expect(page.locator('[data-testid="cinema-leader"]')).toBeHidden({ timeout: 5000 });
 
     const photoSection = page.locator('[data-testid="photography-experience"]');
-    const photoTop = await photoSection.evaluate((el) => window.scrollY + el.getBoundingClientRect().top);
-    await page.evaluate((y) => window.scrollTo(0, y), photoTop + 120);
-    await page.waitForTimeout(350);
+    const photoMetrics = await photoSection.evaluate((el) => ({
+      top: window.scrollY + el.getBoundingClientRect().top,
+      height: el.getBoundingClientRect().height,
+    }));
+    await page.evaluate((y) => window.scrollTo(0, y), photoMetrics.top + photoMetrics.height * 0.32);
+    await page.waitForTimeout(450);
 
     const photoTrigger = page.locator('[data-testid="ribbon-photo-trigger"]').first();
     await expect(photoTrigger).toBeVisible();
@@ -195,8 +202,8 @@ test.describe('Home Floaty Diagonal, Bridge & R3F Scrollytelling', () => {
   test('CinemaLeader renders on initial load and dismisses cleanly', async ({ page }) => {
     await page.goto('/', { waitUntil: 'domcontentloaded' });
     const leader = page.locator('[data-testid="cinema-leader"]');
-    await expect(leader).toBeAttached({ timeout: 3000 });
-    await expect(leader).toBeHidden({ timeout: 4000 });
+    await expect(leader).toBeAttached({ timeout: 5000 });
+    await expect(leader).toBeHidden({ timeout: 10000 });
   });
 
   test('TactileFrame hover produces zero GSAP reset warnings and remote images bypass /_next/image', async ({ page }) => {

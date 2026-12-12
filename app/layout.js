@@ -1,4 +1,41 @@
+import {
+  Cormorant_Garamond,
+  IBM_Plex_Mono,
+  Newsreader,
+  Noto_Serif_Devanagari,
+} from "next/font/google";
 import "./globals.css";
+
+const cormorant = Cormorant_Garamond({
+  subsets: ["latin"],
+  weight: ["300", "400", "500", "600"],
+  style: ["normal", "italic"],
+  variable: "--font-cormorant",
+  display: "swap",
+});
+
+const newsreader = Newsreader({
+  subsets: ["latin"],
+  weight: ["300", "400", "500"],
+  style: ["normal", "italic"],
+  variable: "--font-newsreader",
+  display: "swap",
+});
+
+const ibmPlexMono = IBM_Plex_Mono({
+  subsets: ["latin"],
+  weight: ["400", "500"],
+  style: ["normal", "italic"],
+  variable: "--font-ibm-mono",
+  display: "swap",
+});
+
+const notoDevanagari = Noto_Serif_Devanagari({
+  subsets: ["devanagari"],
+  weight: ["300", "400", "500"],
+  variable: "--font-devanagari",
+  display: "swap",
+});
 import NoiseOverlay from "@/components/NoiseOverlay";
 import Navigation from "@/components/Navigation";
 import SmoothScrollProvider from "@/components/SmoothScrollProvider";
@@ -127,7 +164,10 @@ const jsonLd = {
 
 export default function RootLayout({ children }) {
   return (
-    <html lang="en">
+    <html
+      lang="en"
+      className={`${cormorant.variable} ${newsreader.variable} ${ibmPlexMono.variable} ${notoDevanagari.variable}`}
+    >
       <head>
         <script
           type="application/ld+json"

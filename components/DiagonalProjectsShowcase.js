@@ -13,7 +13,6 @@ if (typeof window !== 'undefined') {
   gsap.registerPlugin(ScrollTrigger);
 }
 
-// Perpendicular slide vectors matching Codrops DiagonalThumbnails inside the -22.5deg frame
 const EXIT_AXES = [
   { xPercent: -135, yPercent: 0 },
   { xPercent: 0, yPercent: -135 },
@@ -29,13 +28,13 @@ const ENTER_AXES = [
 ];
 
 /**
- * DiagonalProjectsShowcase — Scroll-driven DiagonalThumbnails adaptation.
- * Renders a zero-pin, -22.5deg tilted 2x2 collage behind centered serif project typography.
- * Scrolling glides thumbnails smoothly along perpendicular diagonal vectors—no clicks or brick locks.
+ * DiagonalProjectsShowcase — Beat 2: True Z-axis entrance from deep -Z, smooth balanced
+ * DiagonalThumbnails glide across 4 projects, and clean Z-axis zoom-out into blackness.
  */
 export default function DiagonalProjectsShowcase({ projects = [] }) {
   const sectionRef = useRef(null);
   const stageRef = useRef(null);
+  const zoomStageRef = useRef(null);
   const slideRefs = useRef([]);
   const copyRefs = useRef([]);
   const tileRefs = useRef([]);
@@ -44,27 +43,35 @@ export default function DiagonalProjectsShowcase({ projects = [] }) {
 
   useEffect(() => {
     const section = sectionRef.current;
-    const stage = stageRef.current;
-    if (!section || !stage || !projects.length || prefersReducedMotion) return undefined;
+    const zoomStage = zoomStageRef.current;
+    if (!section || !zoomStage || !projects.length || prefersReducedMotion) return undefined;
 
     const ctx = gsap.context(() => {
-      // Unified single-timeline envelope prevents reverse-scroll opacity fights
+      // Genuine 3D Z-axis entrance (-Z -> 0) -> crisp hold -> deep Z-axis zoom-out (0 -> -Z)
       const envelopeTl = gsap.timeline({
         scrollTrigger: {
           trigger: section,
           start: 'top bottom',
           end: 'bottom top',
-          scrub: 0.9,
+          scrub: 0.85,
           invalidateOnRefresh: true,
         },
       });
 
       envelopeTl
-        .fromTo(stage, { y: 42, opacity: 0.25 }, { y: 0, opacity: 1, duration: 0.14, ease: 'power2.out' }, 0)
-        .to(stage, { y: 0, opacity: 1, duration: 0.72, ease: 'none' }, 0.14)
-        .to(stage, { y: -36, opacity: 0.25, duration: 0.14, ease: 'power2.in' }, 0.86);
+        .fromTo(
+          zoomStage,
+          { z: -720, rotateX: 12, scale: 0.78, opacity: 0 },
+          { z: 0, rotateX: 0, scale: 1, opacity: 1, duration: 0.14, ease: 'power2.out' },
+          0
+        )
+        .to(zoomStage, { z: 0, rotateX: 0, scale: 1, opacity: 1, duration: 0.68, ease: 'none' }, 0.14)
+        .to(
+          zoomStage,
+          { z: -980, rotateX: -8, scale: 0.56, opacity: 0, duration: 0.18, ease: 'power2.in' },
+          0.82
+        );
 
-      // Initialize project layers: first visible, following projects parked off-axis
       projects.forEach((_, idx) => {
         const copyEl = copyRefs.current[idx];
         const tiles = tileRefs.current[idx] || [];
@@ -79,20 +86,21 @@ export default function DiagonalProjectsShowcase({ projects = [] }) {
             const vec = ENTER_AXES[tileIdx % 4];
             gsap.set(tile, { xPercent: vec.xPercent, yPercent: vec.yPercent, opacity: 0 });
           });
-          if (copyEl) gsap.set(copyEl, { opacity: 0, y: 36 });
+          if (copyEl) gsap.set(copyEl, { opacity: 0, y: 32 });
         }
       });
 
       const count = projects.length;
       if (count <= 1) return;
 
+      // Balanced equal crossfade timing across all 4 projects before Z zoom-out at 78%
       const segment = 1 / count;
       const tl = gsap.timeline({
         scrollTrigger: {
           trigger: section,
-          start: 'top 12%',
-          end: 'bottom 88%',
-          scrub: 1.3,
+          start: 'top top',
+          end: '76% bottom',
+          scrub: 0.9,
           invalidateOnRefresh: true,
           onUpdate: (self) => {
             const next = getDiagonalActiveIndex(self.progress, count);
@@ -102,8 +110,8 @@ export default function DiagonalProjectsShowcase({ projects = [] }) {
       });
 
       for (let i = 0; i < count - 1; i++) {
-        const transStart = (i + 0.56) * segment;
-        const transDur = segment * 0.44;
+        const transStart = (i + 0.48) * segment;
+        const transDur = segment * 0.52;
         const outTiles = tileRefs.current[i] || [];
         const inTiles = tileRefs.current[i + 1] || [];
         const outCopy = copyRefs.current[i];
@@ -128,12 +136,7 @@ export default function DiagonalProjectsShowcase({ projects = [] }) {
         if (outCopy) {
           tl.to(
             outCopy,
-            {
-              y: -38,
-              opacity: 0,
-              ease: 'power2.in',
-              duration: transDur * 0.6,
-            },
+            { y: -32, opacity: 0, ease: 'power2.in', duration: transDur * 0.55 },
             transStart
           );
         }
@@ -145,24 +148,19 @@ export default function DiagonalProjectsShowcase({ projects = [] }) {
             {
               xPercent: 0,
               yPercent: 0,
-              opacity: 0.38,
-              ease: 'power3.out',
+              opacity: 0.42,
+              ease: 'power2.out',
               duration: transDur,
             },
-            transStart + transDur * 0.22
+            transStart + transDur * 0.2
           );
         });
 
         if (inCopy) {
           tl.to(
             inCopy,
-            {
-              y: 0,
-              opacity: 1,
-              ease: 'power3.out',
-              duration: transDur * 0.72,
-            },
-            transStart + transDur * 0.34
+            { y: 0, opacity: 1, ease: 'power2.out', duration: transDur * 0.65 },
+            transStart + transDur * 0.35
           );
         }
       }
@@ -184,86 +182,88 @@ export default function DiagonalProjectsShowcase({ projects = [] }) {
       aria-label="Selected systems and artifacts"
     >
       <div ref={stageRef} className={styles.stickyStage}>
-        {projects.map((proj, idx) => {
-          const isFocal = prefersReducedMotion || idx === safeIdx;
-          const tiles = getProjectCollageTiles(proj, idx);
+        <div ref={zoomStageRef} className={styles.zoomStage}>
+          {projects.map((proj, idx) => {
+            const isFocal = prefersReducedMotion || idx === safeIdx;
+            const tiles = getProjectCollageTiles(proj, idx);
 
-          return (
-            <article
-              key={proj.slug}
-              ref={(el) => {
-                slideRefs.current[idx] = el;
-              }}
-              data-testid="diagonal-project-slide"
-              data-active={isFocal ? 'true' : 'false'}
-              inert={!isFocal}
-              style={{
-                zIndex: isFocal ? 4 : 2,
-                pointerEvents: isFocal ? 'auto' : 'none',
-              }}
-              className={styles.slide}
-            >
-              <div className={styles.collageMask} aria-hidden="true">
-                <div className={styles.collageWrap}>
-                  <div className={styles.collageInner}>
-                    {tiles.map((tile, tileIdx) => {
-                      const tilePosClass =
-                        tileIdx === 0
-                          ? styles.tileTallTopLeft
-                          : tileIdx === 1
-                            ? styles.tileShortTopRight
-                            : tileIdx === 2
-                              ? styles.tileShortBottomLeft
-                              : styles.tileTallBottomRight;
+            return (
+              <article
+                key={proj.slug}
+                ref={(el) => {
+                  slideRefs.current[idx] = el;
+                }}
+                data-testid="diagonal-project-slide"
+                data-active={isFocal ? 'true' : 'false'}
+                inert={!isFocal}
+                style={{
+                  zIndex: isFocal ? 4 : 2,
+                  pointerEvents: isFocal ? 'auto' : 'none',
+                }}
+                className={styles.slide}
+              >
+                <div className={styles.collageMask} aria-hidden="true">
+                  <div className={styles.collageWrap}>
+                    <div className={styles.collageInner}>
+                      {tiles.map((tile, tileIdx) => {
+                        const tilePosClass =
+                          tileIdx === 0
+                            ? styles.tileTallTopLeft
+                            : tileIdx === 1
+                              ? styles.tileShortTopRight
+                              : tileIdx === 2
+                                ? styles.tileShortBottomLeft
+                                : styles.tileTallBottomRight;
 
-                      return (
-                        <div
-                          key={tile.id}
-                          ref={(el) => {
-                            if (!tileRefs.current[idx]) tileRefs.current[idx] = [];
-                            tileRefs.current[idx][tileIdx] = el;
-                          }}
-                          className={`${styles.tile} ${tilePosClass}`}
-                        >
-                          <ArchiveMedia
-                            src={tile.src}
-                            alt={tile.alt}
-                            className={`${styles.tileImage} cinematic-image`}
-                            sizes="(max-width: 768px) 52vw, 34vw"
-                          />
-                        </div>
-                      );
-                    })}
+                        return (
+                          <div
+                            key={tile.id}
+                            ref={(el) => {
+                              if (!tileRefs.current[idx]) tileRefs.current[idx] = [];
+                              tileRefs.current[idx][tileIdx] = el;
+                            }}
+                            className={`${styles.tile} ${tilePosClass}`}
+                          >
+                            <ArchiveMedia
+                              src={tile.src}
+                              alt={tile.alt}
+                              className={`${styles.tileImage} cinematic-image`}
+                              sizes="(max-width: 768px) 44vw, 28vw"
+                            />
+                          </div>
+                        );
+                      })}
+                    </div>
                   </div>
                 </div>
-              </div>
 
-              <div
-                ref={(el) => {
-                  copyRefs.current[idx] = el;
-                }}
-                className={styles.copyLayer}
-              >
-                <span className={`text-meta ${styles.projectMeta}`}>
-                  {(idx + 1).toString().padStart(2, '0')} · {proj.category} · {proj.year}
-                </span>
-                <h2 data-testid="diagonal-project-title" className={styles.projectTitle}>
-                  {proj.title}
-                </h2>
-                {proj.excerpt ? <p className={styles.projectExcerpt}>{proj.excerpt}</p> : null}
-                <Link
-                  href={`/work/${proj.slug}`}
-                  data-testid="project-showcase-link"
-                  tabIndex={isFocal ? 0 : -1}
-                  className={styles.artifactLink}
-                  data-cursor="OPEN"
+                <div
+                  ref={(el) => {
+                    copyRefs.current[idx] = el;
+                  }}
+                  className={styles.copyLayer}
                 >
-                  VIEW ARTIFACT →
-                </Link>
-              </div>
-            </article>
-          );
-        })}
+                  <span className={`text-meta ${styles.projectMeta}`}>
+                    {(idx + 1).toString().padStart(2, '0')} · {proj.category} · {proj.year}
+                  </span>
+                  <h2 data-testid="diagonal-project-title" className={styles.projectTitle}>
+                    {proj.title}
+                  </h2>
+                  {proj.excerpt ? <p className={styles.projectExcerpt}>{proj.excerpt}</p> : null}
+                  <Link
+                    href={`/work/${proj.slug}`}
+                    data-testid="project-showcase-link"
+                    tabIndex={isFocal ? 0 : -1}
+                    className={styles.artifactLink}
+                    data-cursor="OPEN"
+                  >
+                    VIEW ARTIFACT →
+                  </Link>
+                </div>
+              </article>
+            );
+          })}
+        </div>
       </div>
     </section>
   );

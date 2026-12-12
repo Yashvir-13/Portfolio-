@@ -8,6 +8,7 @@ import DeskMarginalia from './DeskMarginalia';
 import DiagonalProjectsShowcase from './DiagonalProjectsShowcase';
 import IlluminatedVerse from './IlluminatedVerse';
 import LighttableModal from './LighttableModal';
+import ObservedSilenceBridge from './ObservedSilenceBridge';
 import OpeningPortal from './OpeningPortal';
 import PhotographyExperience from './PhotographyExperience';
 import ReelTelemetry from './ReelTelemetry';
@@ -76,6 +77,8 @@ export default function HomeShowcase({
         <OpeningPortal leadPhoto={featuredPhotos[0]} onInspectPhoto={handleInspectPhoto} />
 
         <DiagonalProjectsShowcase projects={featuredProjects} />
+
+        <ObservedSilenceBridge />
 
         <PhotographyExperience photos={featuredPhotos} onInspectPhoto={handleInspectPhoto} />
 
