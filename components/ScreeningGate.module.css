@@ -1,7 +1,7 @@
 .section {
   position: relative;
   width: 100%;
-  padding: 12vh 4vw 14vh;
+  padding: 16vh 4vw 14vh;
   background: #000000;
 }
 
@@ -10,7 +10,7 @@
   grid-template-columns: minmax(0, 1fr) minmax(0, 34vw);
   align-items: center;
   gap: 5vw;
-  margin-bottom: 18vh;
+  margin-bottom: 20vh;
 }
 
 .interruptionWrap {
@@ -19,7 +19,7 @@
 
 .bleedSlot {
   width: 100%;
-  max-width: 480px;
+  max-width: 460px;
   justify-self: end;
 }
 
@@ -51,12 +51,18 @@
   outline-offset: 6px;
 }
 
+.cinemaPerspective {
+  perspective: 1200px;
+}
+
 .letterboxWrap {
   position: relative;
   width: 100%;
   aspect-ratio: 21 / 9;
   background: #050504;
   overflow: hidden;
+  transform-style: preserve-3d;
+  will-change: transform, opacity, filter;
 }
 
 .innerFrame {
@@ -133,13 +139,13 @@
 
 @media (max-width: 768px) {
   .section {
-    padding: 5rem 1.25rem;
+    padding: 5.5rem 1.25rem;
   }
 
   .memoryRow {
     grid-template-columns: 1fr;
     gap: 3.5rem;
-    margin-bottom: 5rem;
+    margin-bottom: 5.5rem;
   }
 
   .interruptionWrap {
@@ -147,7 +153,7 @@
   }
 
   .bleedSlot {
-    max-width: 82vw;
+    max-width: 84vw;
     justify-self: end;
   }
 
@@ -157,6 +163,11 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
+  .letterboxWrap {
+    transform: none !important;
+    opacity: 1 !important;
+    filter: none !important;
+  }
   .matteTop,
   .matteBottom {
     transform: none !important;
