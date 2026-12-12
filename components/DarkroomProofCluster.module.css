@@ -1,0 +1,186 @@
+.wrapper {
+  position: relative;
+  width: 100%;
+  padding: 6vh 4vw 14vh;
+  background: #000000;
+}
+
+.headerRow {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 1.25rem;
+  flex-wrap: wrap;
+  border-top: 1px solid var(--border);
+  padding-top: 1.5rem;
+  margin-bottom: 3rem;
+}
+
+.headingGroup {
+  display: flex;
+  align-items: baseline;
+  gap: 1.5rem;
+  flex-wrap: wrap;
+  color: var(--muted);
+}
+
+.controls {
+  display: flex;
+  align-items: center;
+  gap: 1.5rem;
+  flex-wrap: wrap;
+}
+
+.toggleBtn {
+  appearance: none;
+  background: transparent;
+  border: 1px solid var(--border);
+  color: var(--foreground);
+  font-family: var(--font-mono);
+  font-size: 0.62rem;
+  letter-spacing: 0.16em;
+  min-height: 32px;
+  padding: 0.4rem 0.85rem;
+  cursor: pointer;
+  transition: border-color 0.25s ease;
+}
+
+.toggleBtn:hover {
+  border-color: var(--foreground);
+}
+
+.toggleBtn:focus-visible {
+  outline: 2px solid var(--foreground);
+  outline-offset: 4px;
+}
+
+.archiveLink {
+  font-family: var(--font-mono);
+  font-size: 0.64rem;
+  letter-spacing: 0.18em;
+  color: var(--muted);
+  border-bottom: 1px solid rgba(224, 221, 215, 0.24);
+  padding-bottom: 0.2rem;
+  transition: color 0.25s ease, border-color 0.25s ease;
+}
+
+.archiveLink:hover {
+  color: var(--foreground);
+  border-color: var(--foreground);
+}
+
+.archiveLink:focus-visible {
+  outline: 2px solid var(--foreground);
+  outline-offset: 4px;
+}
+
+.tableSurface {
+  position: relative;
+  min-height: 540px;
+  width: 100%;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  align-items: center;
+  gap: 2.5vw;
+  padding: 2rem 1rem;
+  overflow: visible;
+}
+
+.tableSurface:focus-visible {
+  outline: 2px solid var(--foreground);
+  outline-offset: 6px;
+}
+
+.slotBase {
+  position: relative;
+  width: 100%;
+  max-width: 390px;
+  justify-self: center;
+  z-index: 2;
+}
+
+.slotA {
+  transform: translate3d(0, -18px, 0);
+}
+
+.slotB {
+  transform: translate3d(0, 32px, 0);
+  z-index: 3;
+}
+
+.slotC {
+  transform: translate3d(0, -10px, 0);
+}
+
+.tableGathered {
+  grid-template-columns: 1fr;
+  justify-items: center;
+  min-height: 440px;
+}
+
+.gatheredA,
+.gatheredB,
+.gatheredC {
+  grid-area: 1 / 1;
+}
+
+.gatheredA {
+  transform: translate3d(-24px, -10px, 0);
+  z-index: 2;
+}
+
+.gatheredB {
+  transform: translate3d(20px, 12px, 0);
+  z-index: 3;
+}
+
+.gatheredC {
+  transform: translate3d(0, 0, 0);
+  z-index: 4;
+}
+
+@media (max-width: 768px) {
+  .wrapper {
+    padding: 3.5rem 1.25rem 5rem;
+  }
+
+  .toggleBtn {
+    display: none;
+  }
+
+  .tableSurface,
+  .tableGathered {
+    min-height: auto;
+    display: flex;
+    gap: 1.25rem;
+    padding: 0.5rem 0 1rem;
+    overflow-x: auto;
+    scroll-snap-type: x mandatory;
+    -webkit-overflow-scrolling: touch;
+    scrollbar-width: none;
+  }
+
+  .tableSurface::-webkit-scrollbar {
+    display: none;
+  }
+
+  .slotBase,
+  .slotA,
+  .slotB,
+  .slotC,
+  .gatheredA,
+  .gatheredB,
+  .gatheredC {
+    flex: 0 0 80vw;
+    max-width: 340px;
+    transform: none;
+    scroll-snap-align: center;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .toggleBtn,
+  .archiveLink {
+    transition: none;
+  }
+}
