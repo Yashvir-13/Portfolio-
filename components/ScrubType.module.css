@@ -1,0 +1,24 @@
+.scrub {
+  position: relative;
+}
+
+.mask {
+  display: inline-block;
+  vertical-align: baseline;
+}
+
+.glyph {
+  display: inline-block;
+  will-change: transform, opacity, filter;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .scrub,
+  .mask,
+  .glyph {
+    opacity: 1 !important;
+    transform: none !important;
+    filter: none !important;
+    color: inherit !important;
+  }
+}

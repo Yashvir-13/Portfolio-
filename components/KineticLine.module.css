@@ -1,0 +1,23 @@
+.kinetic {
+  position: relative;
+}
+
+.mask {
+  display: inline-block;
+  overflow: hidden;
+  vertical-align: bottom;
+}
+
+.glyph {
+  display: inline-block;
+  will-change: transform, opacity;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .kinetic,
+  .mask,
+  .glyph {
+    opacity: 1 !important;
+    transform: none !important;
+  }
+}

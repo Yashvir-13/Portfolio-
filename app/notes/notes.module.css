@@ -1,7 +1,7 @@
 .container {
   padding: 10vh 0 20vh;
-  width: 100vw;
-  overflow: hidden;
+  width: 100%;
+  overflow-x: clip;
 }
 
 .topMeta {
@@ -25,12 +25,17 @@
   display: flex;
   flex-direction: column;
   gap: 2rem;
-  opacity: 0.5;
-  transition: opacity 0.5s ease;
+  opacity: 0.72;
+  transition: opacity 0.45s ease, transform 0.45s ease;
+}
+
+.notesList:has(.noteItem:hover) .noteItem:not(:hover) {
+  opacity: 0.28;
 }
 
 .noteItem:hover {
   opacity: 1;
+  transform: translateX(6px);
 }
 
 .meta {

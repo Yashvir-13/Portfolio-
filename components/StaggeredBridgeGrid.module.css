@@ -1,0 +1,169 @@
+.section {
+  position: relative;
+  width: 100%;
+  padding: 12vh 4vw 10vh;
+  overflow-x: clip;
+  background: #000000;
+}
+
+.tickerMask {
+  width: 100%;
+  overflow: hidden;
+  margin-bottom: 10vh;
+  -webkit-mask-image: linear-gradient(90deg, transparent, #000000 18%, #000000 82%, transparent);
+  mask-image: linear-gradient(90deg, transparent, #000000 18%, #000000 82%, transparent);
+}
+
+.tickerTrack {
+  white-space: nowrap;
+  font-size: 0.7rem;
+  letter-spacing: 0.28em;
+  color: rgba(224, 221, 215, 0.38);
+  will-change: transform, opacity;
+}
+
+.gridWrap {
+  width: min(640px, 88vw);
+  margin: 0 auto;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 5vh 3.5vw;
+  align-items: start;
+}
+
+.card {
+  margin: 0;
+  perspective: 800px;
+  will-change: transform, opacity;
+}
+
+.cardStaggerRight {
+  margin-top: 7vh;
+}
+
+.trigger {
+  appearance: none;
+  background: transparent;
+  border: 0;
+  padding: 0;
+  width: 100%;
+  display: block;
+  cursor: pointer;
+}
+
+.trigger:focus-visible {
+  outline: 2px solid var(--foreground);
+  outline-offset: 6px;
+}
+
+.frame3d {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 1 / 1.15;
+  overflow: hidden;
+  background: #0a0a09;
+  border-radius: 4px;
+}
+
+.mediaWrap {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  transform-origin: center center;
+  will-change: transform;
+}
+
+.media {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+.archWrap {
+  padding: 16vh 4vw 10vh;
+  display: flex;
+  justify-content: center;
+}
+
+.archPhrase {
+  margin: 0;
+  font-family: var(--font-mono);
+  font-size: clamp(1.15rem, 3.2vw, 2.5rem);
+  letter-spacing: 0.24em;
+  color: var(--foreground);
+  text-align: center;
+  white-space: nowrap;
+}
+
+.archChar {
+  display: inline-block;
+  will-change: transform, opacity;
+}
+
+.archSpace {
+  display: inline-block;
+  width: 0.65em;
+}
+
+.matrixGrid {
+  width: min(1240px, 94vw);
+  margin: 0 auto;
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  gap: 0.85rem;
+}
+
+.matrixCol {
+  display: flex;
+  flex-direction: column;
+  gap: 0.85rem;
+  will-change: transform, opacity;
+}
+
+.matrixTile {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 1.35;
+  overflow: hidden;
+  border-radius: 3px;
+  background: #0a0a09;
+  opacity: 0.82;
+}
+
+@media (max-width: 768px) {
+  .gridWrap {
+    grid-template-columns: minmax(0, 1fr);
+    width: min(340px, 84vw);
+    gap: 5vh;
+  }
+
+  .cardStaggerRight {
+    margin-top: 0;
+  }
+
+  .archPhrase {
+    font-size: clamp(0.88rem, 4.4vw, 1.3rem);
+    letter-spacing: 0.14em;
+    white-space: normal;
+  }
+
+  .matrixGrid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+
+  .matrixCol:nth-child(n + 4) {
+    display: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .card,
+  .mediaWrap,
+  .archChar,
+  .matrixCol,
+  .tickerTrack {
+    transform: none !important;
+    opacity: 1 !important;
+  }
+}

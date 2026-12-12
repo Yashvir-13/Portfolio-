@@ -1,48 +1,36 @@
 import styles from './films.module.css';
-import Link from 'next/link';
 import { getPublishedContent } from '@/lib/content.js';
+import FilmsArchive from '@/components/FilmsArchive';
+import KineticLine from '@/components/KineticLine';
+
+function getThumbnail(url) {
+  if (!url) return '';
+  const ytMatch = url.match(
+    /(?:youtube\.com\/(?:[^\/]+\/.+\/|(?:v|e(?:mbed)?)\/|.*[?&]v=)|youtu\.be\/)([^"&?\/\s]{11})/i
+  );
+  if (ytMatch) {
+    return `https://img.youtube.com/vi/${ytMatch[1]}/maxresdefault.jpg`;
+  }
+  return url;
+}
 
 export default async function Films() {
-  const films = await getPublishedContent('film');
-
-  const getThumbnail = (url) => {
-    if (!url) return '';
-    const ytMatch = url.match(/(?:youtube\.com\/(?:[^\/]+\/.+\/|(?:v|e(?:mbed)?)\/|.*[?&]v=)|youtu\.be\/)([^"&?\/\s]{11})/i);
-    if (ytMatch) {
-      return `https://img.youtube.com/vi/${ytMatch[1]}/maxresdefault.jpg`;
-    }
-    return url;
-  };
+  const rawFilms = await getPublishedContent('film');
+  const films = rawFilms.map((film) => ({
+    slug: film.slug,
+    title: film.title,
+    year: film.date ? String(film.date.getFullYear()) : 'Unknown',
+    duration: film.metadata?.duration || '',
+    thumb: getThumbnail(film.hero_image || film.thumbnail || film.canonical_url),
+  }));
 
   return (
     <div className={styles.container}>
       <header className={styles.header}>
-        <h1 className="text-title fade-in">Films</h1>
+        <KineticLine as="h1" text="Films" splitBy="chars" immediate className="text-title" />
       </header>
 
-      <div className={styles.filmList}>
-        {films.map((film, index) => (
-          <Link 
-            key={film.slug} 
-            href={`/films/${film.slug}`} 
-            className={`${styles.filmItem} fade-in`}
-            style={{ animationDelay: `${0.2 + index * 0.1}s` }}
-          >
-            { (film.hero_image || film.thumbnail || film.canonical_url) ? (
-              <img src={getThumbnail(film.hero_image || film.thumbnail || film.canonical_url)} className={`${styles.posterPlaceholder} cinematic-image`} alt={film.title} />
-            ) : (
-              <div className={styles.posterPlaceholder} />
-            )}
-            <div className={styles.filmInfo}>
-              <h2>{film.title}</h2>
-              <div className={styles.meta}>
-                <span className="text-mono">{film.date ? film.date.getFullYear() : 'Unknown'}</span>
-                <span className="text-mono">{film.metadata?.duration || ''}</span>
-              </div>
-            </div>
-          </Link>
-        ))}
-      </div>
+      <FilmsArchive films={films} />
     </div>
   );
 }

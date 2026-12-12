@@ -1,0 +1,137 @@
+.stage {
+  position: relative;
+  width: 100%;
+  padding: 14vh 4vw;
+  display: flex;
+  flex-direction: column;
+  gap: 14vh;
+}
+
+.primaryGrid {
+  display: grid;
+  grid-template-columns: minmax(0, 1.2fr) minmax(0, 0.8fr);
+  gap: 6vw;
+  align-items: center;
+}
+
+.manuscriptCol {
+  max-width: 760px;
+  display: flex;
+  flex-direction: column;
+  gap: 2.2rem;
+}
+
+.headerRow {
+  color: var(--muted);
+  border-bottom: 1px solid var(--border);
+  padding-bottom: 1rem;
+}
+
+.verseText {
+  font-family: var(--font-serif);
+  font-size: clamp(2.1rem, 4vw, 3.6rem);
+  line-height: 1.22;
+  color: var(--foreground);
+  margin: 0;
+}
+
+.verseFooter {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 1.5rem;
+  flex-wrap: wrap;
+}
+
+.verseTitle {
+  font-family: var(--font-serif);
+  font-style: italic;
+  font-size: 1.1rem;
+  color: var(--muted);
+}
+
+.readLink {
+  font-family: var(--font-mono);
+  font-size: 0.64rem;
+  letter-spacing: 0.18em;
+  color: var(--foreground);
+  border-bottom: 1px solid rgba(224, 221, 215, 0.3);
+  padding-bottom: 0.2rem;
+  width: fit-content;
+  transition: border-color 0.25s ease, transform 0.25s ease;
+}
+
+.readLink:hover {
+  border-color: var(--foreground);
+  transform: translateX(4px);
+}
+
+.readLink:focus-visible {
+  outline: 2px solid var(--foreground);
+  outline-offset: 4px;
+}
+
+.floatingProofSlot {
+  width: 100%;
+  max-width: 400px;
+  justify-self: center;
+}
+
+.secondaryList {
+  display: flex;
+  flex-direction: column;
+  gap: 9vh;
+  border-top: 1px solid rgba(28, 28, 26, 0.72);
+  padding-top: 8vh;
+}
+
+.secondaryItem {
+  max-width: 660px;
+  display: flex;
+  flex-direction: column;
+  gap: 1.25rem;
+}
+
+.secondaryRight {
+  align-self: flex-end;
+}
+
+.secondaryText {
+  font-family: var(--font-serif);
+  font-size: clamp(1.5rem, 2.7vw, 2.35rem);
+  line-height: 1.28;
+  color: var(--foreground);
+  margin: 0;
+}
+
+@media (max-width: 768px) {
+  .stage {
+    padding: 5rem 1.25rem;
+    gap: 4.5rem;
+  }
+
+  .primaryGrid {
+    grid-template-columns: 1fr;
+    gap: 3.5rem;
+  }
+
+  .floatingProofSlot {
+    max-width: 84vw;
+    justify-self: end;
+  }
+
+  .secondaryList {
+    gap: 3.5rem;
+    padding-top: 3.5rem;
+  }
+
+  .secondaryRight {
+    align-self: flex-start;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .readLink {
+    transition: none;
+  }
+}

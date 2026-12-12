@@ -17,14 +17,52 @@
 .filmItem {
   display: block;
   width: 100%;
+  transition: opacity 0.45s ease;
+}
+
+.filmList:has(.filmItem:hover) .filmItem:not(:hover) {
+  opacity: 0.34;
+}
+
+.posterFrame {
+  position: relative;
+  overflow: hidden;
+  margin-bottom: 2rem;
 }
 
 .posterPlaceholder {
   width: 100%;
   aspect-ratio: 16/9;
   background-color: var(--surface);
-  margin-bottom: 2rem;
+  display: block;
   transition: background-color 0.5s ease;
+}
+
+.letterboxTop,
+.letterboxBottom {
+  position: absolute;
+  left: 0;
+  width: 100%;
+  height: 11%;
+  background: #000000;
+  pointer-events: none;
+  transform: scaleY(0);
+  transition: transform 0.55s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.letterboxTop {
+  top: 0;
+  transform-origin: top center;
+}
+
+.letterboxBottom {
+  bottom: 0;
+  transform-origin: bottom center;
+}
+
+.filmItem:hover .letterboxTop,
+.filmItem:hover .letterboxBottom {
+  transform: scaleY(1);
 }
 
 .filmItem:hover .posterPlaceholder {
