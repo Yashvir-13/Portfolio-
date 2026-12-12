@@ -21,9 +21,9 @@ test.describe('Home Floaty Diagonal, Bridge & R3F Scrollytelling', () => {
     await expect(page.locator('[data-testid="opening-threshold"]')).toBeVisible();
     await expect(page.locator('[data-testid="diagonal-projects-showcase"]')).toBeVisible();
     await expect(page.locator('[data-testid="diagonal-project-slide"]')).toHaveCount(4);
-    await expect(page.locator('[data-testid="staggered-bridge-grid"]')).toBeVisible();
     await expect(page.locator('[data-testid="photography-experience"]')).toBeVisible();
-    await expect(page.locator('[data-testid="z-inward-transition"]')).toBeVisible();
+    await expect(page.locator('[data-testid="z-inward-statement"]')).toBeAttached();
+    await expect(page.locator('[data-testid="staggered-bridge-grid"]')).toHaveCount(0);
     await expect(page.locator('[data-testid="screening-gate"]')).toBeVisible();
     await expect(page.locator('[data-testid="screening-gate"] [data-testid="photo-trigger"]')).toHaveCount(0);
     await expect(page.locator('[data-testid="illuminated-verse"]')).toBeVisible();
@@ -55,7 +55,7 @@ test.describe('Home Floaty Diagonal, Bridge & R3F Scrollytelling', () => {
     expect(overflow).toBe(false);
   });
 
-  test('Zero-pin flow glides cleanly across Diagonal Projects, Staggered Bridge -> Experiment 6 Photography & reverses', async ({ page }) => {
+  test('Zero-pin flow glides cleanly across Diagonal Projects, Experiment 6 Photography + Z-inward dive -> Film & reverses', async ({ page }) => {
     await page.goto('/', { waitUntil: 'domcontentloaded' });
     await expect(page.locator('[data-scroll-ready="true"]')).toBeAttached({ timeout: 10000 });
 
@@ -102,7 +102,7 @@ test.describe('Home Floaty Diagonal, Bridge & R3F Scrollytelling', () => {
       .evaluate((el) => Number.parseFloat(getComputedStyle(el).opacity) || 0);
     expect(stageOpacityOnReturn).toBeGreaterThanOrEqual(0.95);
 
-    // Confirm order: Projects -> Bridge -> Experiment 6 Photography -> Z-Inward -> Film -> Writing
+    // Confirm order: Projects -> Experiment 6 Photography -> Z-Inward Statement -> Film -> Writing
     const order = await page.evaluate(() => {
       const topOf = (sel) => {
         const el = document.querySelector(sel);
@@ -110,30 +110,47 @@ test.describe('Home Floaty Diagonal, Bridge & R3F Scrollytelling', () => {
       };
       return {
         projects: topOf('[data-testid="diagonal-projects-showcase"]'),
-        bridge: topOf('[data-testid="staggered-bridge-grid"]'),
         photography: topOf('[data-testid="photography-experience"]'),
-        inward: topOf('[data-testid="z-inward-transition"]'),
+        inward: topOf('[data-testid="z-inward-statement"]'),
         screening: topOf('[data-testid="screening-gate"]'),
         writing: topOf('[data-testid="illuminated-verse"]'),
       };
     });
-    expect(order.projects).toBeLessThan(order.bridge);
-    expect(order.bridge).toBeLessThan(order.photography);
-    expect(order.photography).toBeLessThan(order.inward);
-    expect(order.inward).toBeLessThan(order.screening);
+    expect(order.projects).toBeLessThan(order.photography);
+    expect(order.photography).toBeLessThanOrEqual(order.inward);
+    expect(order.photography).toBeLessThan(order.screening);
     expect(order.screening).toBeLessThan(order.writing);
 
+    const photoBox = await page.locator('[data-testid="photography-experience"]').boundingBox();
     await page.evaluate((y) => window.scrollTo(0, y), order.photography + 200);
     await expect(page.locator('[data-testid="photography-experience"] canvas')).toBeAttached({
       timeout: 10000,
     });
+
+    // Camera Z-inward dive near end of Photography runway brings "Anyway, here we are." into focus
+    await page.evaluate(
+      (y) => window.scrollTo(0, y),
+      order.photography + Math.max(800, (photoBox?.height || 2200) * 0.72)
+    );
+    await page.waitForTimeout(450);
+    const statementOpacity = await page
+      .locator('[data-testid="z-inward-statement"]')
+      .evaluate((el) => Number.parseFloat(getComputedStyle(el).opacity) || 0);
+    expect(statementOpacity).toBeGreaterThan(0.5);
   });
 
   test('Optional photo Lighttable opens portaled above nav, Escape restores focus, and footer Contact clears REEL telemetry', async ({ page }) => {
     await page.goto('/', { waitUntil: 'domcontentloaded' });
+    await expect(page.locator('[data-scroll-ready="true"]')).toBeAttached({ timeout: 10000 });
+    await expect(page.locator('[data-testid="cinema-leader"]')).toBeHidden({ timeout: 5000 });
+
+    const photoSection = page.locator('[data-testid="photography-experience"]');
+    const photoTop = await photoSection.evaluate((el) => window.scrollY + el.getBoundingClientRect().top);
+    await page.evaluate((y) => window.scrollTo(0, y), photoTop + 120);
+    await page.waitForTimeout(350);
 
     const photoTrigger = page.locator('[data-testid="ribbon-photo-trigger"]').first();
-    await photoTrigger.scrollIntoViewIfNeeded();
+    await expect(photoTrigger).toBeVisible();
     await photoTrigger.focus();
     await photoTrigger.click();
 

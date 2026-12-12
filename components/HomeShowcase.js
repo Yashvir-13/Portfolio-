@@ -12,8 +12,6 @@ import OpeningPortal from './OpeningPortal';
 import PhotographyExperience from './PhotographyExperience';
 import ReelTelemetry from './ReelTelemetry';
 import ScreeningGate from './ScreeningGate';
-import StaggeredBridgeGrid from './StaggeredBridgeGrid';
-import ZInwardTransition from './ZInwardTransition';
 import styles from '@/app/page.module.css';
 
 if (typeof window !== 'undefined') {
@@ -79,13 +77,9 @@ export default function HomeShowcase({
 
         <DiagonalProjectsShowcase projects={featuredProjects} />
 
-        <div data-shot="3" className={styles.beat3Photography}>
-          <StaggeredBridgeGrid photos={featuredPhotos} onInspectPhoto={handleInspectPhoto} />
-          <PhotographyExperience photos={featuredPhotos} onInspectPhoto={handleInspectPhoto} />
-        </div>
+        <PhotographyExperience photos={featuredPhotos} onInspectPhoto={handleInspectPhoto} />
 
         <section data-shot="4" className={styles.beat4}>
-          <ZInwardTransition />
           <ScreeningGate film={activeFilm} />
           <IlluminatedVerse
             writings={featuredWritings}

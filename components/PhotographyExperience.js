@@ -6,6 +6,7 @@ import Link from 'next/link';
 import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import ArchiveMedia from './ArchiveMedia';
+import ScrubType from './ScrubType';
 import { usePrefersReducedMotion } from '@/lib/useReducedMotion';
 import styles from './PhotographyExperience.module.css';
 
@@ -66,13 +67,15 @@ function StaticPhotographyFallback({ photos, onInspectPhoto }) {
 }
 
 /**
- * PhotographyExperience — Beat 4: Experiment 6 dual diagonal curved shader ribbons
- * housed inside a zero-pin CSS sticky runway over #000000 black edge vignettes.
+ * PhotographyExperience — Beat 3: Experiment 6 dual diagonal curved shader ribbons
+ * transitioning via an inward Z-axis camera dive straight into "Anyway, here we are.".
  */
 export default function PhotographyExperience({ photos = [], onInspectPhoto }) {
   const sectionRef = useRef(null);
   const stageRef = useRef(null);
-  const scrollStateRef = useRef({ progress: 0, velocity: 0 });
+  const controlsRef = useRef(null);
+  const statementRef = useRef(null);
+  const scrollStateRef = useRef({ progress: 0, velocity: 0, zoomIn: 0 });
   const prefersReducedMotion = usePrefersReducedMotion();
   const [inView, setInView] = useState(true);
 
@@ -97,30 +100,65 @@ export default function PhotographyExperience({ photos = [], onInspectPhoto }) {
     if (!section || !stage || prefersReducedMotion) return undefined;
 
     const ctx = gsap.context(() => {
-      gsap.fromTo(
-        stage,
-        { opacity: 0.16 },
-        {
-          opacity: 1,
-          ease: 'power2.out',
-          scrollTrigger: {
-            trigger: section,
-            start: 'top 92%',
-            end: 'top 20%',
-            scrub: 1.15,
-          },
-        }
-      );
+      const envelopeTl = gsap.timeline({
+        scrollTrigger: {
+          trigger: section,
+          start: 'top bottom',
+          end: 'bottom top',
+          scrub: 0.9,
+          invalidateOnRefresh: true,
+        },
+      });
+
+      envelopeTl
+        .fromTo(stage, { opacity: 0.16 }, { opacity: 1, duration: 0.16, ease: 'power2.out' }, 0)
+        .to(stage, { opacity: 1, duration: 0.84, ease: 'none' }, 0.16);
 
       ScrollTrigger.create({
         trigger: section,
-        start: 'top bottom',
-        end: 'bottom top',
+        start: 'top top',
+        end: 'bottom bottom',
+        scrub: true,
+        invalidateOnRefresh: true,
         onUpdate: (self) => {
           scrollStateRef.current.progress = self.progress;
           scrollStateRef.current.velocity = self.getVelocity();
+          // Camera starts zooming straight INWARD after 58% of Photography runway
+          scrollStateRef.current.zoomIn = Math.max(0, Math.min(1, (self.progress - 0.56) / 0.36));
         },
       });
+
+      if (controlsRef.current) {
+        gsap.to(controlsRef.current, {
+          opacity: 0,
+          pointerEvents: 'none',
+          ease: 'power2.in',
+          scrollTrigger: {
+            trigger: section,
+            start: '64% top',
+            end: '76% top',
+            scrub: 0.7,
+          },
+        });
+      }
+
+      if (statementRef.current) {
+        gsap.fromTo(
+          statementRef.current,
+          { scale: 0.78, opacity: 0 },
+          {
+            scale: 1,
+            opacity: 1,
+            ease: 'power2.out',
+            scrollTrigger: {
+              trigger: section,
+              start: '64% top',
+              end: '92% bottom',
+              scrub: 0.9,
+            },
+          }
+        );
+      }
     }, sectionRef);
 
     return () => ctx.revert();
@@ -146,6 +184,9 @@ export default function PhotographyExperience({ photos = [], onInspectPhoto }) {
               ALL PHOTOGRAPHS →
             </Link>
           </div>
+          <div data-testid="z-inward-statement" className={styles.reducedStatement}>
+            <ScrubType text="Anyway, here we are." as="p" className={styles.statementText} splitBy="chars" />
+          </div>
         </div>
       ) : (
         <div ref={stageRef} className={styles.stickyStage}>
@@ -160,13 +201,22 @@ export default function PhotographyExperience({ photos = [], onInspectPhoto }) {
             </WebglBoundary>
           </div>
 
-          {/* 4-edge #000000 perimeter vignettes dissolve tilted ribbons seamlessly into pure black */}
+          {/* Soft perimeter edge vignettes keeping corners richly visible */}
           <div className={`${styles.vignette} ${styles.vignetteTop}`} aria-hidden="true" />
           <div className={`${styles.vignette} ${styles.vignetteBottom}`} aria-hidden="true" />
           <div className={`${styles.vignette} ${styles.vignetteLeft}`} aria-hidden="true" />
           <div className={`${styles.vignette} ${styles.vignetteRight}`} aria-hidden="true" />
 
-          <div className={styles.bottomControls}>
+          {/* Emerges inside dark central corridor as R3F camera dives INWARD */}
+          <div
+            ref={statementRef}
+            data-testid="z-inward-statement"
+            className={styles.inwardStatement}
+          >
+            <p className={styles.statementText}>Anyway, here we are.</p>
+          </div>
+
+          <div ref={controlsRef} className={styles.bottomControls}>
             <div data-testid="ribbon-photo-triggers" className={styles.indexStrip}>
               {photos.map((photo, idx) => (
                 <button

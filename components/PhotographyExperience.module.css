@@ -1,7 +1,7 @@
 .section {
   position: relative;
   width: 100%;
-  min-height: 220svh;
+  min-height: 295svh;
   overflow-x: clip;
   background: #000000;
 }
@@ -36,32 +36,60 @@
   top: 0;
   left: 0;
   right: 0;
-  height: 16vh;
-  background: linear-gradient(to bottom, #000000 18%, rgba(0, 0, 0, 0.72) 56%, transparent);
+  height: 11vh;
+  background: linear-gradient(to bottom, #000000 12%, transparent);
 }
 
 .vignetteBottom {
   bottom: 0;
   left: 0;
   right: 0;
-  height: 18vh;
-  background: linear-gradient(to top, #000000 22%, rgba(0, 0, 0, 0.78) 58%, transparent);
+  height: 12vh;
+  background: linear-gradient(to top, #000000 14%, transparent);
 }
 
 .vignetteLeft {
   top: 0;
   bottom: 0;
   left: 0;
-  width: 12vw;
-  background: linear-gradient(to right, #000000 12%, transparent);
+  width: 7vw;
+  background: linear-gradient(to right, #000000 8%, transparent);
 }
 
 .vignetteRight {
   top: 0;
   bottom: 0;
   right: 0;
-  width: 12vw;
-  background: linear-gradient(to left, #000000 12%, transparent);
+  width: 7vw;
+  background: linear-gradient(to left, #000000 8%, transparent);
+}
+
+.inwardStatement {
+  position: absolute;
+  inset: 0;
+  z-index: 6;
+  display: grid;
+  place-items: center;
+  padding: 0 6vw;
+  pointer-events: none;
+  opacity: 0;
+  will-change: transform, opacity;
+}
+
+.reducedStatement {
+  padding: 12vh 4vw 4vh;
+  text-align: center;
+}
+
+.statementText {
+  margin: 0;
+  font-family: var(--font-serif);
+  font-style: italic;
+  font-size: clamp(2.1rem, 4.8vw, 4rem);
+  line-height: 1.2;
+  color: var(--foreground);
+  text-align: center;
+  text-shadow: 0 8px 42px rgba(0, 0, 0, 0.95);
 }
 
 .bottomControls {
