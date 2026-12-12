@@ -26,7 +26,13 @@ test('buildHomeData strips UNKNOWN metadata noise and deduplicates DB photos aga
     ],
     writings: [
       { slug: 'an-old-man', title: 'An Old Man', type: 'fragment', body: 'I saw an old man.\nI saw him weep.', date: new Date('2025-01-01') },
-      { slug: 'second-verse', title: 'Second', type: 'poem', excerpt: 'Rain against the glass.', date: new Date('2025-02-01') },
+      {
+        slug: 'second-verse',
+        title: 'Second',
+        type: 'poem',
+        excerpt: 'others jumped in vainThey all stood Photo by Steve A Johnson on Unsplash',
+        date: new Date('2025-02-01'),
+      },
     ],
   });
   assert.equal(result.activeFilm.duration, '');
@@ -34,4 +40,5 @@ test('buildHomeData strips UNKNOWN metadata noise and deduplicates DB photos aga
   assert.equal(result.featuredPhotos[1].location, 'ARCHIVE');
   assert.equal(result.featuredPhotos.length, 6);
   assert.equal(result.featuredWritings.length, 2);
+  assert.equal(result.featuredWritings[1].preview, 'others jumped in vain. They all stood');
 });

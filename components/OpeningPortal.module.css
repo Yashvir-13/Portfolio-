@@ -169,6 +169,10 @@
     font-size: clamp(1.85rem, 6.8vw, 2.75rem);
     text-align: left;
   }
+
+  .scrollCue {
+    bottom: 5.5rem;
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {

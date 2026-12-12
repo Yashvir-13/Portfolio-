@@ -46,11 +46,17 @@ export default function ApertureCursor() {
       setLabel('');
     };
 
+    const onDown = () => {
+      setLabel('');
+    };
+
     window.addEventListener('pointermove', onMove, { passive: true });
+    window.addEventListener('pointerdown', onDown, { passive: true });
     document.addEventListener('mouseleave', onLeave);
 
     return () => {
       window.removeEventListener('pointermove', onMove);
+      window.removeEventListener('pointerdown', onDown);
       document.removeEventListener('mouseleave', onLeave);
     };
   }, [pathname]);
