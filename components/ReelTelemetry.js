@@ -12,7 +12,7 @@ if (typeof window !== 'undefined') {
 /**
  * ReelTelemetry — Whisper-quiet fixed tape/shot counter and hairline progress bar on Home.
  */
-export default function ReelTelemetry({ totalShots = 10 }) {
+export default function ReelTelemetry({ totalShots = 5 }) {
   const [activeShot, setActiveShot] = useState(1);
   const fillRef = useRef(null);
 
@@ -21,32 +21,34 @@ export default function ReelTelemetry({ totalShots = 10 }) {
     if (!sections.length) return undefined;
 
     const triggers = sections.map((sec) => {
-      const idx = Number(sec.getAttribute('data-shot')) || 1;
+      const idx = Math.max(1, Math.min(totalShots, Number(sec.getAttribute('data-shot')) || 1));
       return ScrollTrigger.create({
         trigger: sec,
-        start: 'top center',
-        end: 'bottom center',
+        start: 'top 55%',
+        end: 'bottom 45%',
         onEnter: () => setActiveShot(idx),
         onEnterBack: () => setActiveShot(idx),
       });
     });
 
-    let progressTrigger = null;
-    if (fillRef.current) {
-      progressTrigger = ScrollTrigger.create({
-        start: 0,
-        end: 'max',
-        onUpdate: (self) => {
-          if (fillRef.current) {
-            fillRef.current.style.transform = `scaleX(${self.progress.toFixed(4)})`;
-          }
-        },
-      });
-    }
+    const progressTrigger = ScrollTrigger.create({
+      start: 0,
+      end: 'max',
+      onUpdate: (self) => {
+        if (fillRef.current) {
+          fillRef.current.style.transform = `scaleX(${self.progress.toFixed(4)})`;
+        }
+        if (self.progress >= 0.96) {
+          setActiveShot(totalShots);
+        } else if (self.progress <= 0.02) {
+          setActiveShot(1);
+        }
+      },
+    });
 
     return () => {
       triggers.forEach((t) => t.kill());
-      if (progressTrigger) progressTrigger.kill();
+      progressTrigger.kill();
     };
   }, [totalShots]);
 

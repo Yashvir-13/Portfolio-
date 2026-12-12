@@ -23,21 +23,39 @@ if (typeof window !== 'undefined') {
  * and bidirectional ScrubType character choreography.
  */
 export default function HomeShowcase({
-  photo0Image,
-  photo0Title,
-  featuredProjects,
-  activeFilm,
-  filmImage,
-  activePoem,
-  photo1Image,
-  photo1Title,
-  photo1Location,
-  photo2Image,
-  photo2Title,
-  photo2Location,
-  activeNotes,
-  activeNotYet,
+  photo0Image: legacyPhoto0Image,
+  photo0Title: legacyPhoto0Title,
+  featuredProjects = [],
+  activeFilm = { slug: 'where-nothing-happens', title: 'Where Nothing Happens', duration: '', year: '2026', image: '/images/where-nothing-happens-thumbnail.png' },
+  filmImage: legacyFilmImage,
+  activePoem: legacyActivePoem,
+  featuredWritings = [],
+  featuredPhotos = [],
+  photo1Image: legacyPhoto1Image,
+  photo1Title: legacyPhoto1Title,
+  photo1Location: legacyPhoto1Location,
+  photo2Image: legacyPhoto2Image,
+  photo2Title: legacyPhoto2Title,
+  photo2Location: legacyPhoto2Location,
+  activeNotes = [],
+  activeNotYet = [],
 }) {
+  const photo0Image = legacyPhoto0Image || featuredPhotos[0]?.hero_image || '/images/sky.jpg';
+  const photo0Title = legacyPhoto0Title || featuredPhotos[0]?.title || 'Archive';
+  const filmImage = legacyFilmImage || activeFilm?.image || '/images/where-nothing-happens-thumbnail.png';
+  const activePoem = legacyActivePoem || featuredWritings[0] || {
+    slug: 'again',
+    title: 'Again',
+    preview: 'Again the light fails against the window.',
+    kind: 'POEM',
+    year: '2026',
+  };
+  const photo1Image = legacyPhoto1Image || featuredPhotos[1]?.hero_image || '/images/tree.jpg';
+  const photo1Title = legacyPhoto1Title || featuredPhotos[1]?.title || 'Archive Photography';
+  const photo1Location = legacyPhoto1Location || featuredPhotos[1]?.location || 'ARCHIVE';
+  const photo2Image = legacyPhoto2Image || featuredPhotos[2]?.hero_image || '/images/flames.jpg';
+  const photo2Title = legacyPhoto2Title || featuredPhotos[2]?.title || 'Archive Photography';
+  const photo2Location = legacyPhoto2Location || featuredPhotos[2]?.location || 'ARCHIVE';
   const rootRef = useRef(null);
   const heroScrollRef = useRef(null);
   const heroPointerRef = useRef(null);

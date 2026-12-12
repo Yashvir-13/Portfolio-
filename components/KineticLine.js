@@ -94,19 +94,37 @@ export default function KineticLine({
       className={`${styles.kinetic} ${className}`.trim()}
     >
       {lines.map((line, lineIdx) => {
-        const parts =
-          splitBy === 'chars' ? Array.from(line) : line.split(/(\s+)/);
+        const tokens = line.split(/(\s+)/);
 
         return (
           <Fragment key={lineIdx}>
-            {parts.map((part, idx) => {
-              if (!part) return null;
-              if (/^\s+$/.test(part)) {
-                return <Fragment key={`${lineIdx}-${idx}`}>{part}</Fragment>;
+            {tokens.map((token, tokenIdx) => {
+              if (!token) return null;
+              if (/^\s+$/.test(token)) {
+                return <Fragment key={`${lineIdx}-s-${tokenIdx}`}>{token}</Fragment>;
+              }
+              if (splitBy === 'chars') {
+                return (
+                  <span
+                    key={`${lineIdx}-w-${tokenIdx}`}
+                    data-word="true"
+                    style={{ display: 'inline-block', whiteSpace: 'nowrap' }}
+                  >
+                    {Array.from(token).map((ch, charIdx) => (
+                      <span
+                        key={`${lineIdx}-${tokenIdx}-${charIdx}`}
+                        className={styles.mask}
+                        aria-hidden="true"
+                      >
+                        <span className={styles.glyph}>{ch}</span>
+                      </span>
+                    ))}
+                  </span>
+                );
               }
               return (
-                <span key={`${lineIdx}-${idx}`} className={styles.mask} aria-hidden="true">
-                  <span className={styles.glyph}>{part}</span>
+                <span key={`${lineIdx}-w-${tokenIdx}`} className={styles.mask} aria-hidden="true">
+                  <span className={styles.glyph}>{token}</span>
                 </span>
               );
             })}

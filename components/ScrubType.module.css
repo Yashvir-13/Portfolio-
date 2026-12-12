@@ -4,8 +4,7 @@
 
 .mask {
   display: inline-block;
-  overflow: hidden;
-  vertical-align: bottom;
+  vertical-align: baseline;
 }
 
 .glyph {

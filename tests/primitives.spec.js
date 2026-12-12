@@ -34,4 +34,23 @@ test.describe('Solid Black Kinetic & Entry Primitives', () => {
     const sOpacity = await spotlight.evaluate((el) => getComputedStyle(el).opacity);
     expect(sOpacity).toBe('1');
   });
+
+  test('ScrubType and KineticLine wrap whole words without mid-word character splits', async ({ page }) => {
+    await page.emulateMedia({ reducedMotion: 'reduce' });
+    await page.goto('/', { waitUntil: 'domcontentloaded' });
+
+    const stats = await page.evaluate(() => {
+      const words = Array.from(document.querySelectorAll('[data-word="true"]'));
+      const broken = words.filter((word) => {
+        const glyphs = Array.from(word.querySelectorAll('span'));
+        if (glyphs.length <= 1) return false;
+        const tops = glyphs.map((g) => Math.round(g.getBoundingClientRect().top));
+        return Math.max(...tops) - Math.min(...tops) > 6;
+      });
+      return { wordCount: words.length, brokenCount: broken.length };
+    });
+
+    expect(stats.wordCount).toBeGreaterThan(0);
+    expect(stats.brokenCount).toBe(0);
+  });
 });
