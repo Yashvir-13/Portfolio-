@@ -1,0 +1,210 @@
+.section {
+  position: relative;
+  width: 100%;
+  min-height: 220svh;
+  overflow-x: clip;
+  background: #000000;
+}
+
+.stickyStage {
+  position: sticky;
+  top: 0;
+  width: 100%;
+  height: 100svh;
+  min-height: 100svh;
+  overflow: hidden;
+  background: #000000;
+  will-change: opacity;
+}
+
+.canvasWrap,
+.canvasLoading {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  background: #000000;
+}
+
+.vignette {
+  position: absolute;
+  pointer-events: none;
+  z-index: 4;
+}
+
+.vignetteTop {
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 16vh;
+  background: linear-gradient(to bottom, #000000 18%, rgba(0, 0, 0, 0.72) 56%, transparent);
+}
+
+.vignetteBottom {
+  bottom: 0;
+  left: 0;
+  right: 0;
+  height: 18vh;
+  background: linear-gradient(to top, #000000 22%, rgba(0, 0, 0, 0.78) 58%, transparent);
+}
+
+.vignetteLeft {
+  top: 0;
+  bottom: 0;
+  left: 0;
+  width: 12vw;
+  background: linear-gradient(to right, #000000 12%, transparent);
+}
+
+.vignetteRight {
+  top: 0;
+  bottom: 0;
+  right: 0;
+  width: 12vw;
+  background: linear-gradient(to left, #000000 12%, transparent);
+}
+
+.bottomControls {
+  position: absolute;
+  bottom: 2.2rem;
+  left: 4vw;
+  right: 4vw;
+  z-index: 8;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 1rem;
+  flex-wrap: wrap;
+}
+
+.indexStrip {
+  display: flex;
+  gap: 0.5rem;
+  align-items: center;
+}
+
+.photoPill {
+  background: rgba(0, 0, 0, 0.75);
+  border: 1px solid rgba(224, 221, 215, 0.22);
+  color: rgba(224, 221, 215, 0.74);
+  font-family: var(--font-mono);
+  font-size: 0.62rem;
+  letter-spacing: 0.14em;
+  padding: 0.35rem 0.55rem;
+  cursor: pointer;
+  transition: color 0.25s ease, border-color 0.25s ease;
+}
+
+.photoPill:hover,
+.photoPill:focus-visible {
+  color: var(--foreground);
+  border-color: var(--foreground);
+}
+
+.photoPill:focus-visible {
+  outline: 2px solid var(--foreground);
+  outline-offset: 3px;
+}
+
+.archiveLink {
+  font-family: var(--font-mono);
+  font-size: 0.64rem;
+  letter-spacing: 0.18em;
+  color: var(--muted);
+  border-bottom: 1px solid rgba(224, 221, 215, 0.24);
+  padding-bottom: 0.2rem;
+  transition: color 0.25s ease, border-color 0.25s ease;
+}
+
+.archiveLink:hover {
+  color: var(--foreground);
+  border-color: var(--foreground);
+}
+
+.archiveLink:focus-visible {
+  outline: 2px solid var(--foreground);
+  outline-offset: 4px;
+}
+
+.reducedWrap {
+  padding: 6vh 4vw 8vh;
+}
+
+.fallbackGrid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 2.5rem 2vw;
+}
+
+.fallbackCard {
+  margin: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 0.65rem;
+}
+
+.fallbackTrigger {
+  appearance: none;
+  background: transparent;
+  border: 0;
+  padding: 0;
+  width: 100%;
+  cursor: pointer;
+}
+
+.fallbackTrigger:focus-visible {
+  outline: 2px solid var(--foreground);
+  outline-offset: 4px;
+}
+
+.fallbackFrame {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 4 / 5;
+  overflow: hidden;
+  background: #0a0a09;
+}
+
+.fallbackMedia {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+.fallbackCaption {
+  display: flex;
+  flex-direction: column;
+  gap: 0.2rem;
+}
+
+.fallbackTitle {
+  font-family: var(--font-serif);
+  font-style: italic;
+  font-size: 0.92rem;
+  color: var(--muted);
+}
+
+.bottomBar {
+  margin-top: 2.5rem;
+  display: flex;
+  justify-content: flex-end;
+}
+
+@media (max-width: 768px) {
+  .bottomControls {
+    bottom: 4.75rem;
+    left: 1.25rem;
+    right: 1.25rem;
+  }
+
+  .fallbackGrid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .section {
+    min-height: auto;
+  }
+}
