@@ -77,6 +77,13 @@ test.describe('Home Floaty Diagonal, Bridge & R3F Scrollytelling', () => {
       await page.waitForTimeout(550);
       const idx = await showcase.getAttribute('data-active-index');
       if (idx !== null) seenIndexes.add(idx);
+      if (frac >= 0.3 && frac <= 0.65) {
+        const stickyTop = await showcase
+          .locator(':scope > div')
+          .first()
+          .evaluate((el) => Math.round(el.getBoundingClientRect().top));
+        expect(Math.abs(stickyTop)).toBeLessThanOrEqual(4);
+      }
     }
     expect(seenIndexes.has('1') || seenIndexes.has('2')).toBe(true);
     expect(seenIndexes.has('3')).toBe(true);
