@@ -59,11 +59,11 @@ test.describe('Solid Black Kinetic & Entry Primitives', () => {
     const filamentCount = await page.locator('[data-testid="scrub-type"][data-variant="filament"]').count();
     expect(filamentCount).toBeGreaterThan(0);
 
-    // Reduced motion keeps all 4 project portal links keyboard-reachable
-    const portalLinks = page.locator('[data-testid="portal-link"]');
-    await expect(portalLinks).toHaveCount(4);
+    // Reduced motion keeps all 4 project showcase links keyboard-reachable
+    const projectLinks = page.locator('[data-testid="project-showcase-link"]');
+    await expect(projectLinks).toHaveCount(4);
     for (let i = 0; i < 4; i++) {
-      await expect(portalLinks.nth(i)).toHaveAttribute('tabindex', '0');
+      await expect(projectLinks.nth(i)).toHaveAttribute('tabindex', '0');
     }
 
     // Complex Indic scripts render without splitting vowel matras across glyph spans

@@ -17,7 +17,7 @@ export default function DeskMarginalia({ activeNotes = [], activeNotYet = [] }) 
         {activeNotes.length > 0 ? (
           <div className={styles.notesColumn}>
             <div className={styles.colHeader}>
-              <span className="text-mono">05 / NOTES</span>
+              <span className="text-mono">NOTES</span>
               <Link href="/notes" className={styles.colLink} data-cursor="OPEN">
                 ALL NOTES →
               </Link>

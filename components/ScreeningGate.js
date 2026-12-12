@@ -70,7 +70,7 @@ export default function ScreeningGate({ bleedPhoto, onInspectPhoto, film }) {
   const filmMeta = ['FILM', film.duration, film.year].filter(Boolean).join(' / ');
 
   return (
-    <section data-shot="3" data-testid="screening-gate" className={styles.section}>
+    <section data-shot="4" data-testid="screening-gate" className={styles.section}>
       <div className={styles.memoryRow}>
         <div className={styles.interruptionWrap}>
           <ScrubType text="Anyway, here we are." as="p" className="interruption" splitBy="chars" />
@@ -92,7 +92,7 @@ export default function ScreeningGate({ bleedPhoto, onInspectPhoto, film }) {
 
       <div ref={gateRef} className={styles.cinemaBlock}>
         <div className={styles.cinemaLabelRow}>
-          <span className="text-mono">03 / SCREENING ROOM</span>
+          <span className="text-mono">SCREENING ROOM</span>
           <span className="text-meta">{filmMeta}</span>
         </div>
 

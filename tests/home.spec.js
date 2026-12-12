@@ -7,8 +7,8 @@ const PRESERVED_PHRASES = [
   "that's about it.",
 ];
 
-test.describe('Home Z-Portal Scrollytelling, SEO & LCP', () => {
-  test('preserves signature phrases, mounts 5-beat Z-Portal flow, SEO canonical/JSON-LD, and high-priority LCP', async ({ page }) => {
+test.describe('Home Floaty Diagonal, Bridge & R3F Scrollytelling', () => {
+  test('preserves signature phrases, mounts floaty section flow, removes HUD bleed, SEO & LCP', async ({ page }) => {
     await page.emulateMedia({ reducedMotion: 'reduce' });
     await page.goto('/', { waitUntil: 'domcontentloaded' });
 
@@ -17,18 +17,20 @@ test.describe('Home Z-Portal Scrollytelling, SEO & LCP', () => {
       await expect(page.locator('main').getByText(phrase, { exact: false }).first()).toBeVisible();
     }
 
+    await expect(page.locator('main').getByText('PORTAL SEQUENCE')).toHaveCount(0);
     await expect(page.locator('[data-testid="opening-threshold"]')).toBeVisible();
-    await expect(page.locator('[data-testid="project-portal-tunnel"]')).toBeVisible();
-    await expect(page.locator('[data-testid="portal-layer"]')).toHaveCount(4);
+    await expect(page.locator('[data-testid="diagonal-projects-showcase"]')).toBeVisible();
+    await expect(page.locator('[data-testid="diagonal-project-slide"]')).toHaveCount(4);
+    await expect(page.locator('[data-testid="staggered-bridge-grid"]')).toBeVisible();
+    await expect(page.locator('[data-testid="photography-experience"]')).toBeVisible();
     await expect(page.locator('[data-testid="screening-gate"]')).toBeVisible();
     await expect(page.locator('[data-testid="illuminated-verse"]')).toBeVisible();
-    await expect(page.locator('[data-testid="darkroom-ribbon-strip"]')).toBeVisible();
     await expect(page.locator('[data-testid="desk-marginalia"]')).toBeVisible();
 
-    // Reduced motion keeps all 4 project portals legible at opacity 1
-    const layers = page.locator('[data-testid="portal-layer"]');
+    // Reduced motion keeps all 4 diagonal project links visible at opacity 1
+    const slides = page.locator('[data-testid="diagonal-project-slide"]');
     for (let i = 0; i < 4; i++) {
-      const opacity = await layers.nth(i).evaluate((el) => getComputedStyle(el).opacity);
+      const opacity = await slides.nth(i).evaluate((el) => getComputedStyle(el).opacity);
       expect(opacity).toBe('1');
     }
 
@@ -51,51 +53,66 @@ test.describe('Home Z-Portal Scrollytelling, SEO & LCP', () => {
     expect(overflow).toBe(false);
   });
 
-  test('Scroll-only Doctor Strange Z-Portal advances 01 -> 04 on scroll down and reverses on scroll up', async ({ page }) => {
+  test('Zero-pin flow glides cleanly across Diagonal Projects, Staggered Bridge -> Experiment 6 Photography & reverses', async ({ page }) => {
     await page.goto('/', { waitUntil: 'domcontentloaded' });
-    const portal = page.locator('[data-testid="project-portal-tunnel"]');
-    await expect(portal).toBeVisible();
+    await expect(page.locator('[data-scroll-ready="true"]')).toBeAttached({ timeout: 10000 });
+
+    // Confirm zero hard GSAP pin-spacers on the homepage
+    await expect(page.locator('.pin-spacer')).toHaveCount(0);
 
     // At scroll=0, hidden unrevealed sky photo must not trap Tab focus or pointer clicks
     await expect(page.locator('[data-testid="opening-photo-trigger"]')).toHaveAttribute('tabindex', '-1');
 
-    const hud = page.locator('[data-testid="portal-hud"]');
-    await expect(hud).toContainText('01 / 04');
+    const showcase = page.locator('[data-testid="diagonal-projects-showcase"]');
+    await expect(showcase).toBeVisible();
 
-    // Wait for HomeShowcase ScrollTrigger.refresh() + fonts so OpeningPortal pin-spacer is settled
-    await expect(page.locator('[data-scroll-ready="true"]')).toBeAttached({ timeout: 10000 });
-
-    // Scroll into and through the pinned portal without clicking anything
-    const portalStartY = await portal.evaluate((el) => {
+    const { startY, height } = await showcase.evaluate((el) => {
       const rect = el.getBoundingClientRect();
-      return window.scrollY + rect.top;
+      return { startY: window.scrollY + rect.top, height: rect.height };
     });
 
-    const seenStages = new Set();
-    for (const offset of [400, 1300, 2300, 3300]) {
-      await page.evaluate((y) => window.scrollTo(0, y), portalStartY + offset);
-      await page.waitForTimeout(650);
-      const hudText = (await hud.innerText()).trim();
-      const match = hudText.match(/0([1-4])\s*\/\s*04/);
-      if (match) seenStages.add(match[1]);
+    const seenIndexes = new Set();
+    for (const frac of [0.08, 0.34, 0.62, 0.86]) {
+      await page.evaluate((y) => window.scrollTo(0, y), startY + height * frac);
+      await page.waitForTimeout(550);
+      const idx = await showcase.getAttribute('data-active-index');
+      if (idx !== null) seenIndexes.add(idx);
     }
-    expect(seenStages.has('2')).toBe(true);
-    expect(seenStages.has('3')).toBe(true);
-    expect(seenStages.has('4')).toBe(true);
+    expect(seenIndexes.has('1') || seenIndexes.has('2')).toBe(true);
+    expect(seenIndexes.has('3')).toBe(true);
 
-    // Verify only the focal portal layer is pointer-active
-    await expect(page.locator('[data-testid="portal-layer"][data-active="true"]')).toHaveCount(1);
+    // Reverse scroll back to the top of DiagonalProjectsShowcase
+    await page.evaluate((y) => window.scrollTo(0, y), startY + 80);
+    await page.waitForTimeout(550);
+    await expect(showcase).toHaveAttribute('data-active-index', '0');
 
-    // Reverse scroll back to the start of the portal tunnel
-    await page.evaluate((y) => window.scrollTo(0, y), portalStartY + 100);
-    await page.waitForTimeout(650);
-    await expect(hud).toContainText('01 / 04');
+    // Confirm Photography (Bridge -> R3F Experiment 6) sits after Projects and before ScreeningGate
+    const order = await page.evaluate(() => {
+      const topOf = (sel) => {
+        const el = document.querySelector(sel);
+        return el ? window.scrollY + el.getBoundingClientRect().top : -1;
+      };
+      return {
+        projects: topOf('[data-testid="diagonal-projects-showcase"]'),
+        bridge: topOf('[data-testid="staggered-bridge-grid"]'),
+        photography: topOf('[data-testid="photography-experience"]'),
+        screening: topOf('[data-testid="screening-gate"]'),
+      };
+    });
+    expect(order.projects).toBeLessThan(order.bridge);
+    expect(order.bridge).toBeLessThan(order.photography);
+    expect(order.photography).toBeLessThan(order.screening);
+
+    await page.evaluate((y) => window.scrollTo(0, y), order.photography + 200);
+    await expect(page.locator('[data-testid="photography-experience"] canvas')).toBeAttached({
+      timeout: 10000,
+    });
   });
 
   test('Optional photo Lighttable opens portaled above nav, Escape restores focus, and footer Contact clears REEL telemetry', async ({ page }) => {
     await page.goto('/', { waitUntil: 'domcontentloaded' });
 
-    const photoTrigger = page.locator('[data-testid="darkroom-ribbon-strip"] [data-testid="photo-trigger"]').first();
+    const photoTrigger = page.locator('[data-testid="ribbon-photo-trigger"]').first();
     await photoTrigger.scrollIntoViewIfNeeded();
     await photoTrigger.focus();
     await photoTrigger.click();

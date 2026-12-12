@@ -4,14 +4,15 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import { MotionConfig } from 'motion/react';
-import DarkroomRibbonStrip from './DarkroomRibbonStrip';
 import DeskMarginalia from './DeskMarginalia';
+import DiagonalProjectsShowcase from './DiagonalProjectsShowcase';
 import IlluminatedVerse from './IlluminatedVerse';
 import LighttableModal from './LighttableModal';
 import OpeningPortal from './OpeningPortal';
-import ProjectPortalTunnel from './ProjectPortalTunnel';
+import PhotographyExperience from './PhotographyExperience';
 import ReelTelemetry from './ReelTelemetry';
 import ScreeningGate from './ScreeningGate';
+import StaggeredBridgeGrid from './StaggeredBridgeGrid';
 import styles from '@/app/page.module.css';
 
 if (typeof window !== 'undefined') {
@@ -75,21 +76,24 @@ export default function HomeShowcase({
 
         <OpeningPortal leadPhoto={featuredPhotos[0]} onInspectPhoto={handleInspectPhoto} />
 
-        <ProjectPortalTunnel projects={featuredProjects} />
+        <DiagonalProjectsShowcase projects={featuredProjects} />
 
-        <ScreeningGate
-          bleedPhoto={featuredPhotos[1]}
-          onInspectPhoto={handleInspectPhoto}
-          film={activeFilm}
-        />
+        <div data-shot="3" className={styles.beat3Photography}>
+          <StaggeredBridgeGrid photos={featuredPhotos} onInspectPhoto={handleInspectPhoto} />
+          <PhotographyExperience photos={featuredPhotos} onInspectPhoto={handleInspectPhoto} />
+        </div>
 
         <section data-shot="4" className={styles.beat4}>
+          <ScreeningGate
+            bleedPhoto={featuredPhotos[1]}
+            onInspectPhoto={handleInspectPhoto}
+            film={activeFilm}
+          />
           <IlluminatedVerse
             writings={featuredWritings}
             proofPhoto={featuredPhotos[2]}
             onInspectPhoto={handleInspectPhoto}
           />
-          <DarkroomRibbonStrip photos={featuredPhotos} onInspectPhoto={handleInspectPhoto} />
         </section>
 
         <DeskMarginalia activeNotes={activeNotes} activeNotYet={activeNotYet} />
