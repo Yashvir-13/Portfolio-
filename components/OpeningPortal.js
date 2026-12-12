@@ -15,12 +15,12 @@ if (typeof window !== 'undefined') {
 }
 
 /**
- * OpeningPortal — Beat 1: Scroll-driven fly-through portal.
- * Scrolling down zooms monumental `YASHVIR` past the camera as the opening sky photograph
- * materializes out of #000000 shadow, then writes the opening statement with filament glow.
+ * OpeningPortal — Beat 1: Zero-pin sticky fly-through opening drift.
+ * Scrolling glides monumental `YASHVIR` softly past the lens as the opening sky
+ * emerges from #000000 darkness without a hard GSAP pin lock.
  */
 export default function OpeningPortal({ leadPhoto, onInspectPhoto }) {
-  const pinWrapRef = useRef(null);
+  const runwayRef = useRef(null);
   const heroWrapRef = useRef(null);
   const cueRef = useRef(null);
   const skyStageRef = useRef(null);
@@ -29,30 +29,27 @@ export default function OpeningPortal({ leadPhoto, onInspectPhoto }) {
   const [skyRevealed, setSkyRevealed] = useState(false);
 
   useEffect(() => {
-    const pinWrap = pinWrapRef.current;
+    const runway = runwayRef.current;
     const heroWrap = heroWrapRef.current;
     const skyStage = skyStageRef.current;
-    if (!pinWrap || !heroWrap || !skyStage || prefersReducedMotion) return undefined;
+    if (!runway || !heroWrap || !skyStage || prefersReducedMotion) return undefined;
 
     const ctx = gsap.context(() => {
       gsap.set(skyStage, {
-        scale: 0.44,
-        opacity: 0.06,
-        filter: 'blur(6px) brightness(0%) contrast(380%)',
+        scale: 0.56,
+        opacity: 0.08,
+        filter: 'blur(6px) brightness(0%) contrast(360%)',
       });
 
       const tl = gsap.timeline({
         scrollTrigger: {
-          trigger: pinWrap,
+          trigger: runway,
           start: 'top top',
-          end: '+=1300',
-          pin: true,
-          scrub: 0.5,
-          refreshPriority: 10,
-          anticipatePin: 1,
+          end: 'bottom bottom',
+          scrub: 1.2,
           invalidateOnRefresh: true,
           onUpdate: (self) => {
-            const revealed = self.progress >= 0.35;
+            const revealed = self.progress >= 0.32;
             setSkyRevealed((prev) => (prev === revealed ? prev : revealed));
           },
         },
@@ -61,11 +58,11 @@ export default function OpeningPortal({ leadPhoto, onInspectPhoto }) {
       tl.to(
         heroWrap,
         {
-          scale: 4.5,
+          scale: 2.8,
           opacity: 0,
-          filter: 'blur(10px)',
-          ease: 'power2.in',
-          duration: 0.72,
+          filter: 'blur(8px)',
+          ease: 'power2.inOut',
+          duration: 0.68,
         },
         0
       );
@@ -75,8 +72,8 @@ export default function OpeningPortal({ leadPhoto, onInspectPhoto }) {
           cueRef.current,
           {
             opacity: 0,
-            y: 22,
-            duration: 0.3,
+            y: 18,
+            duration: 0.28,
             ease: 'power1.out',
           },
           0
@@ -90,11 +87,11 @@ export default function OpeningPortal({ leadPhoto, onInspectPhoto }) {
           opacity: 1,
           filter: 'blur(0px) brightness(100%) contrast(100%)',
           ease: 'power2.out',
-          duration: 0.95,
+          duration: 0.9,
         },
-        0.08
+        0.1
       );
-    }, pinWrapRef);
+    }, runwayRef);
 
     return () => ctx.revert();
   }, [prefersReducedMotion]);
@@ -104,10 +101,8 @@ export default function OpeningPortal({ leadPhoto, onInspectPhoto }) {
 
   return (
     <section data-shot="1" data-testid="opening-threshold" className={styles.section}>
-      <div ref={pinWrapRef} className={styles.pinStage}>
-        <span className={styles.shotNumeral} aria-hidden="true">
-          01
-        </span>
+      <div ref={runwayRef} className={styles.runway}>
+        <div className={styles.pinStage}>
 
         {/* Layer A: Monumental YASHVIR that flies past the lens */}
         <div ref={heroWrapRef} className={styles.heroLayer}>
@@ -159,6 +154,7 @@ export default function OpeningPortal({ leadPhoto, onInspectPhoto }) {
             <span className="text-meta">{metaParts.join(' / ')}</span>
             {leadPhoto?.title ? <p className={styles.skyCaption}>{leadPhoto.title}</p> : null}
           </div>
+        </div>
         </div>
       </div>
 
