@@ -66,7 +66,8 @@ export default function ProjectPortalTunnel({ projects = [] }) {
           start: 'top top',
           end: `+=${Math.max(2600, projects.length * 900)}`,
           pin: true,
-          scrub: 1.0,
+          scrub: 0.45,
+          refreshPriority: 5,
           anticipatePin: 1,
           invalidateOnRefresh: true,
           onUpdate: (self) => {

@@ -1,21 +1,26 @@
 'use client';
 
-import { useCallback, useRef, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
+import gsap from 'gsap';
+import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import { MotionConfig } from 'motion/react';
-import DarkroomProofCluster from './DarkroomProofCluster';
+import DarkroomRibbonStrip from './DarkroomRibbonStrip';
 import DeskMarginalia from './DeskMarginalia';
 import IlluminatedVerse from './IlluminatedVerse';
 import LighttableModal from './LighttableModal';
-import OpeningThreshold from './OpeningThreshold';
-import ProjectSpatialIndex from './ProjectSpatialIndex';
+import OpeningPortal from './OpeningPortal';
+import ProjectPortalTunnel from './ProjectPortalTunnel';
 import ReelTelemetry from './ReelTelemetry';
 import ScreeningGate from './ScreeningGate';
 import styles from '@/app/page.module.css';
 
+if (typeof window !== 'undefined') {
+  gsap.registerPlugin(ScrollTrigger);
+}
+
 /**
- * HomeShowcase — Darkroom Table & Spatial Index on solid #000000 black.
- * Orchestrates 5 thematic beats inside <MotionConfig reducedMotion="user">
- * with a unified LighttableModal across all 6 homepage photographs.
+ * HomeShowcase — 100% Scroll-Only Z-Portal & Kinetic Scrollytelling on solid #000000 black.
+ * Orchestrates 5 reversible scroll beats with zero required clicks.
  */
 export default function HomeShowcase({
   featuredProjects = [],
@@ -27,6 +32,14 @@ export default function HomeShowcase({
 }) {
   const [lighttableIndex, setLighttableIndex] = useState(null);
   const lastTriggerRef = useRef(null);
+
+  useEffect(() => {
+    const refreshId = window.setTimeout(() => ScrollTrigger.refresh(), 180);
+    if (document.fonts?.ready) {
+      document.fonts.ready.then(() => ScrollTrigger.refresh());
+    }
+    return () => window.clearTimeout(refreshId);
+  }, []);
 
   const handleInspectPhoto = useCallback((idx, triggerEl = null) => {
     lastTriggerRef.current = triggerEl || document.activeElement;
@@ -46,9 +59,9 @@ export default function HomeShowcase({
       <div className={styles.container}>
         <ReelTelemetry totalShots={5} />
 
-        <OpeningThreshold leadPhoto={featuredPhotos[0]} onInspectPhoto={handleInspectPhoto} />
+        <OpeningPortal leadPhoto={featuredPhotos[0]} onInspectPhoto={handleInspectPhoto} />
 
-        <ProjectSpatialIndex projects={featuredProjects} />
+        <ProjectPortalTunnel projects={featuredProjects} />
 
         <ScreeningGate
           bleedPhoto={featuredPhotos[1]}
@@ -62,7 +75,7 @@ export default function HomeShowcase({
             proofPhoto={featuredPhotos[2]}
             onInspectPhoto={handleInspectPhoto}
           />
-          <DarkroomProofCluster photos={featuredPhotos} onInspectPhoto={handleInspectPhoto} />
+          <DarkroomRibbonStrip photos={featuredPhotos} onInspectPhoto={handleInspectPhoto} />
         </section>
 
         <DeskMarginalia activeNotes={activeNotes} activeNotYet={activeNotYet} />
