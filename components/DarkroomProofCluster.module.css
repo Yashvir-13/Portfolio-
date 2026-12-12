@@ -125,17 +125,17 @@
 }
 
 .gatheredA {
-  transform: translate3d(-24px, -10px, 0);
+  transform: translate3d(-64px, -22px, 0);
   z-index: 2;
 }
 
 .gatheredB {
-  transform: translate3d(20px, 12px, 0);
+  transform: translate3d(0, 0, 0);
   z-index: 3;
 }
 
 .gatheredC {
-  transform: translate3d(0, 0, 0);
+  transform: translate3d(64px, 22px, 0);
   z-index: 4;
 }
 

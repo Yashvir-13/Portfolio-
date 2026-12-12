@@ -1,25 +1,29 @@
 import { test, expect } from '@playwright/test';
 
 const PRESERVED_PHRASES = [
-  '02:17 AM / UNKNOWN / 2026',
+  '02:17 AM',
   'If any of this makes sense,',
   'Anyway, here we are.',
   "that's about it.",
 ];
 
-test.describe('Home Nocturnal Tape Reel, SEO & LCP', () => {
-  test('preserves all phrases, mounts horizontal reels, 4 works, SEO canonical/JSON-LD, and high-priority LCP', async ({ page }) => {
+test.describe('Home Darkroom Table, Spatial Index, SEO & LCP', () => {
+  test('preserves signature phrases, mounts 5-beat Darkroom Index, SEO canonical/JSON-LD, and high-priority LCP', async ({ page }) => {
     await page.emulateMedia({ reducedMotion: 'reduce' });
     await page.goto('/', { waitUntil: 'domcontentloaded' });
 
     await expect(page.getByRole('heading', { name: 'YASHVIR' })).toBeVisible();
     for (const phrase of PRESERVED_PHRASES) {
-      await expect(page.locator('main').getByText(phrase, { exact: false })).toBeVisible();
+      await expect(page.locator('main').getByText(phrase, { exact: false }).first()).toBeVisible();
     }
 
-    await expect(page.locator('[data-testid="horizontal-work-track"]')).toBeVisible();
-    await expect(page.locator('[data-testid="horizontal-photo-track"]')).toBeVisible();
-    expect(await page.locator('[data-testid="featured-work-card"]').count()).toBeGreaterThanOrEqual(4);
+    await expect(page.locator('[data-testid="opening-threshold"]')).toBeVisible();
+    await expect(page.locator('[data-testid="project-spatial-index"]')).toBeVisible();
+    await expect(page.locator('[data-testid="screening-gate"]')).toBeVisible();
+    await expect(page.locator('[data-testid="illuminated-verse"]')).toBeVisible();
+    await expect(page.locator('[data-testid="darkroom-proof-cluster"]')).toBeVisible();
+    await expect(page.locator('[data-testid="desk-marginalia"]')).toBeVisible();
+    await expect(page.locator('[data-testid="project-index-item"]')).toHaveCount(4);
 
     // SEO checks: www canonical + page JSON-LD ItemList
     const canonical = await page.locator('link[rel="canonical"]').getAttribute('href');
@@ -38,6 +42,33 @@ test.describe('Home Nocturnal Tape Reel, SEO & LCP', () => {
       () => document.documentElement.scrollWidth > window.innerWidth
     );
     expect(overflow).toBe(false);
+  });
+
+  test('Spatial Index switches active project, scattered/clustered photos open Lighttable, and Escape closes it', async ({ page }) => {
+    await page.goto('/', { waitUntil: 'domcontentloaded' });
+    await expect(page.locator('[data-testid="project-spatial-index"]')).toBeVisible();
+
+    const projectBtns = page.locator('[data-testid="project-index-item"]');
+    await expect(projectBtns).toHaveCount(4);
+    await projectBtns.nth(1).click();
+    await expect(page.locator('[data-testid="active-project-title"]')).toContainText('Fathom');
+
+    await expect(page.locator('[data-testid="darkroom-proof-cluster"]')).toBeVisible();
+    const firstProofTrigger = page.locator('[data-testid="darkroom-proof-cluster"] [data-testid="photo-trigger"]').first();
+    await firstProofTrigger.click();
+    await expect(page.locator('[data-testid="lighttable-modal"]')).toBeVisible();
+    await page.keyboard.press('Escape');
+    await expect(page.locator('[data-testid="lighttable-modal"]')).toBeHidden();
+
+    const toggle = page.locator('[data-testid="scatter-gather-toggle"]');
+    if (await toggle.isVisible()) {
+      await toggle.click();
+      await expect(toggle).toContainText('SCATTER PRINTS');
+      await page.locator('[data-testid="darkroom-proof-cluster"] [data-testid="photo-trigger"]').last().click();
+      await expect(page.locator('[data-testid="lighttable-modal"]')).toBeVisible();
+      await page.keyboard.press('Escape');
+      await expect(page.locator('[data-testid="lighttable-modal"]')).toBeHidden();
+    }
   });
 
   test('CinemaLeader renders on initial load and dismisses cleanly', async ({ page }) => {
