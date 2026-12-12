@@ -1,0 +1,166 @@
+.section {
+  position: relative;
+  width: 100%;
+  padding: 12vh 4vw 8vh;
+  overflow-x: clip;
+  background: #000000;
+}
+
+.tickerMask {
+  width: 100%;
+  overflow: hidden;
+  margin-bottom: 10vh;
+  -webkit-mask-image: linear-gradient(90deg, transparent, #000000 18%, #000000 82%, transparent);
+  mask-image: linear-gradient(90deg, transparent, #000000 18%, #000000 82%, transparent);
+}
+
+.tickerTrack {
+  white-space: nowrap;
+  font-size: 0.7rem;
+  letter-spacing: 0.28em;
+  color: rgba(224, 221, 215, 0.36);
+  will-change: transform, opacity;
+}
+
+.gridWrap {
+  width: min(760px, 92vw);
+  margin: 0 auto;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8vh 6vw;
+  align-items: start;
+}
+
+.card {
+  margin: 0;
+  perspective: 950px;
+  will-change: transform, opacity, filter;
+}
+
+.cardStaggerRight {
+  margin-top: 12vh;
+}
+
+.trigger {
+  appearance: none;
+  background: transparent;
+  border: 0;
+  padding: 0;
+  width: 100%;
+  display: block;
+  cursor: pointer;
+}
+
+.trigger:focus-visible {
+  outline: 2px solid var(--foreground);
+  outline-offset: 6px;
+}
+
+.frame3d {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 4 / 5;
+  overflow: hidden;
+  background: #0a0a09;
+  border-radius: 3px;
+}
+
+.mediaWrap {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  transform-origin: center center;
+  will-change: transform;
+}
+
+.media {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+.archWrap {
+  padding: 14vh 4vw 6vh;
+  display: flex;
+  justify-content: center;
+  overflow: hidden;
+}
+
+.archPhrase {
+  margin: 0;
+  font-family: var(--font-mono);
+  font-size: clamp(1.1rem, 3.2vw, 2.5rem);
+  letter-spacing: 0.22em;
+  color: var(--foreground);
+  text-align: center;
+  white-space: nowrap;
+}
+
+.archChar {
+  display: inline-block;
+  will-change: transform, opacity;
+}
+
+.archSpace {
+  display: inline-block;
+  width: 0.65em;
+}
+
+.morphHandoff {
+  width: min(560px, 84vw);
+  height: 16vh;
+  margin: 2vh auto 0;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 3.5rem;
+  transform-origin: center center;
+  will-change: transform, opacity;
+  pointer-events: none;
+}
+
+.morphRail {
+  width: 1px;
+  height: 100%;
+  background: linear-gradient(
+    to bottom,
+    rgba(224, 221, 215, 0.28),
+    rgba(115, 38, 38, 0.35),
+    transparent
+  );
+}
+
+@media (max-width: 768px) {
+  .gridWrap {
+    grid-template-columns: minmax(0, 1fr);
+    width: min(420px, 88vw);
+    gap: 6vh;
+  }
+
+  .cardStaggerRight {
+    margin-top: 0;
+  }
+
+  .archPhrase {
+    font-size: clamp(0.88rem, 4.4vw, 1.3rem);
+    letter-spacing: 0.14em;
+    white-space: normal;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .card,
+  .mediaWrap,
+  .archChar,
+  .morphHandoff,
+  .tickerTrack {
+    transform: none !important;
+    opacity: 1 !important;
+    filter: none !important;
+  }
+
+  .morphHandoff {
+    display: none;
+  }
+}
