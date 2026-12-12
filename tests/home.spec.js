@@ -23,7 +23,9 @@ test.describe('Home Floaty Diagonal, Bridge & R3F Scrollytelling', () => {
     await expect(page.locator('[data-testid="diagonal-project-slide"]')).toHaveCount(4);
     await expect(page.locator('[data-testid="staggered-bridge-grid"]')).toBeVisible();
     await expect(page.locator('[data-testid="photography-experience"]')).toBeVisible();
+    await expect(page.locator('[data-testid="z-inward-transition"]')).toBeVisible();
     await expect(page.locator('[data-testid="screening-gate"]')).toBeVisible();
+    await expect(page.locator('[data-testid="screening-gate"] [data-testid="photo-trigger"]')).toHaveCount(0);
     await expect(page.locator('[data-testid="illuminated-verse"]')).toBeVisible();
     await expect(page.locator('[data-testid="desk-marginalia"]')).toBeVisible();
 
@@ -88,12 +90,19 @@ test.describe('Home Floaty Diagonal, Bridge & R3F Scrollytelling', () => {
     expect(seenIndexes.has('1') || seenIndexes.has('2')).toBe(true);
     expect(seenIndexes.has('3')).toBe(true);
 
-    // Reverse scroll back to the top of DiagonalProjectsShowcase
-    await page.evaluate((y) => window.scrollTo(0, y), startY + 80);
+    // Reverse scroll from downstream section back into DiagonalProjectsShowcase without faded opacity
+    await page.evaluate((y) => window.scrollTo(0, y), startY + height * 1.15);
+    await page.waitForTimeout(350);
+    await page.evaluate((y) => window.scrollTo(0, y), startY + height * 0.14);
     await page.waitForTimeout(550);
     await expect(showcase).toHaveAttribute('data-active-index', '0');
+    const stageOpacityOnReturn = await showcase
+      .locator(':scope > div')
+      .first()
+      .evaluate((el) => Number.parseFloat(getComputedStyle(el).opacity) || 0);
+    expect(stageOpacityOnReturn).toBeGreaterThanOrEqual(0.95);
 
-    // Confirm Photography (Bridge -> R3F Experiment 6) sits after Projects and before ScreeningGate
+    // Confirm order: Projects -> Bridge -> Experiment 6 Photography -> Z-Inward -> Film -> Writing
     const order = await page.evaluate(() => {
       const topOf = (sel) => {
         const el = document.querySelector(sel);
@@ -103,12 +112,16 @@ test.describe('Home Floaty Diagonal, Bridge & R3F Scrollytelling', () => {
         projects: topOf('[data-testid="diagonal-projects-showcase"]'),
         bridge: topOf('[data-testid="staggered-bridge-grid"]'),
         photography: topOf('[data-testid="photography-experience"]'),
+        inward: topOf('[data-testid="z-inward-transition"]'),
         screening: topOf('[data-testid="screening-gate"]'),
+        writing: topOf('[data-testid="illuminated-verse"]'),
       };
     });
     expect(order.projects).toBeLessThan(order.bridge);
     expect(order.bridge).toBeLessThan(order.photography);
-    expect(order.photography).toBeLessThan(order.screening);
+    expect(order.photography).toBeLessThan(order.inward);
+    expect(order.inward).toBeLessThan(order.screening);
+    expect(order.screening).toBeLessThan(order.writing);
 
     await page.evaluate((y) => window.scrollTo(0, y), order.photography + 200);
     await expect(page.locator('[data-testid="photography-experience"] canvas')).toBeAttached({

@@ -6,10 +6,10 @@ import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import { motion, useScroll, useTransform } from 'motion/react';
 import ArchiveMedia from './ArchiveMedia';
-import DarkroomLens3D from './DarkroomLens3D';
 import ScrubType from './ScrubType';
 import TactileFrame from './TactileFrame';
 import ZoomAperture from './ZoomAperture';
+import { usePrefersReducedMotion } from '@/lib/useReducedMotion';
 import styles from './ScreeningGate.module.css';
 
 if (typeof window !== 'undefined') {
@@ -17,12 +17,13 @@ if (typeof window !== 'undefined') {
 }
 
 /**
- * ScreeningGate — Beat 3: Scattered 3D darkroom emergence beside "Anyway, here we are."
- * followed by the 2.39:1 screening room emerging out of #000000 shadow.
+ * ScreeningGate — Pure 2.39:1 screening room emerging out of #000000 shadow
+ * after ZInwardTransition and "Anyway, here we are.".
  */
-export default function ScreeningGate({ bleedPhoto, onInspectPhoto, film }) {
+export default function ScreeningGate({ film }) {
   const gateRef = useRef(null);
   const stage3dRef = useRef(null);
+  const prefersReducedMotion = usePrefersReducedMotion();
 
   const { scrollYProgress } = useScroll({
     target: gateRef,
@@ -33,25 +34,20 @@ export default function ScreeningGate({ bleedPhoto, onInspectPhoto, film }) {
   useEffect(() => {
     const gate = gateRef.current;
     const stage3d = stage3dRef.current;
-    if (!gate || !stage3d) return undefined;
-
-    const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-    if (prefersReducedMotion) return undefined;
+    if (!gate || !stage3d || prefersReducedMotion) return undefined;
 
     const ctx = gsap.context(() => {
       gsap.fromTo(
         stage3d,
         {
-          rotateX: -22,
-          z: 120,
-          opacity: 0.16,
-          filter: 'blur(4px) brightness(12%) contrast(300%)',
+          rotateX: -18,
+          z: 96,
+          opacity: 0.22,
         },
         {
           rotateX: 0,
           z: 0,
           opacity: 1,
-          filter: 'blur(0px) brightness(100%) contrast(100%)',
           ease: 'power2.out',
           scrollTrigger: {
             trigger: gate,
@@ -64,32 +60,13 @@ export default function ScreeningGate({ bleedPhoto, onInspectPhoto, film }) {
     }, gateRef);
 
     return () => ctx.revert();
-  }, []);
+  }, [prefersReducedMotion]);
 
   if (!film) return null;
   const filmMeta = ['FILM', film.duration, film.year].filter(Boolean).join(' / ');
 
   return (
     <section data-shot="4" data-testid="screening-gate" className={styles.section}>
-      <div className={styles.memoryRow}>
-        <div className={styles.interruptionWrap}>
-          <ScrubType text="Anyway, here we are." as="p" className="interruption" splitBy="chars" />
-        </div>
-
-        {bleedPhoto ? (
-          <div className={styles.bleedSlot}>
-            <DarkroomLens3D
-              photo={bleedPhoto}
-              index={1}
-              lean="right"
-              aspect="portrait"
-              sizes="(max-width: 768px) 84vw, 34vw"
-              onInspect={onInspectPhoto}
-            />
-          </div>
-        ) : null}
-      </div>
-
       <div ref={gateRef} className={styles.cinemaBlock}>
         <div className={styles.cinemaLabelRow}>
           <span className="text-mono">SCREENING ROOM</span>

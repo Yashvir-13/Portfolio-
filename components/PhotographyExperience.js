@@ -1,6 +1,6 @@
 'use client';
 
-import { Component, useEffect, useRef } from 'react';
+import { Component, useEffect, useRef, useState } from 'react';
 import dynamic from 'next/dynamic';
 import Link from 'next/link';
 import gsap from 'gsap';
@@ -74,6 +74,22 @@ export default function PhotographyExperience({ photos = [], onInspectPhoto }) {
   const stageRef = useRef(null);
   const scrollStateRef = useRef({ progress: 0, velocity: 0 });
   const prefersReducedMotion = usePrefersReducedMotion();
+  const [inView, setInView] = useState(true);
+
+  useEffect(() => {
+    const section = sectionRef.current;
+    if (!section || prefersReducedMotion || typeof IntersectionObserver !== 'function') {
+      return undefined;
+    }
+    const observer = new IntersectionObserver(
+      (entries) => {
+        if (entries[0]) setInView(entries[0].isIntersecting);
+      },
+      { rootMargin: '250px 0px' }
+    );
+    observer.observe(section);
+    return () => observer.disconnect();
+  }, [prefersReducedMotion]);
 
   useEffect(() => {
     const section = sectionRef.current;
@@ -138,6 +154,7 @@ export default function PhotographyExperience({ photos = [], onInspectPhoto }) {
               <PhotographyRibbonsCanvas
                 photos={photos}
                 scrollRef={scrollStateRef}
+                inView={inView}
                 onSelectPhoto={(idx) => onInspectPhoto?.(idx, null)}
               />
             </WebglBoundary>

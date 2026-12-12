@@ -13,6 +13,7 @@ import PhotographyExperience from './PhotographyExperience';
 import ReelTelemetry from './ReelTelemetry';
 import ScreeningGate from './ScreeningGate';
 import StaggeredBridgeGrid from './StaggeredBridgeGrid';
+import ZInwardTransition from './ZInwardTransition';
 import styles from '@/app/page.module.css';
 
 if (typeof window !== 'undefined') {
@@ -84,11 +85,8 @@ export default function HomeShowcase({
         </div>
 
         <section data-shot="4" className={styles.beat4}>
-          <ScreeningGate
-            bleedPhoto={featuredPhotos[1]}
-            onInspectPhoto={handleInspectPhoto}
-            film={activeFilm}
-          />
+          <ZInwardTransition />
+          <ScreeningGate film={activeFilm} />
           <IlluminatedVerse
             writings={featuredWritings}
             proofPhoto={featuredPhotos[2]}

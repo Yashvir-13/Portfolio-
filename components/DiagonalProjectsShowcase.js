@@ -48,35 +48,21 @@ export default function DiagonalProjectsShowcase({ projects = [] }) {
     if (!section || !stage || !projects.length || prefersReducedMotion) return undefined;
 
     const ctx = gsap.context(() => {
-      // Soft buoyant arrival before sticky center locks visually, zero brick-wall snap
-      gsap.fromTo(
-        stage,
-        { y: 56, opacity: 0.12 },
-        {
-          y: 0,
-          opacity: 1,
-          ease: 'power2.out',
-          scrollTrigger: {
-            trigger: section,
-            start: 'top 95%',
-            end: 'top 18%',
-            scrub: 1.25,
-          },
-        }
-      );
-
-      // Gentle float-out handoff into Staggered3DGridAnimations below
-      gsap.to(stage, {
-        y: -48,
-        opacity: 0.14,
-        ease: 'power1.in',
+      // Unified single-timeline envelope prevents reverse-scroll opacity fights
+      const envelopeTl = gsap.timeline({
         scrollTrigger: {
           trigger: section,
-          start: 'bottom 86%',
-          end: 'bottom 8%',
-          scrub: 1.2,
+          start: 'top bottom',
+          end: 'bottom top',
+          scrub: 0.9,
+          invalidateOnRefresh: true,
         },
       });
+
+      envelopeTl
+        .fromTo(stage, { y: 42, opacity: 0.25 }, { y: 0, opacity: 1, duration: 0.14, ease: 'power2.out' }, 0)
+        .to(stage, { y: 0, opacity: 1, duration: 0.72, ease: 'none' }, 0.14)
+        .to(stage, { y: -36, opacity: 0.25, duration: 0.14, ease: 'power2.in' }, 0.86);
 
       // Initialize project layers: first visible, following projects parked off-axis
       projects.forEach((_, idx) => {
@@ -84,7 +70,7 @@ export default function DiagonalProjectsShowcase({ projects = [] }) {
         const tiles = tileRefs.current[idx] || [];
         if (idx === 0) {
           tiles.forEach((tile) => {
-            if (tile) gsap.set(tile, { xPercent: 0, yPercent: 0, opacity: 0.38 });
+            if (tile) gsap.set(tile, { xPercent: 0, yPercent: 0, opacity: 0.42 });
           });
           if (copyEl) gsap.set(copyEl, { opacity: 1, y: 0 });
         } else {

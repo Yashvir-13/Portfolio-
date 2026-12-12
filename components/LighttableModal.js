@@ -74,7 +74,7 @@ export default function LighttableModal({ photos, activeIndex, onClose, onNaviga
           initial={{ opacity: 0 }}
           animate={{ opacity: 1 }}
           exit={{ opacity: 0 }}
-          transition={{ duration: 0.26 }}
+          transition={{ duration: 0.38, ease: [0.16, 1, 0.3, 1] }}
           onClick={(e) => {
             if (e.target === e.currentTarget) onClose();
           }}
@@ -101,10 +101,10 @@ export default function LighttableModal({ photos, activeIndex, onClose, onNaviga
               src={current.hero_image}
               alt={current.title || 'Archive photograph'}
               className={styles.image}
-              initial={{ opacity: 0, scale: 0.96 }}
-              animate={{ opacity: 1, scale: 1 }}
-              exit={{ opacity: 0, scale: 0.97 }}
-              transition={{ duration: 0.35, ease: [0.16, 1, 0.3, 1] }}
+              initial={{ opacity: 0, scale: 0.84, y: 24, filter: 'blur(8px) brightness(0.35)' }}
+              animate={{ opacity: 1, scale: 1, y: 0, filter: 'blur(0px) brightness(1)' }}
+              exit={{ opacity: 0, scale: 0.92, y: -12, filter: 'blur(4px)' }}
+              transition={{ duration: 0.54, ease: [0.16, 1, 0.3, 1] }}
             />
           </div>
 

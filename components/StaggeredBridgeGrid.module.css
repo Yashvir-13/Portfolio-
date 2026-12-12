@@ -1,7 +1,7 @@
 .section {
   position: relative;
   width: 100%;
-  padding: 12vh 4vw 8vh;
+  padding: 12vh 4vw 10vh;
   overflow-x: clip;
   background: #000000;
 }
@@ -18,27 +18,27 @@
   white-space: nowrap;
   font-size: 0.7rem;
   letter-spacing: 0.28em;
-  color: rgba(224, 221, 215, 0.36);
+  color: rgba(224, 221, 215, 0.38);
   will-change: transform, opacity;
 }
 
 .gridWrap {
-  width: min(760px, 92vw);
+  width: min(640px, 88vw);
   margin: 0 auto;
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 8vh 6vw;
+  gap: 5vh 3.5vw;
   align-items: start;
 }
 
 .card {
   margin: 0;
-  perspective: 950px;
-  will-change: transform, opacity, filter;
+  perspective: 800px;
+  will-change: transform, opacity;
 }
 
 .cardStaggerRight {
-  margin-top: 12vh;
+  margin-top: 7vh;
 }
 
 .trigger {
@@ -59,10 +59,10 @@
 .frame3d {
   position: relative;
   width: 100%;
-  aspect-ratio: 4 / 5;
+  aspect-ratio: 1 / 1.15;
   overflow: hidden;
   background: #0a0a09;
-  border-radius: 3px;
+  border-radius: 4px;
 }
 
 .mediaWrap {
@@ -81,7 +81,7 @@
 }
 
 .archWrap {
-  padding: 14vh 4vw 6vh;
+  padding: 16vh 4vw 10vh;
   display: flex;
   justify-content: center;
   overflow: hidden;
@@ -90,8 +90,8 @@
 .archPhrase {
   margin: 0;
   font-family: var(--font-mono);
-  font-size: clamp(1.1rem, 3.2vw, 2.5rem);
-  letter-spacing: 0.22em;
+  font-size: clamp(1.15rem, 3.2vw, 2.5rem);
+  letter-spacing: 0.24em;
   color: var(--foreground);
   text-align: center;
   white-space: nowrap;
@@ -107,35 +107,36 @@
   width: 0.65em;
 }
 
-.morphHandoff {
-  width: min(560px, 84vw);
-  height: 16vh;
-  margin: 2vh auto 0;
-  display: flex;
-  justify-content: center;
-  align-items: center;
-  gap: 3.5rem;
-  transform-origin: center center;
-  will-change: transform, opacity;
-  pointer-events: none;
+.matrixGrid {
+  width: min(1240px, 94vw);
+  margin: 0 auto;
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  gap: 0.85rem;
 }
 
-.morphRail {
-  width: 1px;
-  height: 100%;
-  background: linear-gradient(
-    to bottom,
-    rgba(224, 221, 215, 0.28),
-    rgba(115, 38, 38, 0.35),
-    transparent
-  );
+.matrixCol {
+  display: flex;
+  flex-direction: column;
+  gap: 0.85rem;
+  will-change: transform, opacity;
+}
+
+.matrixTile {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 1.35;
+  overflow: hidden;
+  border-radius: 3px;
+  background: #0a0a09;
+  opacity: 0.82;
 }
 
 @media (max-width: 768px) {
   .gridWrap {
     grid-template-columns: minmax(0, 1fr);
-    width: min(420px, 88vw);
-    gap: 6vh;
+    width: min(340px, 84vw);
+    gap: 5vh;
   }
 
   .cardStaggerRight {
@@ -147,20 +148,23 @@
     letter-spacing: 0.14em;
     white-space: normal;
   }
+
+  .matrixGrid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+
+  .matrixCol:nth-child(n + 4) {
+    display: none;
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {
   .card,
   .mediaWrap,
   .archChar,
-  .morphHandoff,
+  .matrixCol,
   .tickerTrack {
     transform: none !important;
     opacity: 1 !important;
-    filter: none !important;
-  }
-
-  .morphHandoff {
-    display: none;
   }
 }

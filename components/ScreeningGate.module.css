@@ -1,26 +1,8 @@
 .section {
   position: relative;
   width: 100%;
-  padding: 16vh 4vw 14vh;
+  padding: 6vh 4vw 14vh;
   background: #000000;
-}
-
-.memoryRow {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) minmax(0, 34vw);
-  align-items: center;
-  gap: 5vw;
-  margin-bottom: 20vh;
-}
-
-.interruptionWrap {
-  padding-left: 3vw;
-}
-
-.bleedSlot {
-  width: 100%;
-  max-width: 460px;
-  justify-self: end;
 }
 
 .cinemaBlock {

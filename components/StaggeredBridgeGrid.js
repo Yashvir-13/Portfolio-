@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useRef } from 'react';
+import { useEffect, useMemo, useRef } from 'react';
 import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import ArchiveMedia from './ArchiveMedia';
@@ -15,10 +15,11 @@ if (typeof window !== 'undefined') {
 const ARCH_PHRASE = 'OBSERVED IN SILENCE';
 
 /**
- * StaggeredBridgeGrid — Beat 3: Staggered3DGridAnimations transition bridge.
- * Emerges softly out of Beat 2's diagonal projects with 2-column 3D card depth,
- * horizontal ambient marquee, center-symmetric arched characters, and a +45deg
- * diagonal pitch handoff straight into Experiment 6 photography ribbons.
+ * StaggeredBridgeGrid — Beat 3: Codrops Staggered3DGridAnimations bridge.
+ * Expands the photo archive into a denser 10-card 3D Z-axis corridor + horizontal marquee,
+ * center-symmetric arched phrase, and 7-column center-outward Grid 2 wave before
+ * launching into Beat 4 Experiment 6 curved shader ribbons.
+ * Uses GPU transform + opacity exclusively (zero scroll blur filters) for 60fps smoothness.
  */
 export default function StaggeredBridgeGrid({ photos = [], onInspectPhoto }) {
   const rootRef = useRef(null);
@@ -26,29 +27,42 @@ export default function StaggeredBridgeGrid({ photos = [], onInspectPhoto }) {
   const cardRefs = useRef([]);
   const mediaRefs = useRef([]);
   const archRef = useRef(null);
-  const morphLaunchRef = useRef(null);
+  const matrixRef = useRef(null);
   const prefersReducedMotion = usePrefersReducedMotion();
 
-  const bridgePhotos = photos.slice(0, 4);
+  const { bridgePlates, matrixPlates } = useMemo(() => {
+    if (!photos.length) return { bridgePlates: [], matrixPlates: [] };
+    const bridge = Array.from({ length: 10 }, (_, idx) => ({
+      ...photos[idx % photos.length],
+      photoIndex: idx % photos.length,
+      slotKey: `bridge-${idx}`,
+    }));
+    const matrix = Array.from({ length: 14 }, (_, idx) => ({
+      ...photos[(idx + 2) % photos.length],
+      photoIndex: (idx + 2) % photos.length,
+      slotKey: `matrix-${idx}`,
+    }));
+    return { bridgePlates: bridge, matrixPlates: matrix };
+  }, [photos]);
 
   useEffect(() => {
     const root = rootRef.current;
-    if (!root || !bridgePhotos.length || prefersReducedMotion) return undefined;
+    if (!root || !bridgePlates.length || prefersReducedMotion) return undefined;
 
     const ctx = gsap.context(() => {
       if (tickerRef.current) {
         gsap.fromTo(
           tickerRef.current,
-          { xPercent: 18, opacity: 0.08 },
+          { xPercent: 16, opacity: 0.14 },
           {
-            xPercent: -34,
-            opacity: 0.42,
+            xPercent: -36,
+            opacity: 0.48,
             ease: 'none',
             scrollTrigger: {
               trigger: root,
               start: 'top bottom',
               end: 'bottom top',
-              scrub: 1.2,
+              scrub: 1.0,
             },
           }
         );
@@ -59,28 +73,27 @@ export default function StaggeredBridgeGrid({ photos = [], onInspectPhoto }) {
         if (!cardEl || !innerEl) return;
 
         const isLeft = idx % 2 === 0;
-        const enterX = isLeft ? -34 : 34;
+        const enterX = isLeft ? -38 : 38;
         const enterZRot = isLeft ? 5 : -5;
-        const enterSkew = isLeft ? -16 : 16;
+        const enterSkew = isLeft ? -18 : 18;
 
         gsap.set(cardEl, {
-          z: 240,
-          rotateX: 62,
+          z: 280,
+          rotateX: 70,
           rotateZ: enterZRot,
           xPercent: enterX,
           skewX: enterSkew,
-          yPercent: 68,
-          opacity: 0.04,
-          filter: 'blur(6px) brightness(0%) contrast(360%)',
+          yPercent: 76,
+          opacity: 0.06,
         });
-        gsap.set(innerEl, { scaleY: 1.48 });
+        gsap.set(innerEl, { scaleY: 1.55 });
 
         const cardTl = gsap.timeline({
           scrollTrigger: {
             trigger: cardEl,
-            start: 'top bottom+=8%',
-            end: 'bottom top-=14%',
-            scrub: 1.15,
+            start: 'top bottom+=10%',
+            end: 'bottom top-=18%',
+            scrub: 0.9,
             invalidateOnRefresh: true,
           },
         });
@@ -96,45 +109,27 @@ export default function StaggeredBridgeGrid({ photos = [], onInspectPhoto }) {
               skewX: 0,
               yPercent: 0,
               opacity: 1,
-              filter: 'blur(0px) brightness(100%) contrast(100%)',
               ease: 'power2.out',
-              duration: 0.42,
+              duration: 0.4,
             },
             0
           )
-          .to(
-            innerEl,
-            {
-              scaleY: 1,
-              ease: 'power2.out',
-              duration: 0.42,
-            },
-            0
-          )
+          .to(innerEl, { scaleY: 1, ease: 'power2.out', duration: 0.4 }, 0)
           .to(
             cardEl,
             {
-              z: 180,
-              rotateX: -42,
-              rotateZ: -enterZRot * 0.4,
-              xPercent: -enterX * 0.35,
+              z: 240,
+              rotateX: -50,
+              rotateZ: -enterZRot * 0.35,
+              xPercent: -enterX * 0.4,
               skewX: -enterSkew * 0.5,
-              opacity: 0.2,
-              filter: 'blur(4px) brightness(32%) contrast(220%)',
+              opacity: 0.14,
               ease: 'power2.in',
               duration: 0.34,
             },
             0.66
           )
-          .to(
-            innerEl,
-            {
-              scaleY: 1.32,
-              ease: 'power2.in',
-              duration: 0.34,
-            },
-            0.66
-          );
+          .to(innerEl, { scaleY: 1.42, ease: 'power2.in', duration: 0.34 }, 0.66);
       });
 
       if (archRef.current) {
@@ -142,7 +137,7 @@ export default function StaggeredBridgeGrid({ photos = [], onInspectPhoto }) {
         if (glyphs.length) {
           gsap.fromTo(
             glyphs,
-            { yPercent: 165, opacity: 0.1 },
+            { yPercent: 180, opacity: 0.1 },
             {
               yPercent: 0,
               opacity: 1,
@@ -150,42 +145,49 @@ export default function StaggeredBridgeGrid({ photos = [], onInspectPhoto }) {
               stagger: { each: 0.04, from: 'center' },
               scrollTrigger: {
                 trigger: archRef.current,
-                start: 'top 88%',
+                start: 'top 90%',
                 end: 'center 42%',
-                scrub: 1.1,
+                scrub: 0.9,
               },
             }
           );
         }
       }
 
-      if (morphLaunchRef.current) {
-        gsap.fromTo(
-          morphLaunchRef.current,
-          { rotateZ: 0, scale: 0.94, opacity: 0.72, y: 0 },
-          {
-            rotateZ: 45,
-            scale: 1.14,
-            opacity: 0.12,
-            y: -40,
-            ease: 'power1.inOut',
-            scrollTrigger: {
-              trigger: morphLaunchRef.current,
-              start: 'top 80%',
-              end: 'bottom 12%',
-              scrub: 1.2,
-            },
-          }
-        );
+      if (matrixRef.current) {
+        const cols = matrixRef.current.querySelectorAll(`.${styles.matrixCol}`);
+        if (cols.length) {
+          gsap.fromTo(
+            cols,
+            { yPercent: 160, opacity: 0.08, scale: 0.92 },
+            {
+              yPercent: 0,
+              opacity: 1,
+              scale: 1,
+              ease: 'power2.out',
+              stagger: { each: 0.06, from: 'center' },
+              scrollTrigger: {
+                trigger: matrixRef.current,
+                start: 'top 92%',
+                end: 'center 48%',
+                scrub: 0.95,
+              },
+            }
+          );
+        }
       }
     }, rootRef);
 
     return () => ctx.revert();
-  }, [bridgePhotos.length, prefersReducedMotion]);
+  }, [bridgePlates.length, prefersReducedMotion]);
 
-  if (!bridgePhotos.length) return null;
+  if (!bridgePlates.length) return null;
 
   const archTokens = segmentGraphemes(ARCH_PHRASE);
+  const columns = Array.from({ length: 7 }, (_, colIdx) => [
+    matrixPlates[colIdx],
+    matrixPlates[colIdx + 7],
+  ]);
 
   return (
     <section
@@ -200,10 +202,11 @@ export default function StaggeredBridgeGrid({ photos = [], onInspectPhoto }) {
         </div>
       </div>
 
+      {/* Grid 1: Dense 10-card 2-column Z-axis 3D darkroom corridor */}
       <div className={styles.gridWrap}>
-        {bridgePhotos.map((photo, idx) => (
+        {bridgePlates.map((plate, idx) => (
           <figure
-            key={photo.id}
+            key={plate.slotKey}
             ref={(el) => {
               cardRefs.current[idx] = el;
             }}
@@ -213,8 +216,8 @@ export default function StaggeredBridgeGrid({ photos = [], onInspectPhoto }) {
               type="button"
               className={styles.trigger}
               data-cursor="INSPECT"
-              onClick={(e) => onInspectPhoto?.(idx, e.currentTarget)}
-              aria-label={`Inspect ${photo.title || 'Photograph'} in Lighttable`}
+              onClick={(e) => onInspectPhoto?.(plate.photoIndex, e.currentTarget)}
+              aria-label={`Inspect ${plate.title || 'Photograph'} in Lighttable`}
             >
               <div className={styles.frame3d}>
                 <div
@@ -224,10 +227,10 @@ export default function StaggeredBridgeGrid({ photos = [], onInspectPhoto }) {
                   className={styles.mediaWrap}
                 >
                   <ArchiveMedia
-                    src={photo.hero_image}
-                    alt={photo.title || 'Archive photograph'}
+                    src={plate.hero_image}
+                    alt={plate.title || 'Archive photograph'}
                     className={`${styles.media} cinematic-image`}
-                    sizes="(max-width: 768px) 84vw, 32vw"
+                    sizes="(max-width: 768px) 68vw, 24vw"
                   />
                 </div>
               </div>
@@ -252,10 +255,22 @@ export default function StaggeredBridgeGrid({ photos = [], onInspectPhoto }) {
         </p>
       </div>
 
-      {/* Launches directly into the +45deg geometry of Beat 4 (Experiment 6 ribbons) */}
-      <div ref={morphLaunchRef} className={styles.morphHandoff} aria-hidden="true">
-        <span className={styles.morphRail} />
-        <span className={styles.morphRail} />
+      {/* Grid 2: Compact 7-column matrix rising symmetrically from center into Experiment 6 */}
+      <div ref={matrixRef} className={styles.matrixGrid} aria-hidden="true">
+        {columns.map((colItems, colIdx) => (
+          <div key={`col-${colIdx}`} className={styles.matrixCol}>
+            {colItems.map((item) => (
+              <div key={item.slotKey} className={styles.matrixTile}>
+                <ArchiveMedia
+                  src={item.hero_image}
+                  alt={item.title || 'Archive study'}
+                  className={`${styles.media} cinematic-image`}
+                  sizes="14vw"
+                />
+              </div>
+            ))}
+          </div>
+        ))}
       </div>
     </section>
   );

@@ -5,18 +5,27 @@ import { Canvas, useFrame, useThree } from '@react-three/fiber';
 import * as THREE from 'three';
 import { getWebglFallbackUrl, resolveWebglTextureUrl } from '@/lib/webglTextureUrl';
 
+// Vertex curvature computed strictly in group-local coordinates along track Y so all 3
+// parallel strips per assembly bend concentrically without rectangular corners crossing gaps.
 const VERTEX_SHADER = `
   uniform float uCurveStrength;
   uniform float uCurveFrequency;
   uniform float uScrollSpeed;
+  uniform float uMeshY;
+  uniform vec2 uPlaneSizes;
   varying vec2 vUv;
 
   void main() {
     vUv = uv;
-    vec4 worldPosition = modelMatrix * vec4(position, 1.0);
-    worldPosition.x += uCurveStrength * cos(worldPosition.y * uCurveFrequency) - uCurveStrength;
-    worldPosition.x -= sin(uv.x * 3.14159265) * uScrollSpeed;
-    gl_Position = projectionMatrix * viewMatrix * worldPosition;
+    float localTrackY = (position.y * uPlaneSizes.y) + uMeshY;
+    float arcOffset = uCurveStrength * (cos(localTrackY * uCurveFrequency) - 1.0);
+    float bowOffset = -sin(uv.x * 3.14159265) * uScrollSpeed;
+    vec3 bentPos = vec3(
+      position.x + (arcOffset + bowOffset) / uPlaneSizes.x,
+      position.y,
+      position.z
+    );
+    gl_Position = projectionMatrix * modelViewMatrix * vec4(bentPos, 1.0);
   }
 `;
 
@@ -38,90 +47,92 @@ const FRAGMENT_SHADER = `
     );
     vec4 tex = texture2D(uTexture, uv);
     float lum = dot(tex.rgb, vec3(0.299, 0.587, 0.114));
-    vec3 graded = mix(tex.rgb, vec3(lum), 0.28);
+    vec3 graded = mix(tex.rgb, vec3(lum), 0.25);
     gl_FragColor = vec4(graded, tex.a * uOpacity);
   }
 `;
 
+// Concentric parallel assemblies matching Experiment 6:
+// Left: -2.38 (w=0.26) | 0.09 gap | -1.43 (w=1.46) | 0.09 gap | -0.48 (w=0.26)
+// Open center avenue: -0.35 .. +0.35 (0.70 wide)
+// Right: +0.48 (w=0.26) | 0.09 gap | +1.43 (w=1.46) | 0.09 gap | +2.38 (w=0.26)
 const TRACK_SPECS = [
-  // Left +45deg assembly: 1 central large curved strip + 2 counter-scrolling mini-strips
   {
     id: 'left-outer-mini',
     x: -2.38,
-    imageSize: [0.3, 0.38],
-    gap: 0.02,
-    curveStrength: 6.4,
-    curveFrequency: 0.42,
-    speedFactor: -2.15,
-    bowScale: 0.16,
+    imageSize: [0.26, 0.34],
+    gap: 0.03,
+    curveStrength: 1.12,
+    curveFrequency: 0.36,
+    speedFactor: -2.05,
+    bowScale: 0.08,
     opacity: 0.72,
-    repeats: 12,
+    repeats: 8,
     offset: 1,
   },
   {
     id: 'left-main',
-    x: -1.25,
-    imageSize: [1.82, 1.04],
+    x: -1.43,
+    imageSize: [1.46, 0.9],
     gap: 0.06,
-    curveStrength: 1.18,
-    curveFrequency: 0.4,
+    curveStrength: 1.12,
+    curveFrequency: 0.36,
     speedFactor: 1.0,
-    bowScale: 0.24,
+    bowScale: 0.18,
     opacity: 0.94,
-    repeats: 6,
+    repeats: 4,
     offset: 0,
   },
   {
     id: 'left-inner-mini',
-    x: -0.22,
-    imageSize: [0.3, 0.38],
-    gap: 0.02,
-    curveStrength: 6.4,
-    curveFrequency: 0.42,
-    speedFactor: -2.15,
-    bowScale: 0.16,
+    x: -0.48,
+    imageSize: [0.26, 0.34],
+    gap: 0.03,
+    curveStrength: 1.12,
+    curveFrequency: 0.36,
+    speedFactor: -2.05,
+    bowScale: 0.08,
     opacity: 0.72,
-    repeats: 12,
+    repeats: 8,
     offset: 3,
   },
-  // Right +45deg assembly: mirrored opposing curves & scroll directions
   {
     id: 'right-inner-mini',
-    x: 0.22,
-    imageSize: [0.3, 0.38],
-    gap: 0.02,
-    curveStrength: -6.4,
-    curveFrequency: 0.42,
-    speedFactor: 2.15,
-    bowScale: -0.16,
+    x: 0.48,
+    imageSize: [0.26, 0.34],
+    gap: 0.03,
+    curveStrength: -1.12,
+    curveFrequency: 0.36,
+    speedFactor: 2.05,
+    bowScale: -0.08,
     opacity: 0.72,
-    repeats: 12,
+    repeats: 8,
     offset: 2,
   },
   {
     id: 'right-main',
-    x: 1.25,
-    imageSize: [1.82, 1.04],
+    x: 1.43,
+    imageSize: [1.46, 0.9],
     gap: 0.06,
-    curveStrength: -1.18,
-    curveFrequency: 0.4,
+    curveStrength: -1.12,
+    curveFrequency: 0.36,
     speedFactor: -1.0,
-    bowScale: -0.24,
+    bowScale: -0.18,
     opacity: 0.94,
-    repeats: 6,
+    repeats: 4,
     offset: 3,
   },
   {
     id: 'right-outer-mini',
     x: 2.38,
-    imageSize: [0.3, 0.38],
-    gap: 0.02,
-    curveStrength: -6.4,
-    curveFrequency: 0.42,
-    speedFactor: 2.15,
-    bowScale: -0.16,
+    imageSize: [0.26, 0.34],
+    gap: 0.03,
+    curveStrength: -1.12,
+    curveFrequency: 0.36,
+    speedFactor: 2.05,
+    bowScale: -0.08,
     opacity: 0.72,
-    repeats: 12,
+    repeats: 8,
     offset: 4,
   },
 ];
@@ -133,13 +144,11 @@ function createFallbackDataTexture() {
   return tex;
 }
 
-function RibbonPlane({
+function RibbonSlot({
+  geometry,
   texture,
-  photoIndex,
-  baseY,
-  totalLength,
-  spec,
-  scrollStateRef,
+  slotData,
+  registerSlot,
   onSelectPhoto,
 }) {
   const meshRef = useRef(null);
@@ -148,15 +157,21 @@ function RibbonPlane({
   const uniforms = useMemo(
     () => ({
       uTexture: { value: null },
-      uPlaneSizes: { value: new THREE.Vector2(spec.imageSize[0], spec.imageSize[1]) },
+      uPlaneSizes: { value: new THREE.Vector2(slotData.width, slotData.height) },
       uImageSizes: { value: new THREE.Vector2(16, 10) },
-      uCurveStrength: { value: spec.curveStrength },
-      uCurveFrequency: { value: spec.curveFrequency },
+      uCurveStrength: { value: slotData.curveStrength },
+      uCurveFrequency: { value: slotData.curveFrequency },
       uScrollSpeed: { value: 0 },
-      uOpacity: { value: spec.opacity },
+      uMeshY: { value: slotData.baseY },
+      uOpacity: { value: slotData.opacity },
     }),
-    [spec]
+    [slotData]
   );
+
+  useEffect(() => {
+    registerSlot(slotData.key, { mesh: meshRef.current, mat: matRef.current, slotData });
+    return () => registerSlot(slotData.key, null);
+  }, [slotData, registerSlot]);
 
   useEffect(() => {
     const mat = matRef.current;
@@ -167,28 +182,15 @@ function RibbonPlane({
     }
   }, [texture]);
 
-  useFrame(() => {
-    const mesh = meshRef.current;
-    const mat = matRef.current;
-    if (!mesh || !mat) return;
-
-    const { travel, smoothVelocity } = scrollStateRef.current;
-    const shifted = baseY + travel * spec.speedFactor;
-    const wrapped =
-      ((((shifted + totalLength * 0.5) % totalLength) + totalLength) % totalLength) -
-      totalLength * 0.5;
-    mesh.position.y = wrapped;
-    mat.uniforms.uScrollSpeed.value = smoothVelocity * spec.bowScale;
-  });
-
   return (
     <mesh
       ref={meshRef}
-      position={[spec.x, baseY, 0]}
-      scale={[spec.imageSize[0], spec.imageSize[1], 1]}
+      geometry={geometry}
+      position={[slotData.x, slotData.baseY, 0]}
+      scale={[slotData.width, slotData.height, 1]}
       onClick={(e) => {
         e.stopPropagation();
-        onSelectPhoto?.(photoIndex);
+        onSelectPhoto?.(slotData.photoIndex);
       }}
       onPointerOver={() => {
         document.body.style.cursor = 'pointer';
@@ -197,7 +199,6 @@ function RibbonPlane({
         document.body.style.cursor = '';
       }}
     >
-      <planeGeometry args={[1, 1, 16, 16]} />
       <shaderMaterial
         ref={matRef}
         vertexShader={VERTEX_SHADER}
@@ -212,8 +213,17 @@ function RibbonPlane({
 function DualDiagonalScene({ photos, externalScrollRef, onSelectPhoto }) {
   const { viewport } = useThree();
   const scrollStateRef = useRef({ travel: 0, smoothVelocity: 0, ambient: 0 });
+  const slotMapRef = useRef(new Map());
+  const sharedGeo = useMemo(() => new THREE.PlaneGeometry(1, 1, 14, 14), []);
   const placeholderTex = useMemo(() => createFallbackDataTexture(), []);
   const [loadedTextures, setLoadedTextures] = useState([]);
+
+  useEffect(() => {
+    return () => {
+      sharedGeo.dispose();
+      placeholderTex.dispose();
+    };
+  }, [sharedGeo, placeholderTex]);
 
   const photoUrls = useMemo(() => {
     if (!photos.length) return [getWebglFallbackUrl(0)];
@@ -233,6 +243,7 @@ function DualDiagonalScene({ photos, externalScrollRef, onSelectPhoto }) {
           return;
         }
         tex.colorSpace = THREE.SRGBColorSpace;
+        tex.generateMipmaps = false;
         tex.minFilter = THREE.LinearFilter;
         tex.magFilter = THREE.LinearFilter;
         tex.needsUpdate = true;
@@ -264,61 +275,99 @@ function DualDiagonalScene({ photos, externalScrollRef, onSelectPhoto }) {
     };
   }, [photoUrls]);
 
-  useEffect(() => {
-    return () => {
-      placeholderTex.dispose();
-    };
-  }, [placeholderTex]);
+  const slots = useMemo(() => {
+    const items = [];
+    const safeLen = Math.max(1, photos.length);
+    for (const spec of TRACK_SPECS) {
+      const stride = spec.imageSize[1] + spec.gap;
+      const totalLength = spec.repeats * stride;
+      for (let i = 0; i < spec.repeats; i++) {
+        items.push({
+          key: `${spec.id}-${i}`,
+          x: spec.x,
+          width: spec.imageSize[0],
+          height: spec.imageSize[1],
+          curveStrength: spec.curveStrength,
+          curveFrequency: spec.curveFrequency,
+          speedFactor: spec.speedFactor,
+          bowScale: spec.bowScale,
+          opacity: spec.opacity,
+          baseY: (i - (spec.repeats - 1) * 0.5) * stride,
+          totalLength,
+          photoIndex: (i + spec.offset) % safeLen,
+        });
+      }
+    }
+    return items;
+  }, [photos.length]);
 
+  const registerSlot = useMemo(
+    () => (key, entry) => {
+      if (entry) {
+        slotMapRef.current.set(key, entry);
+      } else {
+        slotMapRef.current.delete(key);
+      }
+    },
+    []
+  );
+
+  // Single centralized useFrame loop instead of 40 per-mesh frame listeners
   useFrame((_, delta) => {
     const ext = externalScrollRef.current;
     const state = scrollStateRef.current;
-    // Gentle weightless ambient flow combined directly with continuous scroll progression
     state.ambient += Math.min(delta, 0.05) * 0.14;
     const targetTravel = (ext?.progress || 0) * 6.5 + state.ambient;
     state.travel += (targetTravel - state.travel) * Math.min(1, Math.max(0.08, delta * 6));
     const targetVel = Math.max(-1.6, Math.min(1.6, (ext?.velocity || 0) * 0.00055));
     state.smoothVelocity += (targetVel - state.smoothVelocity) * Math.min(1, delta * 8);
+
+    slotMapRef.current.forEach(({ mesh, mat, slotData }) => {
+      if (!mesh || !mat) return;
+      const shifted = slotData.baseY + state.travel * slotData.speedFactor;
+      const wrapped =
+        ((((shifted + slotData.totalLength * 0.5) % slotData.totalLength) + slotData.totalLength) %
+          slotData.totalLength) -
+        slotData.totalLength * 0.5;
+      mesh.position.y = wrapped;
+      mat.uniforms.uMeshY.value = wrapped;
+      mat.uniforms.uScrollSpeed.value = state.smoothVelocity * slotData.bowScale;
+    });
   });
 
-  // Scale cleanly on portrait viewports so both +45deg curved ribbons stay balanced inside bounds
-  const responsiveScale = viewport.aspect < 0.85 ? 0.56 : viewport.aspect < 1.2 ? 0.78 : 0.96;
+  const responsiveScale = viewport.aspect < 0.85 ? 0.54 : viewport.aspect < 1.2 ? 0.78 : 0.95;
 
   return (
     <group rotation={[0, 0, Math.PI / 4]} scale={responsiveScale}>
-      {TRACK_SPECS.map((spec) => {
-        const stride = spec.imageSize[1] + spec.gap;
-        const totalLength = spec.repeats * stride;
-        return Array.from({ length: spec.repeats }).map((_, slotIdx) => {
-          const photoIdx = (slotIdx + spec.offset) % Math.max(1, photos.length);
-          const baseY = (slotIdx - (spec.repeats - 1) * 0.5) * stride;
-          return (
-            <RibbonPlane
-              key={`${spec.id}-${slotIdx}`}
-              texture={loadedTextures[photoIdx] || placeholderTex}
-              photoIndex={photoIdx}
-              baseY={baseY}
-              totalLength={totalLength}
-              spec={spec}
-              scrollStateRef={scrollStateRef}
-              onSelectPhoto={onSelectPhoto}
-            />
-          );
-        });
-      })}
+      {slots.map((slotData) => (
+        <RibbonSlot
+          key={slotData.key}
+          geometry={sharedGeo}
+          texture={loadedTextures[slotData.photoIndex] || placeholderTex}
+          slotData={slotData}
+          registerSlot={registerSlot}
+          onSelectPhoto={onSelectPhoto}
+        />
+      ))}
     </group>
   );
 }
 
 /**
- * Renders the Experiment 6 dual diagonal curved photographic ribbons on solid #000000 black.
- * Driven smoothly by vertical runway progress + velocity without trapping page scroll.
+ * Renders the Experiment 6 concentric dual diagonal curved ribbons on solid #000000.
+ * Sleeps cleanly via frameloop="demand" when scrolled out of the viewport.
  */
-export default function PhotographyRibbonsCanvas({ photos = [], scrollRef, onSelectPhoto }) {
+export default function PhotographyRibbonsCanvas({
+  photos = [],
+  scrollRef,
+  inView = true,
+  onSelectPhoto,
+}) {
   return (
     <Canvas
+      frameloop={inView ? 'always' : 'demand'}
       camera={{ position: [0, 0, 3], fov: 50, near: 0.1, far: 25 }}
-      dpr={[1, 2]}
+      dpr={[1, 1.5]}
       gl={{ antialias: true, alpha: false, powerPreference: 'high-performance' }}
       style={{ width: '100%', height: '100%', display: 'block', background: '#000000' }}
     >
