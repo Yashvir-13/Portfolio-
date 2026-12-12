@@ -33,12 +33,20 @@ test('buildHomeData strips UNKNOWN metadata noise and deduplicates DB photos aga
         excerpt: 'others jumped in vainThey all stood Photo by Steve A Johnson on Unsplash',
         date: new Date('2025-02-01'),
       },
+      {
+        slug: 'third-verse',
+        title: 'Third',
+        type: 'essay',
+        body: '<p>Verse line</p><figcaption>Photo by <a>Steve A Johnson</a> on <a>Unsplash</a></figcaption><p>Imagine drawing a picture.</p>',
+        date: new Date('2025-03-01'),
+      },
     ],
   });
   assert.equal(result.activeFilm.duration, '');
   assert.equal(result.featuredPhotos[0].location, '');
   assert.equal(result.featuredPhotos[1].location, 'ARCHIVE');
   assert.equal(result.featuredPhotos.length, 6);
-  assert.equal(result.featuredWritings.length, 2);
+  assert.equal(result.featuredWritings.length, 3);
   assert.equal(result.featuredWritings[1].preview, 'others jumped in vain. They all stood');
+  assert.equal(result.featuredWritings[2].preview, 'Verse line Imagine drawing a picture.');
 });
