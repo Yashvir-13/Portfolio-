@@ -39,15 +39,15 @@ export default function ObservedSilenceBridge() {
       const tl = gsap.timeline({
         scrollTrigger: {
           trigger: section,
-          start: 'top bottom',
-          end: 'bottom top',
-          scrub: 0.85,
+          start: 'top 24%',
+          end: 'bottom 20%',
+          scrub: 0.4,
           invalidateOnRefresh: true,
         },
       });
 
-      // 0.00 -> 0.34: Approach smoothly from deep -Z + center-outward character arch rise
-      tl.to(phrase, { z: 0, opacity: 1, ease: 'power2.out', duration: 0.3 }, 0);
+      // 0.00 -> 0.28: Approach smoothly from deep -Z + center-outward character arch rise
+      tl.to(phrase, { z: 0, opacity: 1, ease: 'power2.out', duration: 0.28 }, 0);
       if (chars.length) {
         tl.to(
           chars,
@@ -56,16 +56,16 @@ export default function ObservedSilenceBridge() {
             opacity: 1,
             color: '#e0ddd7',
             ease: 'power2.out',
-            stagger: { each: 0.015, from: 'center' },
-            duration: 0.28,
+            stagger: { each: 0.014, from: 'center' },
+            duration: 0.26,
           },
-          0.04
+          0.02
         );
       }
 
-      // 0.34 -> 0.56: Rest cleanly in center darkness
-      // 0.56 -> 0.78: Recede smoothly back along -Z leaving pure #000000 silence before reels
-      tl.to(phrase, { z: -640, opacity: 0, ease: 'power2.in', duration: 0.22 }, 0.56);
+      // 0.28 -> 0.64: Rest cleanly in center darkness
+      // 0.64 -> 0.90: Recede smoothly back along -Z leaving brief pure #000000 breath before reels
+      tl.to(phrase, { z: -640, opacity: 0, ease: 'power2.in', duration: 0.26 }, 0.64);
     }, sectionRef);
 
     return () => ctx.revert();

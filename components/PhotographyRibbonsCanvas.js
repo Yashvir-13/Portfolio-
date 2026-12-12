@@ -163,7 +163,7 @@ function RibbonSlot({ geometry, texture, slotData, registerSlot, onSelectPhoto }
       uCurveFrequency: { value: slotData.curveFrequency },
       uScrollSpeed: { value: 0 },
       uMeshY: { value: slotData.baseY },
-      uOpacity: { value: slotData.opacity },
+      uOpacity: { value: 0 },
     }),
     [slotData]
   );
@@ -348,7 +348,7 @@ function DualDiagonalScene({ photos, externalScrollRef, onSelectPhoto }) {
     []
   );
 
-  // Single centralized useFrame loop: border-sweep entry -> ribbon travel -> +Z camera dive
+  // Single centralized useFrame loop: symmetrical Z-zoom out from behind camera -> ribbon travel -> +Z camera dive
   useFrame((_, delta) => {
     const ext = externalScrollRef.current;
     const state = scrollStateRef.current;
@@ -361,32 +361,33 @@ function DualDiagonalScene({ photos, externalScrollRef, onSelectPhoto }) {
     const targetVel = Math.max(-1.6, Math.min(1.6, (ext?.velocity || 0) * 0.00055));
     state.smoothVelocity += (targetVel - state.smoothVelocity) * Math.min(1, dt * 8);
 
-    const targetEnter = Math.max(0, Math.min(1, ext?.enter ?? 1));
-    state.smoothEnter += (targetEnter - state.smoothEnter) * Math.min(1, dt * 8);
+    const targetEnter = Math.max(0, Math.min(1, ext?.enter ?? 0));
+    state.smoothEnter += (targetEnter - state.smoothEnter) * Math.min(1, dt * 11);
 
     const targetZoom = Math.max(0, Math.min(1, ext?.zoomIn || 0));
-    state.smoothZoom += (targetZoom - state.smoothZoom) * Math.min(1, dt * 7);
+    state.smoothZoom += (targetZoom - state.smoothZoom) * Math.min(1, dt * 10);
 
-    // All Z-axis choreography:
-    // 1. enter (0->1): pull BACK smoothly along Z from close border void (+2.45 -> 0) and widen X inward (zoom out to reveal full dual curved reels)
-    // 2. zoomIn (0->1): push straight INWARD (+2.6) past camera into "Anyway, here we are."
-    const easeEnter = 1 - Math.pow(1 - state.smoothEnter, 3);
-    const borderOffset = (1 - easeEnter) * 2.25;
-    if (leftGroupRef.current) leftGroupRef.current.position.x = -borderOffset;
-    if (rightGroupRef.current) rightGroupRef.current.position.x = borderOffset;
+    // Symmetrical Z-axis perspective choreography (camera at z=3):
+    // 1. enter (0->1): ribbons emerge from behind viewer (+2.92 -> 0) and settle into centered Experiment 6 curves
+    // 2. zoomIn (0->1): exact mirror dive forward (0 -> +2.92) rushing past shoulders into "Anyway, here we are."
+    const enterTail = 1 - state.smoothEnter;
+    const easeBackOut = Math.pow(enterTail, 2.2);
+    const easeDiveIn = Math.pow(state.smoothZoom, 1.85);
+
+    if (leftGroupRef.current) leftGroupRef.current.position.x = 0;
+    if (rightGroupRef.current) rightGroupRef.current.position.x = 0;
 
     const responsiveScale = viewport.aspect < 0.85 ? 0.56 : viewport.aspect < 1.2 ? 0.8 : 0.96;
 
     if (groupRef.current) {
-      const zEnterOffset = (1 - easeEnter) * 2.45;
-      const zDiveOffset = state.smoothZoom * 2.6;
-      groupRef.current.position.z = zEnterOffset + zDiveOffset;
-      const zoomScale = responsiveScale * (1 + (1 - easeEnter) * 0.25 + state.smoothZoom * 0.45);
+      const zTravel = (easeBackOut + easeDiveIn) * 2.92;
+      groupRef.current.position.z = zTravel;
+      const zoomScale = responsiveScale * (1 + (easeBackOut + easeDiveIn) * 0.78);
       groupRef.current.scale.set(zoomScale, zoomScale, 1);
     }
 
-    const enterAlpha = Math.min(1, easeEnter * 1.15);
-    const diveFade = Math.max(0, 1 - Math.max(0, state.smoothZoom - 0.5) / 0.45);
+    const enterAlpha = Math.min(1, Math.max(0, (state.smoothEnter - 0.01) / 0.16));
+    const diveFade = Math.max(0, 1 - Math.max(0, state.smoothZoom - 0.62) / 0.34);
     const masterOpacity = enterAlpha * diveFade;
 
     slotMapRef.current.forEach(({ mesh, mat, slotData }) => {
@@ -410,7 +411,12 @@ function DualDiagonalScene({ photos, externalScrollRef, onSelectPhoto }) {
     placeholderTex;
 
   return (
-    <group ref={groupRef} rotation={[0, 0, Math.PI / 4]} scale={responsiveScale}>
+    <group
+      ref={groupRef}
+      position={[0, 0, 2.92]}
+      rotation={[0, 0, Math.PI / 4]}
+      scale={responsiveScale * 1.78}
+    >
       <group ref={leftGroupRef}>
         {leftSlots.map((slotData) => (
           <RibbonSlot

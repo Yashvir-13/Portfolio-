@@ -1,7 +1,9 @@
 .section {
   position: relative;
   width: 100%;
-  min-height: 295svh;
+  margin-top: -32svh;
+  min-height: 265svh;
+  z-index: 2;
   overflow-x: clip;
   background: #000000;
 }
@@ -238,6 +240,7 @@
 
 @media (prefers-reduced-motion: reduce) {
   .section {
+    margin-top: 0;
     min-height: auto;
   }
 }

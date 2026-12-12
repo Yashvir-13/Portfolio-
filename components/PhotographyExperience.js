@@ -105,18 +105,10 @@ export default function PhotographyExperience({ photos = [], onInspectPhoto }) {
     if (!section || !stage || prefersReducedMotion) return undefined;
 
     const ctx = gsap.context(() => {
-      // Borders sweep in smoothly as soon as Photography enters viewport bottom
-      ScrollTrigger.create({
-        trigger: section,
-        start: 'top bottom',
-        end: '28% top',
-        scrub: true,
-        invalidateOnRefresh: true,
-        onUpdate: (self) => {
-          scrollStateRef.current.enter = self.progress;
-        },
-      });
-
+      // Unified sticky-locked ScrollTrigger:
+      // 0.00 -> 0.25: Zoom out cleanly from behind the camera (+Z -> 0) onto pure black stage
+      // 0.25 -> 0.56: Opposing diagonal curved tracks glide continuously in center frame
+      // 0.56 -> 0.92: Symmetrical Z-inward dive past the lens (0 -> +Z) into "Anyway, here we are."
       ScrollTrigger.create({
         trigger: section,
         start: 'top top',
@@ -126,7 +118,8 @@ export default function PhotographyExperience({ photos = [], onInspectPhoto }) {
         onUpdate: (self) => {
           scrollStateRef.current.progress = self.progress;
           scrollStateRef.current.velocity = self.getVelocity();
-          scrollStateRef.current.zoomIn = Math.max(0, Math.min(1, (self.progress - 0.56) / 0.36));
+          scrollStateRef.current.enter = Math.min(1, self.progress / 0.22);
+          scrollStateRef.current.zoomIn = Math.max(0, Math.min(1, (self.progress - 0.56) / 0.34));
         },
       });
 
@@ -139,9 +132,9 @@ export default function PhotographyExperience({ photos = [], onInspectPhoto }) {
             ease: 'power2.out',
             scrollTrigger: {
               trigger: section,
-              start: '8% top',
-              end: '22% top',
-              scrub: 0.6,
+              start: '10% top',
+              end: '18% top',
+              scrub: 0.4,
             },
           }
         );
@@ -152,9 +145,9 @@ export default function PhotographyExperience({ photos = [], onInspectPhoto }) {
           ease: 'power2.in',
           scrollTrigger: {
             trigger: section,
-            start: '64% top',
-            end: '76% top',
-            scrub: 0.7,
+            start: '38% top',
+            end: '48% top',
+            scrub: 0.4,
           },
         });
       }
@@ -176,9 +169,9 @@ export default function PhotographyExperience({ photos = [], onInspectPhoto }) {
               ease: 'power2.out',
               scrollTrigger: {
                 trigger: section,
-                start: '60% top',
-                end: '90% bottom',
-                scrub: 0.85,
+                start: '40% top',
+                end: '58% top',
+                scrub: 0.45,
               },
             }
           );

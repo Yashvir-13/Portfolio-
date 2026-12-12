@@ -1,14 +1,16 @@
 .section {
   position: relative;
   width: 100%;
+  z-index: 5;
   overflow-x: clip;
-  background: #000000;
+  background: transparent;
+  pointer-events: none;
 }
 
 .runway {
   position: relative;
   width: 100%;
-  height: 245svh;
+  height: 235svh;
 }
 
 .pinStage {
@@ -22,7 +24,7 @@
   place-items: center;
   perspective: 1400px;
   transform-style: preserve-3d;
-  background: #000000;
+  background: transparent;
 }
 
 .heroLayer {

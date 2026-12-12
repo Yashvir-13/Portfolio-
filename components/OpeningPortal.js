@@ -55,10 +55,10 @@ export default function OpeningPortal({ leadPhoto, onInspectPhoto }) {
           trigger: runway,
           start: 'top top',
           end: 'bottom bottom',
-          scrub: 0.85,
+          scrub: 0.45,
           invalidateOnRefresh: true,
           onUpdate: (self) => {
-            const revealed = self.progress >= 0.26 && self.progress <= 0.56;
+            const revealed = self.progress >= 0.24 && self.progress <= 0.54;
             setSkyRevealed((prev) => (prev === revealed ? prev : revealed));
           },
         },
@@ -101,11 +101,11 @@ export default function OpeningPortal({ leadPhoto, onInspectPhoto }) {
         );
       }
 
-      // Phase 4 (0.84 -> 1.00): Statement recedes along -Z into #000000 stillness
+      // Phase 4 (0.84 -> 0.98): Statement recedes along -Z right before unsticking
       if (statementEl) {
         tl.to(
           statementEl,
-          { z: -520, scale: 0.72, opacity: 0, ease: 'power2.in', duration: 0.16 },
+          { z: -560, scale: 0.68, opacity: 0, ease: 'power2.in', duration: 0.14 },
           0.84
         );
       }

@@ -1,9 +1,12 @@
 .section {
   position: relative;
   width: 100%;
-  min-height: 155svh;
+  margin-top: -72svh;
+  min-height: 118svh;
+  z-index: 5;
   overflow-x: clip;
-  background: #000000;
+  background: transparent;
+  pointer-events: none;
 }
 
 .stickyStage {
@@ -17,7 +20,7 @@
   place-items: center;
   perspective: 1200px;
   transform-style: preserve-3d;
-  background: #000000;
+  background: transparent;
 }
 
 .phraseStage {
@@ -49,6 +52,7 @@
 
 @media (prefers-reduced-motion: reduce) {
   .section {
+    margin-top: 0;
     min-height: auto;
     padding: 8vh 4vw;
   }
