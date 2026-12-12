@@ -31,14 +31,28 @@ export default function HomeShowcase({
   activeNotYet = [],
 }) {
   const [lighttableIndex, setLighttableIndex] = useState(null);
+  const containerRef = useRef(null);
   const lastTriggerRef = useRef(null);
 
   useEffect(() => {
-    const refreshId = window.setTimeout(() => ScrollTrigger.refresh(), 180);
+    let cancelled = false;
+    const markReady = () => {
+      if (cancelled) return;
+      ScrollTrigger.refresh();
+      containerRef.current?.setAttribute('data-scroll-ready', 'true');
+    };
+    ScrollTrigger.refresh();
+    const fallbackId = window.setTimeout(markReady, 450);
     if (document.fonts?.ready) {
-      document.fonts.ready.then(() => ScrollTrigger.refresh());
+      document.fonts.ready.then(() => {
+        window.clearTimeout(fallbackId);
+        markReady();
+      });
     }
-    return () => window.clearTimeout(refreshId);
+    return () => {
+      cancelled = true;
+      window.clearTimeout(fallbackId);
+    };
   }, []);
 
   const handleInspectPhoto = useCallback((idx, triggerEl = null) => {
@@ -56,7 +70,7 @@ export default function HomeShowcase({
 
   return (
     <MotionConfig reducedMotion="user">
-      <div className={styles.container}>
+      <div ref={containerRef} className={styles.container}>
         <ReelTelemetry totalShots={5} />
 
         <OpeningPortal leadPhoto={featuredPhotos[0]} onInspectPhoto={handleInspectPhoto} />

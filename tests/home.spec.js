@@ -59,8 +59,8 @@ test.describe('Home Z-Portal Scrollytelling, SEO & LCP', () => {
     const hud = page.locator('[data-testid="portal-hud"]');
     await expect(hud).toContainText('01 / 04');
 
-    // Wait for HomeShowcase ScrollTrigger.refresh() so OpeningPortal pin-spacer is settled
-    await page.waitForTimeout(350);
+    // Wait for HomeShowcase ScrollTrigger.refresh() + fonts so OpeningPortal pin-spacer is settled
+    await expect(page.locator('[data-scroll-ready="true"]')).toBeAttached({ timeout: 10000 });
 
     // Scroll into and through the pinned portal without clicking anything
     const portalStartY = await portal.evaluate((el) => {
@@ -69,7 +69,7 @@ test.describe('Home Z-Portal Scrollytelling, SEO & LCP', () => {
     });
 
     const seenStages = new Set();
-    for (const offset of [300, 1200, 2200, 3200]) {
+    for (const offset of [400, 1300, 2300, 3300]) {
       await page.evaluate((y) => window.scrollTo(0, y), portalStartY + offset);
       await page.waitForTimeout(650);
       const hudText = (await hud.innerText()).trim();

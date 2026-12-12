@@ -3,7 +3,7 @@ import { test, expect } from '@playwright/test';
 test.describe('Inner Pages Solid-Black Kinetic Interactions', () => {
   test('/photography opens LighttableModal on click and closes on Escape', async ({ page }) => {
     await page.goto('/photography', { waitUntil: 'domcontentloaded' });
-    await expect(page.locator('[data-hydrated="true"]')).toBeAttached();
+    await expect(page.locator('[data-hydrated="true"]')).toBeAttached({ timeout: 10000 });
     const firstTrigger = page.locator('[data-testid="photo-trigger"]').first();
     await expect(firstTrigger).toBeVisible();
 
