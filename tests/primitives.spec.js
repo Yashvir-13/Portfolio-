@@ -52,5 +52,8 @@ test.describe('Solid Black Kinetic & Entry Primitives', () => {
 
     expect(stats.wordCount).toBeGreaterThan(0);
     expect(stats.brokenCount).toBe(0);
+
+    const filamentCount = await page.locator('[data-testid="scrub-type"][data-variant="filament"]').count();
+    expect(filamentCount).toBeGreaterThan(0);
   });
 });

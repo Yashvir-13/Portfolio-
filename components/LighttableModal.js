@@ -1,13 +1,20 @@
 'use client';
 
-import { useEffect, useRef } from 'react';
+import { useEffect, useRef, useSyncExternalStore } from 'react';
+import { createPortal } from 'react-dom';
 import { AnimatePresence, motion } from 'motion/react';
 import styles from './LighttableModal.module.css';
 
+function subscribeNoop() {
+  return () => {};
+}
+
 /**
- * LighttableModal — Darkroom print inspection overlay with keyboard navigation.
+ * LighttableModal — Darkroom print inspection overlay with keyboard navigation,
+ * portaled into document.body so fixed Navigation never overlaps modal controls.
  */
 export default function LighttableModal({ photos, activeIndex, onClose, onNavigate }) {
+  const isClient = useSyncExternalStore(subscribeNoop, () => true, () => false);
   const closeRef = useRef(null);
   const isOpen = activeIndex !== null && activeIndex >= 0 && activeIndex < photos.length;
   const current = isOpen ? photos[activeIndex] : null;
@@ -35,7 +42,9 @@ export default function LighttableModal({ photos, activeIndex, onClose, onNaviga
     };
   }, [isOpen, activeIndex, photos.length, onClose, onNavigate]);
 
-  return (
+  if (!isClient) return null;
+
+  return createPortal(
     <AnimatePresence>
       {isOpen && current && (
         <motion.div
@@ -110,6 +119,7 @@ export default function LighttableModal({ photos, activeIndex, onClose, onNaviga
           </div>
         </motion.div>
       )}
-    </AnimatePresence>
+    </AnimatePresence>,
+    document.body
   );
 }

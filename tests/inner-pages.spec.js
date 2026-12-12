@@ -11,6 +11,9 @@ test.describe('Inner Pages Solid-Black Kinetic Interactions', () => {
     const modal = page.locator('[data-testid="lighttable-modal"]');
     await expect(modal).toBeVisible();
 
+    const isPortaledOutOfMain = await modal.evaluate((el) => el.closest('main') === null);
+    expect(isPortaledOutOfMain).toBe(true);
+
     await page.keyboard.press('Escape');
     await expect(modal).toBeHidden();
   });

@@ -9,7 +9,7 @@
 
 .glyph {
   display: inline-block;
-  will-change: transform, opacity;
+  will-change: transform, opacity, filter;
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -18,5 +18,7 @@
   .glyph {
     opacity: 1 !important;
     transform: none !important;
+    filter: none !important;
+    color: inherit !important;
   }
 }

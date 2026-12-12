@@ -11,18 +11,19 @@ if (typeof window !== 'undefined') {
 
 /**
  * ScrubType — Reversible scroll-scrubbed character/word reveal.
- * Characters write/fade in as you scroll down and vanish in exact reverse as you scroll up.
- * Groups characters inside non-wrapping word spans so words never split across lines.
+ * `variant="filament"` ignites glyphs from muted crimson blur (#732626) to
+ * warm archival bone (#e0ddd7) on scroll down and extinguishes in exact reverse.
  */
 export default function ScrubType({
   text = '',
   as: Tag = 'p',
   className = '',
   splitBy = 'chars',
+  variant = 'filament',
   containerAnimation = null,
   reverse = false,
-  start = 'top 94%',
-  end = 'top 70%',
+  start = 'top 90%',
+  end = 'center 52%',
 }) {
   const ref = useRef(null);
 
@@ -45,28 +46,32 @@ export default function ScrubType({
         : 'left 55%'
       : end;
 
+    const fromVars =
+      variant === 'filament'
+        ? { opacity: 0.14, yPercent: 34, filter: 'blur(4px)', color: '#732626' }
+        : { opacity: 0.06, yPercent: 22 };
+    const toVars =
+      variant === 'filament'
+        ? { opacity: 1, yPercent: 0, filter: 'blur(0px)', color: '#e0ddd7' }
+        : { opacity: 1, yPercent: 0 };
+
     const ctx = gsap.context(() => {
-      gsap.fromTo(
-        glyphs,
-        { opacity: 0.04, yPercent: 20 },
-        {
-          opacity: 1,
-          yPercent: 0,
-          stagger: splitBy === 'chars' ? 0.022 : 0.04,
-          ease: 'none',
-          scrollTrigger: {
-            trigger: el,
-            containerAnimation: containerAnimation || undefined,
-            start: triggerStart,
-            end: triggerEnd,
-            scrub: 0.45,
-          },
-        }
-      );
+      gsap.fromTo(glyphs, fromVars, {
+        ...toVars,
+        stagger: splitBy === 'chars' ? 0.032 : 0.065,
+        ease: 'none',
+        scrollTrigger: {
+          trigger: el,
+          containerAnimation: containerAnimation || undefined,
+          start: triggerStart,
+          end: triggerEnd,
+          scrub: 0.7,
+        },
+      });
     }, ref);
 
     return () => ctx.revert();
-  }, [text, splitBy, containerAnimation, reverse, start, end]);
+  }, [text, splitBy, variant, containerAnimation, reverse, start, end]);
 
   const lines = String(text || '').split('\n');
 
@@ -74,6 +79,7 @@ export default function ScrubType({
     <Tag
       ref={ref}
       data-testid="scrub-type"
+      data-variant={variant}
       aria-label={text}
       className={`${styles.scrub} ${className}`.trim()}
     >
