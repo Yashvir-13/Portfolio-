@@ -16,7 +16,7 @@ Act as a senior creative developer, art director, motion designer, and frontend 
 ## 2. Art Direction & Typography
 
 - **Palette:** Strict `#000000` canvas background, `#141311` subtle surface, `#e0ddd7` warm bone-white foreground, `#7a7873` muted metadata, `#732626` understated ember accent.
-- **Typography (`next/font/google`):** Display serif `Cormorant Garamond` (`--font-display`), body/italic serif `Newsreader` (`--font-serif`), monospace `IBM Plex Mono` (`--font-mono`), and script support `Noto Serif Devanagari` (`--font-devanagari`).
+- **Typography (`next/font/local`):** Display serif `Cormorant Garamond` (`--font-display`), body/italic serif `Newsreader` (`--font-serif`), monospace `IBM Plex Mono` (`--font-mono`), and script support `Noto Serif Devanagari` (`--font-devanagari`) bundled locally in `app/fonts/` to avoid build-time `next/font/google` Turbopack failures.
 - **Word-Safe Kinetic Text:** Always segment grapheme clusters (`Intl.Segmenter`) inside whole-word nowrap wrappers (`KineticTokens`) so characters never wrap mid-word, and skip character splitting for complex scripts (`hasComplexScript`).
 - **No Slop / No HUD Bleed:** Never render click-gated portals, abrupt `pin: true` walls, CRT/glitch overlays, or numbered HUD labels bleeding across section transitions.
 

@@ -1,38 +1,75 @@
-import {
-  Cormorant_Garamond,
-  IBM_Plex_Mono,
-  Newsreader,
-  Noto_Serif_Devanagari,
-} from "next/font/google";
+import localFont from "next/font/local";
 import "./globals.css";
 
-const cormorant = Cormorant_Garamond({
-  subsets: ["latin"],
-  weight: ["300", "400", "500", "600"],
-  style: ["normal", "italic"],
+const cormorant = localFont({
+  src: [
+    {
+      path: "./fonts/cormorant-garamond-normal.woff2",
+      weight: "300 700",
+      style: "normal",
+    },
+    {
+      path: "./fonts/cormorant-garamond-italic.woff2",
+      weight: "300 700",
+      style: "italic",
+    },
+  ],
   variable: "--font-cormorant",
   display: "swap",
 });
 
-const newsreader = Newsreader({
-  subsets: ["latin"],
-  weight: ["300", "400", "500"],
-  style: ["normal", "italic"],
+const newsreader = localFont({
+  src: [
+    {
+      path: "./fonts/newsreader-normal.woff2",
+      weight: "200 800",
+      style: "normal",
+    },
+    {
+      path: "./fonts/newsreader-italic.woff2",
+      weight: "200 800",
+      style: "italic",
+    },
+  ],
   variable: "--font-newsreader",
   display: "swap",
 });
 
-const ibmPlexMono = IBM_Plex_Mono({
-  subsets: ["latin"],
-  weight: ["400", "500"],
-  style: ["normal", "italic"],
+const ibmPlexMono = localFont({
+  src: [
+    {
+      path: "./fonts/ibm-plex-mono-400-normal.woff2",
+      weight: "400",
+      style: "normal",
+    },
+    {
+      path: "./fonts/ibm-plex-mono-400-italic.woff2",
+      weight: "400",
+      style: "italic",
+    },
+    {
+      path: "./fonts/ibm-plex-mono-500-normal.woff2",
+      weight: "500",
+      style: "normal",
+    },
+    {
+      path: "./fonts/ibm-plex-mono-500-italic.woff2",
+      weight: "500",
+      style: "italic",
+    },
+  ],
   variable: "--font-ibm-mono",
   display: "swap",
 });
 
-const notoDevanagari = Noto_Serif_Devanagari({
-  subsets: ["devanagari"],
-  weight: ["300", "400", "500"],
+const notoDevanagari = localFont({
+  src: [
+    {
+      path: "./fonts/noto-serif-devanagari.woff2",
+      weight: "300 500",
+      style: "normal",
+    },
+  ],
   variable: "--font-devanagari",
   display: "swap",
 });

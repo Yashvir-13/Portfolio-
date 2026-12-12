@@ -18,7 +18,7 @@ This project is a dynamic, cinematic portfolio known as the "Living Archive". Th
 - **Database:** Neon Serverless Postgres (`@neondatabase/serverless`).
 - **Auth:** `iron-session` with Next.js cookies for the `/control` admin dashboard.
 - **Styling:** CSS Modules (`.module.css`) and global CSS variables (`globals.css`).
-- **Typography:** Self-hosted `next/font/google` variables (`Cormorant Garamond`, `Newsreader`, `IBM Plex Mono`, `Noto Serif Devanagari`).
+- **Typography:** Self-hosted `next/font/local` variables in `app/fonts/` (`Cormorant Garamond`, `Newsreader`, `IBM Plex Mono`, `Noto Serif Devanagari`).
 - **Motion & 3D:** GSAP + `ScrollTrigger`, `lenis`, `motion/react`, and React Three Fiber (`@react-three/fiber` + `three`).
 
 ## 3. Architecture & Rules
