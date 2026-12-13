@@ -1,59 +1,64 @@
-# Inner Pages Implementation Plan (`/writing`, `/work`, `/photography`, `/notes`, `/not-yet`, `/about`)
+# Inner Pages Implementation Plan (`/photography`, `/work`, `/writing`, `/notes`, `/not-yet`, `/about`)
 
-> **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:subagent-driven-development (recommended) or superpowers:executing-plans to implement this plan task-by-task. Steps use checkbox (`- [ ]`) syntax for tracking.
+> **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:executing-plans or superpowers:subagent-driven-development to implement this plan task-by-task. Steps use checkbox (`- [ ]`) syntax for tracking.
 
-**Goal:** Upgrade all 6 archive inner pages to match the Living Archive `#000000` darkroom aesthetic while preserving `unstable_cache` / `optimizeMediaUrl` Neon egress discipline and all Playwright inner-page contracts.
+**Goal:** Implement the 6 redesigned inner pages matching `Staggered3DGridAnimations` (`/photography`), `Hemispherical Stacks` (`/work`), `Soft Labor` (`/writing`, `/notes`, `/not-yet`), and Bio-Glyph Physics Portrait (`/about`).
 
-**Architecture:** Extract pure writing preview helpers into `lib/writingFormat.js` (shared between `lib/homeData.js` and `/writing`), then execute one focused UI task per inner page or closely paired group (`/writing` -> `/work` & `/photography` -> `/notes`, `/not-yet`, `/about`), finishing with `npm run build` and `tests/inner-pages.spec.js`.
+**Architecture:** Extract pure formatters (`lib/writingFormat.js`, `lib/bioGlyphSampler.js`), build modular client components (`SoftLaborFilter`, `WritingIndex`, `NotesStream`, `BioGlyphPortrait`, enhanced `PhotographyGallery` and `WorkArchive`), and verify via unit tests (`node --test`), `eslint`, `npm run build`, and Playwright (`tests/inner-pages.spec.js` + `tests/home.spec.js`).
 
-**Tech Stack:** Next.js 16.3.4, React 19, GSAP `ScrollTrigger`, `motion/react`, CSS Modules, Node test runner, Playwright.
+**Tech Stack:** Next.js 16.3.4, React 19, GSAP `ScrollTrigger`, `motion/react`, HTML5 Canvas + `contentvisibilityautostatechange`, CSS Modules, Playwright.
 
 **Spec:** [2026-12-13-inner-pages-architecture-design.md](file:///d:/Projects/Portfolio/docs/superpowers/specs/2026-12-13-inner-pages-architecture-design.md)
 
 ## Global Constraints
-- Solid `#000000` ground only; preserve all `tests/inner-pages.spec.js` `data-testid` hooks and zero `ambient-backdrop` / zero `<canvas>` on `/about`.
-- Keep all DB reads through cached `lib/content.js` functions (no `SELECT *` regressions).
-- All Neon Storage images go through `optimizeMediaUrl` / `ArchiveMedia`.
+- Solid `#000000` background only; keep all public DB queries cached via `lib/content.js` and Neon Storage images routed through `optimizeMediaUrl`.
+- Respect `prefers-reduced-motion: reduce` (`filter: none`, `transform: none`, `opacity: 1`, zero `rAF` physics loops) and zero horizontal overflow on `1440×900`, `768×1024`, `390×844`.
 
 ---
 
-### Task 1: Shared Writing Formatters (`lib/writingFormat.js`) & `/writing` Index (`components/WritingIndex.js`)
+### Task 1: Shared Formatters & *Soft Labor* Editorial Pages (`/writing`, `/notes`, `/not-yet`)
 
 **Files:**
-- Create: `lib/writingFormat.js` (extract `decodeWritingHtml`, `truncateAtWordBoundary`, `resolveWritingBackdrop`, `formatWritingEntry` from `lib/homeData.js`)
-- Modify: `lib/homeData.js` (consume `lib/writingFormat.js`)
+- Create: `lib/writingFormat.js`
+- Modify: `lib/homeData.js` (reuse `lib/writingFormat.js`)
+- Create: `components/SoftLaborFilter.js`, `components/SoftLabor.module.css`
 - Create: `components/WritingIndex.js`, `components/WritingIndex.module.css`
-- Modify: `app/writing/page.js` (`getPublishedContentMultiType(['poem', 'fragment', 'essay'], { limit: 100, includeBody: true })`)
-- Test: `tests/writing-index.test.mjs`
+- Create: `components/NotesStream.js`
+- Modify: `app/writing/page.js`, `app/notes/page.js`, `app/notes/notes.module.css`, `app/not-yet/page.js`, `app/not-yet/notYet.module.css`
+- Test: `tests/writing-format.test.mjs`
 
-- [ ] **Step 1:** Write unit tests in `tests/writing-index.test.mjs` verifying form counts (`ALL`, `POEM`, `ESSAY`, `FRAGMENT`), filter matching, and `formatWritingEntry` stanza/pullQuote extraction.
-- [ ] **Step 2:** Run `node --test tests/writing-index.test.mjs` to confirm RED failure.
-- [ ] **Step 3:** Extract `lib/writingFormat.js`, update `lib/homeData.js`, and build `WritingIndex.js` + `WritingIndex.module.css` (filter tabs with counts + left ledger + right sticky stanza/pull-quote/backdrop preview) wired into `app/writing/page.js`.
-- [ ] **Step 4:** Run `node --test tests/*.test.mjs` + `eslint` and commit.
-
----
-
-### Task 2: `/work` Filterable Archive & `/photography` Contact Sheet Toggle
-
-**Files:**
-- Modify: `components/WorkArchive.js`, `app/work/page.module.css` (category/lifecycle filter bar + `ArchiveMedia` hero previews)
-- Modify: `components/PhotographyGallery.js`, `app/photography/photography.module.css` (`STREAM` / `CONTACT SHEET` view toggle + frame stamps, keeping `data-testid="photo-trigger"` and `LighttableModal` intact)
-- Test: `tests/inner-pages.spec.js` (extend with `/work` filter and `/photography` contact-sheet toggle assertions)
-
-- [ ] **Step 1:** Add filter/view-toggle Playwright assertions to `tests/inner-pages.spec.js`.
-- [ ] **Step 2:** Implement category filter pills + `ArchiveMedia` swap in `components/WorkArchive.js` and `STREAM`/`CONTACT SHEET` toggle + frame stamps in `components/PhotographyGallery.js`.
-- [ ] **Step 3:** Run `eslint` and `npx.cmd playwright test tests/inner-pages.spec.js` to confirm green across Desktop/Tablet/Mobile; commit.
+- [ ] **Step 1:** Write failing tests in `tests/writing-format.test.mjs` for `formatWritingEntry`, `filterWritingsByForm`, and `getWritingFormCounts`.
+- [ ] **Step 2:** Run `node --test tests/writing-format.test.mjs` (RED).
+- [ ] **Step 3:** Implement `lib/writingFormat.js`, wire into `lib/homeData.js`, create `SoftLaborFilter`, `WritingIndex`, `NotesStream`, and update `/writing`, `/notes`, `/not-yet`.
+- [ ] **Step 4:** Run `node --test tests/*.test.mjs` and `eslint` on touched files, then commit.
 
 ---
 
-### Task 3: `/notes`, `/not-yet`, & `/about` Polish + Full Verification
+### Task 2: `/photography` (*Staggered 3D Grid*) & `/work` (*Hemispherical Stacks*)
 
 **Files:**
-- Create: `components/NotesStream.js` (unified nocturnal stream for `/notes`)
-- Modify: `app/notes/page.js`, `app/notes/notes.module.css`
-- Modify: `app/not-yet/page.js`, `app/not-yet/notYet.module.css`
-- Modify: `components/AboutInteractive.js`, `components/AboutInteractive.module.css` (`optimizeMediaUrl` on `profilePicUrl`, responsive `contactDeck`, `[COPY EMAIL]` feedback)
+- Modify: `components/PhotographyGallery.js`, `app/photography/photography.module.css`
+- Modify: `components/WorkArchive.js`, `app/work/page.module.css`
+- Test: `tests/work-filter.test.mjs`
 
-- [ ] **Step 1:** Implement unified `NotesStream` in `/notes` and proof-sheet hairline styling in `/not-yet`.
-- [ ] **Step 2:** Update `AboutInteractive.js` with `optimizeMediaUrl`, responsive contact-print positioning, and clipboard email copy feedback.
-- [ ] **Step 3:** Run `node --test tests/*.test.mjs`, `eslint`, `npm run build`, and `npx.cmd playwright test tests/home.spec.js tests/inner-pages.spec.js`; commit.
+- [ ] **Step 1:** Write failing unit tests in `tests/work-filter.test.mjs` for project filter categories (`ALL`, `AI / RESEARCH`, `SYSTEMS`, `ACTIVE`) and distance-based depth-of-field attenuation helper.
+- [ ] **Step 2:** Run `node --test tests/work-filter.test.mjs` (RED).
+- [ ] **Step 3:** Implement `lib/workFilter.js`, update `WorkArchive.js` + `app/work/page.module.css` (Depth-of-Field ledger + sticky right Dossier + filter bar + `ArchiveMedia`), and update `PhotographyGallery.js` + `app/photography/photography.module.css` (`3D STREAM` `rotateX`/`scaleY` scrub + `CONTACT GRID` spotlight toggle + frame stamps, keeping `LighttableModal` & `data-testid` contracts).
+- [ ] **Step 4:** Run `node --test tests/*.test.mjs` and `eslint`, then commit.
+
+---
+
+### Task 3: `/about` Bio-Glyph Physics Portrait (`BioGlyphPortrait`) & Full Verification
+
+**Files:**
+- Create: `lib/bioGlyphSampler.js`
+- Create: `components/BioGlyphPortrait.js`, `components/BioGlyphPortrait.module.css`
+- Modify: `components/AboutInteractive.js`, `components/AboutInteractive.module.css`
+- Modify: `tests/inner-pages.spec.js`
+- Test: `tests/bio-glyph.test.mjs`
+
+- [ ] **Step 1:** Write failing unit tests in `tests/bio-glyph.test.mjs` for `stripBioPlainText`, `sampleLuminanceGridToGlyphs` (sequential bio character assignment, dark-threshold culling, ember highlight flagging), and `stepGlyphPhysics` (cursor repulsion + damped spring return).
+- [ ] **Step 2:** Run `node --test tests/bio-glyph.test.mjs` (RED).
+- [ ] **Step 3:** Implement `lib/bioGlyphSampler.js`, `BioGlyphPortrait.js` (with `content-visibility: auto`, `contentvisibilityautostatechange` + `IntersectionObserver` pause/resume, `[PAUSE / PLAY]` + `[PHOTO / GLYPHS]` controls, and `prefers-reduced-motion` static fallback), and update `AboutInteractive.js` (`optimizeMediaUrl`, responsive `contactDeck`, `[COPY EMAIL]`).
+- [ ] **Step 4:** Update `tests/inner-pages.spec.js` to verify `/photography` contact-grid toggle + `LighttableModal`, `/work` filters + dossier, `/writing` Soft Labor filter tabs, `/notes`, `/not-yet`, and `/about` `BioGlyphPortrait` + pause/photo toggle + `[data-testid="about-keyword"]`.
+- [ ] **Step 5:** Run `node --test tests/*.test.mjs`, `eslint`, `npm run build`, and `npx.cmd playwright test tests/inner-pages.spec.js tests/home.spec.js`; commit.
