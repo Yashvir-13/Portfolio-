@@ -6,7 +6,7 @@ export async function GET(request) {
   const url = searchParams.get('url');
   const widthParam = Number.parseInt(searchParams.get('w') || '0', 10);
   const targetWidth =
-    Number.isFinite(widthParam) && widthParam > 0 ? Math.min(1200, Math.max(128, widthParam)) : 0;
+    Number.isFinite(widthParam) && widthParam > 0 ? Math.min(1600, Math.max(128, widthParam)) : 0;
 
   if (!url) {
     return new NextResponse('Missing URL', { status: 400 });
@@ -36,6 +36,8 @@ export async function GET(request) {
     const headers = new Headers();
     headers.set('Content-Type', contentType);
     headers.set('Cache-Control', 'public, max-age=31536000, immutable');
+    headers.set('CDN-Cache-Control', 'public, max-age=31536000, immutable');
+    headers.set('Vercel-CDN-Cache-Control', 'public, max-age=31536000, immutable');
     headers.set('Access-Control-Allow-Origin', '*');
 
     return new NextResponse(outputBody, { headers });

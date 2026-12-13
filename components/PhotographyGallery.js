@@ -1,26 +1,25 @@
 'use client';
 
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useRef, useState, useSyncExternalStore } from 'react';
 import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import TactileFrame from './TactileFrame';
 import ZoomAperture from './ZoomAperture';
 import LighttableModal from './LighttableModal';
+import { optimizeMediaUrl } from '@/lib/contentHydration';
 import styles from '@/app/photography/photography.module.css';
 
 if (typeof window !== 'undefined') {
   gsap.registerPlugin(ScrollTrigger);
 }
 
+const subscribeNoop = () => () => {};
+
 export default function PhotographyGallery({ photos }) {
   const galleryRef = useRef(null);
   const triggerRefs = useRef([]);
   const [activeIndex, setActiveIndex] = useState(null);
-  const [hydrated, setHydrated] = useState(false);
-
-  useEffect(() => {
-    setHydrated(true);
-  }, []);
+  const hydrated = useSyncExternalStore(subscribeNoop, () => true, () => false);
 
   useEffect(() => {
     const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -93,9 +92,10 @@ export default function PhotographyGallery({ photos }) {
                   <ZoomAperture mode={index % 2 === 0 ? 'dolly-in' : 'pullback'}>
                     {photo.hero_image ? (
                       <img
-                        src={photo.hero_image}
+                        src={optimizeMediaUrl(photo.hero_image, 1200)}
                         className={`${styles.imagePlaceholder} cinematic-image`}
                         alt={photo.title || 'Photography'}
+                        loading="lazy"
                       />
                     ) : (
                       <div className={`${styles.imagePlaceholder} cinematic-image`} />

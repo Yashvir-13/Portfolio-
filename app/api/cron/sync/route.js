@@ -1,4 +1,5 @@
 import { NextResponse } from 'next/server';
+import { revalidateTag } from 'next/cache';
 import Parser from 'rss-parser';
 import { getExternalSources, upsertExternalContent, updateSourceStatus } from '@/lib/content.js';
 
@@ -86,6 +87,10 @@ export async function GET(request) {
 
       results.push({ name: source.name, status: 'error', error: err.message });
     }
+  }
+
+  if (results.some((r) => r.status === 'success' && r.count > 0)) {
+    revalidateTag('content', { expire: 0 });
   }
 
   return NextResponse.json({ success: true, results });

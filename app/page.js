@@ -16,7 +16,7 @@ export default async function Home() {
     const results = await Promise.all([
       getPublishedContent('project', { limit: 25 }),
       getPublishedContent('film', { limit: 1 }),
-      getPublishedContentMultiType(['poem', 'fragment', 'essay'], { limit: 5 }),
+      getPublishedContentMultiType(['poem', 'fragment', 'essay'], { limit: 5, includeBody: true }),
       getPublishedContent('photograph', { limit: 6 }),
       getPublishedContent('note', { limit: 2 }),
       getPublishedContent('unfinished', { limit: 2 }),

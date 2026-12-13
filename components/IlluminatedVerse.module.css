@@ -39,7 +39,7 @@
   place-items: center;
   padding: 5.5rem 6vw 4rem;
   transform-style: preserve-3d;
-  will-change: transform, opacity, filter;
+  will-change: transform, opacity;
 }
 
 .manuscriptFrame {
@@ -151,7 +151,6 @@
   letter-spacing: -0.025em;
   color: var(--foreground);
   margin: 0;
-  text-shadow: 0 8px 36px rgba(0, 0, 0, 0.94);
 }
 
 .poemTitle {
@@ -187,34 +186,17 @@
   line-height: 1.28;
   color: var(--foreground);
   margin: 0;
-  text-shadow: 0 6px 28px rgba(0, 0, 0, 0.96);
+  will-change: transform, opacity;
 }
 
 .pullQuote {
   font-family: var(--font-serif);
   font-size: clamp(1.2rem, 2.2vw, 1.75rem);
   line-height: 1.55;
-  color: rgba(224, 221, 215, 0.84);
+  color: rgba(224, 221, 215, 0.88);
   margin: 0;
   max-width: 44ch;
-  text-shadow: 0 6px 28px rgba(0, 0, 0, 0.96);
-}
-
-.verseChar {
-  display: inline-block;
-  will-change: transform, opacity, color;
-}
-
-.srOnly {
-  position: absolute;
-  width: 1px;
-  height: 1px;
-  padding: 0;
-  margin: -1px;
-  overflow: hidden;
-  clip: rect(0, 0, 0, 0);
-  white-space: nowrap;
-  border: 0;
+  will-change: transform, opacity;
 }
 
 .readLink {

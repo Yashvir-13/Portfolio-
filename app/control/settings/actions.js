@@ -1,7 +1,7 @@
 'use server';
 
 import { updateSettings } from '@/lib/content.js';
-import { revalidatePath } from 'next/cache';
+import { revalidatePath, revalidateTag } from 'next/cache';
 
 export async function saveSettings(formData) {
   const profile_pic_url = formData.get('profile_pic_url');
@@ -17,6 +17,7 @@ export async function saveSettings(formData) {
   };
 
   await updateSettings(settings);
+  revalidateTag('settings', { expire: 0 });
   revalidatePath('/about');
   revalidatePath('/control/settings');
 }

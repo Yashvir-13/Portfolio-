@@ -1,7 +1,7 @@
 'use server';
 
 import { updateContent, createContent, archiveContent, getContentById } from '@/lib/content.js';
-import { revalidatePath } from 'next/cache';
+import { revalidatePath, revalidateTag } from 'next/cache';
 import { redirect } from 'next/navigation';
 
 export async function saveContentAction(formData) {
@@ -59,7 +59,15 @@ export async function saveContentAction(formData) {
       await updateContent(parseInt(id, 10), data);
     }
 
+    revalidateTag('content', { expire: 0 });
     revalidatePath('/');
+    revalidatePath('/work');
+    revalidatePath('/writing');
+    revalidatePath('/films');
+    revalidatePath('/photography');
+    revalidatePath('/notes');
+    revalidatePath('/not-yet');
+    revalidatePath('/sitemap.xml');
     revalidatePath('/control');
     revalidatePath('/control/content');
   } catch (error) {
@@ -78,7 +86,15 @@ export async function archiveContentAction(formData) {
     await archiveContent(parseInt(id, 10));
   }
   
+  revalidateTag('content', { expire: 0 });
   revalidatePath('/');
+  revalidatePath('/work');
+  revalidatePath('/writing');
+  revalidatePath('/films');
+  revalidatePath('/photography');
+  revalidatePath('/notes');
+  revalidatePath('/not-yet');
+  revalidatePath('/sitemap.xml');
   revalidatePath('/control');
   revalidatePath('/control/content');
   redirect('/control/content?type=' + type);

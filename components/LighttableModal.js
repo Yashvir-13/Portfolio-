@@ -3,6 +3,7 @@
 import { useEffect, useRef, useSyncExternalStore } from 'react';
 import { createPortal } from 'react-dom';
 import { AnimatePresence, motion } from 'motion/react';
+import { optimizeMediaUrl } from '@/lib/contentHydration';
 import styles from './LighttableModal.module.css';
 
 function subscribeNoop() {
@@ -98,7 +99,7 @@ export default function LighttableModal({ photos, activeIndex, onClose, onNaviga
           <div className={styles.stage}>
             <motion.img
               key={current.id}
-              src={current.hero_image}
+              src={optimizeMediaUrl(current.hero_image, 1600)}
               alt={current.title || 'Archive photograph'}
               className={styles.image}
               initial={{ opacity: 0, scale: 0.84, y: 24, filter: 'blur(8px) brightness(0.35)' }}

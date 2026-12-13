@@ -1,4 +1,4 @@
-import { getPublishedContent, getPublishedContentMultiType } from '@/lib/content.js';
+import { getSitemapContent } from '@/lib/content.js';
 
 export default async function sitemap() {
   const baseUrl = process.env.NEXT_PUBLIC_SITE_URL || 'https://www.yashvirafterhours.me';
@@ -60,10 +60,10 @@ export default async function sitemap() {
 
   try {
     const [projects, writings, films, notes] = await Promise.all([
-      getPublishedContent('project', { limit: 100 }),
-      getPublishedContentMultiType(['poem', 'fragment', 'essay'], { limit: 100 }),
-      getPublishedContent('film', { limit: 100 }),
-      getPublishedContent('note', { limit: 100 }),
+      getSitemapContent('project', { limit: 100 }),
+      getSitemapContent(['poem', 'fragment', 'essay'], { limit: 100 }),
+      getSitemapContent('film', { limit: 100 }),
+      getSitemapContent('note', { limit: 100 }),
     ]);
 
     const projectRoutes = (projects || []).map((item) => ({

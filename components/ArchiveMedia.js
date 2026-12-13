@@ -1,4 +1,5 @@
 import Image from 'next/image';
+import { optimizeMediaUrl } from '@/lib/contentHydration';
 
 function isLocalOptimizable(src) {
   return Boolean(src && src.startsWith('/'));
@@ -49,10 +50,12 @@ export default function ArchiveMedia({
     );
   }
 
+  const resolvedSrc = optimizeMediaUrl(src, 1200);
+
   return (
     <img
       ref={mediaRef}
-      src={src}
+      src={resolvedSrc}
       alt={alt}
       fetchPriority={isLcp ? 'high' : undefined}
       loading={isLcp ? 'eager' : 'lazy'}
