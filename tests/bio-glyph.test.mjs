@@ -4,6 +4,7 @@ import {
   stripBioPlainText,
   sampleLuminanceGridToGlyphs,
   stepGlyphPhysics,
+  findHoveredGlyphMeta,
 } from '../lib/bioGlyphSampler.js';
 
 test('stripBioPlainText strips HTML and falls back cleanly on empty bio', () => {
@@ -52,4 +53,14 @@ test('stepGlyphPhysics repels nearby glyphs on hover and springs them home when 
     stepGlyphPhysics(glyphs, { x: -999, y: -999, active: false, attract: false });
   }
   assert.ok(Math.abs(glyphs[0].x - 100) < Math.abs(displacedX - 100));
+});
+
+test('findHoveredGlyphMeta detects encoded sentence and keyword theme under pointer', () => {
+  const glyphs = [
+    { x: 10, y: 10, sentence: 'I study computer science.', keyword: 'cs' },
+    { x: 90, y: 90, sentence: 'I love cinema.', keyword: 'film' },
+  ];
+  const hit = findHoveredGlyphMeta(glyphs, 14, 12);
+  assert.equal(hit.keyword, 'cs');
+  assert.equal(hit.sentence, 'I study computer science.');
 });

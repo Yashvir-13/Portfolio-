@@ -4,6 +4,7 @@ import { useEffect, useRef, useState } from 'react';
 import ZoomAperture from './ZoomAperture';
 import { optimizeMediaUrl } from '@/lib/contentHydration';
 import {
+  findHoveredGlyphMeta,
   sampleLuminanceGridToGlyphs,
   stepGlyphPhysics,
   stripBioPlainText,
@@ -13,25 +14,36 @@ import styles from './BioGlyphPortrait.module.css';
 
 /**
  * BioGlyphPortrait — Renders the About portrait out of sequential characters from the
- * user's bio text with damped spring physics on cursor hover/press, pausing off-screen
- * via `contentvisibilityautostatechange` / `IntersectionObserver` and falling back
- * to a clean ZoomAperture photograph for reduced motion or `[PHOTO]` toggle.
+ * user's bio text with damped spring physics on cursor hover/press, inline keyword
+ * dimming/highlighting, an on-hover optical sentence ribbon for legibility, and
+ * off-screen pausing via `contentvisibilityautostatechange` / `IntersectionObserver`.
  */
 export default function BioGlyphPortrait({
   src,
   bioText = '',
   portraitClassName = '',
+  activeKeyword = null,
+  onHoverKeyword = null,
 }) {
   const wrapRef = useRef(null);
   const canvasRef = useRef(null);
   const glyphsRef = useRef([]);
   const pointerRef = useRef({ x: -9999, y: -9999, active: false, attract: false });
+  const activeKeywordRef = useRef(activeKeyword);
+  const onHoverKeywordRef = useRef(onHoverKeyword);
   const offscreenPausedRef = useRef(false);
+  const lastGlyphKeywordRef = useRef(null);
   const prefersReducedMotion = usePrefersReducedMotion();
 
   const [mode, setMode] = useState('glyphs');
   const [paused, setPaused] = useState(false);
   const [loadFailed, setLoadFailed] = useState(false);
+  const [hoveredSentence, setHoveredSentence] = useState(null);
+
+  useEffect(() => {
+    activeKeywordRef.current = activeKeyword;
+    onHoverKeywordRef.current = onHoverKeyword;
+  }, [activeKeyword, onHoverKeyword]);
 
   const resolvedSrc = optimizeMediaUrl(src || '/images/sky.jpg', 640);
   const plainBio = stripBioPlainText(bioText);
@@ -58,15 +70,24 @@ export default function BioGlyphPortrait({
       ctx.textBaseline = 'middle';
 
       const glyphs = glyphsRef.current;
-      const cellSize = Math.max(8, Math.round(w / 46));
+      const focusedKey = activeKeywordRef.current;
+      const cols = w < 380 ? 44 : 60;
+      const cellSize = Math.max(7.5, Math.round((w / cols) * 1.15));
       ctx.font = `400 ${cellSize}px "IBM Plex Mono", "Courier New", monospace`;
 
       for (let i = 0; i < glyphs.length; i++) {
         const g = glyphs[i];
-        const alpha = (0.16 + g.brightness * 0.84).toFixed(2);
-        ctx.fillStyle = g.isEmber
-          ? `rgba(168, 62, 62, ${alpha})`
-          : `rgba(224, 221, 215, ${alpha})`;
+        const isMatched = focusedKey && g.keyword === focusedKey;
+        const dimFactor = focusedKey ? (isMatched ? 1.15 : 0.36) : 1;
+        const alpha = Math.min(1, (0.14 + g.brightness * 0.86) * dimFactor).toFixed(2);
+
+        if (isMatched) {
+          ctx.fillStyle = `rgba(255, 255, 255, ${alpha})`;
+        } else if (g.isEmber) {
+          ctx.fillStyle = `rgba(176, 68, 68, ${alpha})`;
+        } else {
+          ctx.fillStyle = `rgba(224, 221, 215, ${alpha})`;
+        }
         ctx.fillText(g.char, g.x, g.y);
       }
     };
@@ -95,8 +116,8 @@ export default function BioGlyphPortrait({
     const buildGrid = (img) => {
       if (cancelled) return;
       const rect = wrap.getBoundingClientRect();
-      const w = Math.max(240, Math.round(rect.width));
-      const h = Math.max(300, Math.round(rect.height));
+      const w = Math.max(260, Math.round(rect.width));
+      const h = Math.max(320, Math.round(rect.height));
       const dpr = Math.min(window.devicePixelRatio || 1, 2);
 
       canvas.width = w * dpr;
@@ -104,8 +125,8 @@ export default function BioGlyphPortrait({
       const ctx = canvas.getContext('2d');
       if (ctx) ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
 
-      const cols = w < 380 ? 34 : 46;
-      const rows = Math.max(30, Math.round((cols * h) / w));
+      const cols = w < 380 ? 44 : 60;
+      const rows = Math.max(38, Math.round((cols * h) / w));
 
       const off = document.createElement('canvas');
       off.width = cols;
@@ -138,6 +159,7 @@ export default function BioGlyphPortrait({
         canvasWidth: w,
         canvasHeight: h,
         bioText: plainBio,
+        minBrightness: 0.045,
       });
 
       drawFrame();
@@ -193,12 +215,27 @@ export default function BioGlyphPortrait({
     const canvas = canvasRef.current;
     if (!canvas) return;
     const rect = canvas.getBoundingClientRect();
-    pointerRef.current = {
-      x: event.clientX - rect.left,
-      y: event.clientY - rect.top,
-      active,
-      attract,
-    };
+    const x = event.clientX - rect.left;
+    const y = event.clientY - rect.top;
+    pointerRef.current = { x, y, active, attract };
+
+    if (active) {
+      const hit = findHoveredGlyphMeta(glyphsRef.current, x, y);
+      setHoveredSentence(hit.sentence);
+      if (hit.keyword !== lastGlyphKeywordRef.current) {
+        lastGlyphKeywordRef.current = hit.keyword;
+        onHoverKeywordRef.current?.(hit.keyword);
+      }
+    }
+  };
+
+  const handleLeaveCanvas = () => {
+    pointerRef.current = { x: -9999, y: -9999, active: false, attract: false };
+    setHoveredSentence(null);
+    if (lastGlyphKeywordRef.current !== null) {
+      lastGlyphKeywordRef.current = null;
+      onHoverKeywordRef.current?.(null);
+    }
   };
 
   return (
@@ -220,16 +257,20 @@ export default function BioGlyphPortrait({
             onPointerMove={(e) => updatePointer(e, true, e.buttons > 0)}
             onPointerDown={(e) => updatePointer(e, true, true)}
             onPointerUp={(e) => updatePointer(e, true, false)}
-            onPointerLeave={() => {
-              pointerRef.current = { x: -9999, y: -9999, active: false, attract: false };
-            }}
+            onPointerLeave={handleLeaveCanvas}
           />
         )}
+
+        {!showPhotoFallback && hoveredSentence ? (
+          <div className={styles.readingRibbon} aria-live="polite">
+            <p className={styles.readingLine}>{hoveredSentence}</p>
+          </div>
+        ) : null}
       </div>
 
       <div className={styles.controls}>
         <span className="text-meta">
-          {showPhotoFallback ? 'STILL PLATE' : 'BIO-GLYPH FIELD · HOVER TO DISPERSE'}
+          {showPhotoFallback ? 'STILL PLATE' : 'BIO-GLYPH PORTRAIT · HOVER TO READ & DISPERSE'}
         </span>
         <div className={styles.btnGroup}>
           {!prefersReducedMotion && mode === 'glyphs' ? (

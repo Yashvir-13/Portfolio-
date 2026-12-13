@@ -3,8 +3,6 @@
 import { useEffect, useRef, useState, useSyncExternalStore } from 'react';
 import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
-import TactileFrame from './TactileFrame';
-import ZoomAperture from './ZoomAperture';
 import LighttableModal from './LighttableModal';
 import { optimizeMediaUrl } from '@/lib/contentHydration';
 import styles from '@/app/photography/photography.module.css';
@@ -16,60 +14,121 @@ if (typeof window !== 'undefined') {
 const subscribeNoop = () => () => {};
 
 /**
- * PhotographyGallery — Codrops Staggered3DGridAnimations-inspired showcase.
- * Offers both a staggered 3D scroll stream (rotateX depth pitch + inner scaleY stretch)
- * and a full-width darkroom contact-sheet spotlight grid, both opening LighttableModal.
+ * PhotographyGallery — Authentic Codrops Staggered3DGridAnimations layout:
+ * 1) Centered 2-column vertical 3D card stack (rotateX depth pitch + inner scaleY(1.8 -> 1)
+ *    distortion + edge defocus) crossed mid-viewport by a scroll-scrubbed horizontal marquee.
+ * 2) Full-width 5-column darkroom Contact Grid with radial center-spotlight vignette,
+ *    both opening the portaled LighttableModal.
  */
 export default function PhotographyGallery({ photos = [] }) {
-  const galleryRef = useRef(null);
+  const containerRef = useRef(null);
   const triggerRefs = useRef([]);
+  const marqueeTrackRef = useRef(null);
   const [activeIndex, setActiveIndex] = useState(null);
   const [viewMode, setViewMode] = useState('stream');
   const hydrated = useSyncExternalStore(subscribeNoop, () => true, () => false);
 
+  const marqueeText = photos
+    .map((p, idx) => `${String(idx + 1).padStart(2, '0')} · ${p.title} · ${p.location}`)
+    .join('   /   ');
+
   useEffect(() => {
     const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-    if (prefersReducedMotion || !galleryRef.current || viewMode !== 'stream') return undefined;
+    if (prefersReducedMotion || !containerRef.current) return undefined;
 
     const ctx = gsap.context(() => {
-      const mm = gsap.matchMedia();
-      mm.add('(min-width: 769px)', () => {
-        const frames = galleryRef.current.querySelectorAll('[data-stagger-frame]');
-        frames.forEach((frame, idx) => {
+      if (viewMode === 'stream') {
+        const frames = containerRef.current.querySelectorAll('[data-stagger-frame]');
+        frames.forEach((frame) => {
           const inner = frame.querySelector('[data-stagger-inner]');
-          const dir = idx % 2 === 0 ? 1 : -1;
 
           const tl = gsap.timeline({
             scrollTrigger: {
               trigger: frame,
-              start: 'top 95%',
-              end: 'bottom 5%',
-              scrub: 0.75,
+              start: 'top 100%',
+              end: 'bottom 0%',
+              scrub: 0.65,
             },
           });
 
+          // Bottom enter: tilted back into depth + edge defocus -> sharp flat center -> top exit pitch
           tl.fromTo(
             frame,
-            { rotateX: -24, z: 90, xPercent: -dir * 4, opacity: 0.25 },
-            { rotateX: 0, z: 0, xPercent: 0, opacity: 1, ease: 'power2.out', duration: 0.45 },
+            { rotateX: 52, z: -120, scale: 0.84, opacity: 0.18, filter: 'blur(4px)' },
+            {
+              rotateX: 0,
+              z: 0,
+              scale: 1,
+              opacity: 1,
+              filter: 'blur(0px)',
+              ease: 'power2.out',
+              duration: 0.42,
+            },
             0
           ).to(
             frame,
-            { rotateX: 14, z: -50, xPercent: dir * 3, opacity: 0.48, ease: 'power1.in', duration: 0.45 },
-            0.55
+            {
+              rotateX: -52,
+              z: -120,
+              scale: 0.84,
+              opacity: 0.18,
+              filter: 'blur(4px)',
+              ease: 'power1.in',
+              duration: 0.42,
+            },
+            0.58
           );
 
           if (inner) {
             tl.fromTo(
               inner,
-              { scaleY: 1.38 },
-              { scaleY: 1, ease: 'power2.out', duration: 0.45 },
+              { scaleY: 1.75 },
+              { scaleY: 1, ease: 'power2.out', duration: 0.42 },
               0
-            ).to(inner, { scaleY: 1.12, ease: 'power1.in', duration: 0.45 }, 0.55);
+            ).to(inner, { scaleY: 1.65, ease: 'power1.in', duration: 0.42 }, 0.58);
           }
         });
-      });
-    }, galleryRef);
+
+        if (marqueeTrackRef.current) {
+          gsap.fromTo(
+            marqueeTrackRef.current,
+            { xPercent: 18 },
+            {
+              xPercent: -48,
+              ease: 'none',
+              scrollTrigger: {
+                trigger: containerRef.current.querySelector('[data-stream-section]'),
+                start: 'top 80%',
+                end: 'bottom 20%',
+                scrub: 0.45,
+              },
+            }
+          );
+        }
+      }
+
+      // Staggered entrance on full-width contact sheet tiles
+      const gridTiles = containerRef.current.querySelectorAll('[data-contact-tile]');
+      if (gridTiles.length) {
+        gsap.fromTo(
+          gridTiles,
+          { opacity: 0, y: 28, scale: 0.92 },
+          {
+            opacity: 1,
+            y: 0,
+            scale: 1,
+            stagger: { amount: 0.45, from: 'center', grid: 'auto' },
+            duration: 0.75,
+            ease: 'power3.out',
+            scrollTrigger: {
+              trigger: containerRef.current.querySelector('[data-contact-grid]'),
+              start: 'top 85%',
+              once: true,
+            },
+          }
+        );
+      }
+    }, containerRef);
 
     return () => ctx.revert();
   }, [viewMode, photos.length]);
@@ -83,7 +142,11 @@ export default function PhotographyGallery({ photos = [] }) {
   };
 
   return (
-    <>
+    <div
+      ref={containerRef}
+      data-hydrated={hydrated ? 'true' : 'false'}
+      data-view-mode={viewMode}
+    >
       <div className={styles.modeBar} role="tablist" aria-label="Photography layout mode">
         <button
           type="button"
@@ -107,69 +170,106 @@ export default function PhotographyGallery({ photos = [] }) {
         </button>
       </div>
 
-      <div
-        ref={galleryRef}
-        className={viewMode === 'grid' ? styles.contactGrid : styles.gallery}
-        data-hydrated={hydrated ? 'true' : 'false'}
-        data-view-mode={viewMode}
-      >
-        {photos.map((photo, index) => {
-          const isMassive = index % 4 === 0;
-          const isRight = index % 2 !== 0;
-          const frameLabel = `FRAME ${String(index + 1).padStart(2, '0')}`;
+      {viewMode === 'stream' ? (
+        <section className={styles.streamSection} data-stream-section="">
+          {/* Sticky full-width kinetic horizontal title marquee crossing the 3D 2-col column */}
+          {marqueeText ? (
+            <div className={styles.marqueeOverlay} aria-hidden="true">
+              <div ref={marqueeTrackRef} className={styles.marqueeTrack}>
+                <span>{marqueeText}</span>
+                <span>{marqueeText}</span>
+              </div>
+            </div>
+          ) : null}
 
-          return (
+          <div className={styles.centeredGrid}>
+            {photos.map((photo, index) => (
+              <figure key={photo.id} className={styles.stackCard}>
+                <button
+                  ref={(el) => {
+                    triggerRefs.current[index] = el;
+                  }}
+                  type="button"
+                  data-testid="photo-trigger"
+                  data-cursor="INSPECT"
+                  className={styles.photoButton}
+                  onClick={() => (photo.hero_image ? setActiveIndex(index) : null)}
+                  aria-label={`Inspect ${photo.title || 'Archive photograph'} in Lighttable`}
+                >
+                  <div data-stagger-frame="" className={styles.staggerFrame}>
+                    <div data-stagger-inner="" className={styles.staggerInner}>
+                      {photo.hero_image ? (
+                        <img
+                          src={optimizeMediaUrl(photo.hero_image, 900)}
+                          className={`${styles.stackImg} cinematic-image`}
+                          alt={photo.title || 'Photography'}
+                          loading={index < 2 ? 'eager' : 'lazy'}
+                        />
+                      ) : (
+                        <div className={`${styles.stackImg} cinematic-image`} />
+                      )}
+                    </div>
+                  </div>
+                </button>
+                <figcaption className={styles.stackCaption}>
+                  <span className="text-meta">
+                    FRAME {String(index + 1).padStart(2, '0')} · {photo.year}
+                  </span>
+                </figcaption>
+              </figure>
+            ))}
+          </div>
+
+          <div className={styles.sectionDivider}>
+            <span className="text-mono">CONTACT SHEET / INDEX</span>
+            <span className={styles.dividerRule} aria-hidden="true" />
+            <span className="text-mono">{String(photos.length).padStart(2, '0')} PLATES</span>
+          </div>
+        </section>
+      ) : null}
+
+      {/* Full-width Staggered Contact Grid (.grid--full pattern) with radial spotlight mask */}
+      <section className={styles.contactSection} data-contact-grid="">
+        <div className={styles.contactGrid}>
+          {photos.map((photo, index) => (
             <figure
-              key={photo.id}
-              className={
-                viewMode === 'grid'
-                  ? styles.gridItem
-                  : `${styles.photoItem} ${isMassive ? styles.massive : styles.standard} ${
-                      isRight ? styles.right : ''
-                    }`
-              }
+              key={`grid-${photo.id}`}
+              data-contact-tile=""
+              className={styles.gridItem}
             >
               <button
                 ref={(el) => {
-                  triggerRefs.current[index] = el;
+                  if (viewMode === 'grid') triggerRefs.current[index] = el;
                 }}
                 type="button"
-                data-testid="photo-trigger"
+                data-testid={viewMode === 'grid' ? 'photo-trigger' : undefined}
                 data-cursor="INSPECT"
                 className={styles.photoButton}
                 onClick={() => (photo.hero_image ? setActiveIndex(index) : null)}
                 aria-label={`Inspect ${photo.title || 'Archive photograph'} in Lighttable`}
               >
-                <div data-stagger-frame="" className={styles.staggerFrame}>
-                  <TactileFrame intensity={3.2} shift={12}>
-                    <ZoomAperture mode={index % 2 === 0 ? 'dolly-in' : 'pullback'}>
-                      <div data-stagger-inner="" className={styles.staggerInner}>
-                        {photo.hero_image ? (
-                          <img
-                            src={optimizeMediaUrl(photo.hero_image, viewMode === 'grid' ? 800 : 1200)}
-                            className={`${styles.imagePlaceholder} cinematic-image`}
-                            alt={photo.title || 'Photography'}
-                            loading="lazy"
-                          />
-                        ) : (
-                          <div className={`${styles.imagePlaceholder} cinematic-image`} />
-                        )}
-                      </div>
-                    </ZoomAperture>
-                  </TactileFrame>
+                <div className={styles.gridFrame}>
+                  {photo.hero_image ? (
+                    <img
+                      src={optimizeMediaUrl(photo.hero_image, 700)}
+                      className={`${styles.gridImg} cinematic-image`}
+                      alt={photo.title || 'Photography'}
+                      loading="lazy"
+                    />
+                  ) : (
+                    <div className={`${styles.gridImg} cinematic-image`} />
+                  )}
                 </div>
               </button>
-
-              <figcaption className={styles.caption}>
+              <figcaption className={styles.gridCaption}>
                 <span className="text-meta">
-                  {frameLabel} / {photo.location} / {photo.year}
+                  {String(index + 1).padStart(2, '0')} · {photo.location}
                 </span>
-                <p className={styles.captionText}>{photo.excerpt}</p>
               </figcaption>
             </figure>
-          );
-        })}
-      </div>
+          ))}
+        </div>
+      </section>
 
       <LighttableModal
         photos={photos}
@@ -177,6 +277,6 @@ export default function PhotographyGallery({ photos = [] }) {
         onClose={handleClose}
         onNavigate={setActiveIndex}
       />
-    </>
+    </div>
   );
 }

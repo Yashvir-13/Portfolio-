@@ -8,11 +8,11 @@
   position: relative;
   width: 100%;
   aspect-ratio: 3 / 4;
-  background-color: #050504;
+  background-color: #030303;
   border: 1px solid var(--border);
   overflow: hidden;
   content-visibility: auto;
-  contain-intrinsic-size: auto 480px;
+  contain-intrinsic-size: auto 540px;
 }
 
 .canvas {
@@ -28,6 +28,25 @@
   height: 100%;
   object-fit: cover;
   display: block;
+}
+
+.readingRibbon {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  padding: 2.5rem 1.35rem 1.1rem;
+  background: linear-gradient(to top, rgba(0, 0, 0, 0.92) 35%, transparent);
+  pointer-events: none;
+}
+
+.readingLine {
+  margin: 0;
+  font-family: var(--font-serif);
+  font-style: italic;
+  font-size: clamp(0.92rem, 1.25vw, 1.08rem);
+  line-height: 1.5;
+  color: rgba(224, 221, 215, 0.92);
 }
 
 .controls {

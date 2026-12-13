@@ -1,20 +1,19 @@
 .dissolveTitle {
-  transition: filter 0.3s cubic-bezier(0.16, 1, 0.3, 1), opacity 0.35s ease, color 0.3s ease;
+  transition: filter 0.28s cubic-bezier(0.16, 1, 0.3, 1), opacity 0.28s ease, color 0.25s ease;
 }
 
 @media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
   .dissolveTitle {
     filter: url(#soft-labor-dissolve);
-    opacity: 0.72;
+    opacity: 0.9;
   }
 
   .dissolveTrigger:hover .dissolveTitle,
   .dissolveTrigger:focus-visible .dissolveTitle,
-  .dissolveTrigger:focus-within .dissolveTitle,
-  .dissolveTrigger[data-active='true'] .dissolveTitle {
+  .dissolveTrigger:focus-within .dissolveTitle {
     filter: none;
     opacity: 1;
-    color: var(--foreground);
+    color: #ffffff;
   }
 }
 

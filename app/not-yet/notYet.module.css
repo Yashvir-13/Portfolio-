@@ -1,5 +1,5 @@
 .container {
-  padding: 10vh 0 20vh;
+  padding: 9rem 0 12rem;
   width: 100%;
   overflow-x: clip;
 }
@@ -8,32 +8,33 @@
   display: flex;
   justify-content: space-between;
   padding: 0 5vw;
-  margin-bottom: 20vh;
-  opacity: 0.3;
+  margin-bottom: 5rem;
+  opacity: 0.45;
 }
 
 .header {
   padding: 0 5vw;
-  margin-bottom: 15vh;
+  max-width: 980px;
+  margin: 0 auto 5rem;
 }
 
 .list {
   list-style: none;
   display: flex;
   flex-direction: column;
-  gap: 15vh;
+  gap: 6rem;
+  max-width: 980px;
+  margin: 0 auto;
   padding: 0 5vw;
 }
 
 .item {
   display: flex;
   flex-direction: column;
-  gap: 1.5rem;
+  gap: 1.35rem;
   padding-bottom: 3rem;
   border-bottom: 1px solid var(--border);
-  opacity: 0.78;
   transition: opacity 0.45s ease, border-color 0.35s ease;
-  max-width: 860px;
 }
 
 .item:focus-visible {
@@ -42,13 +43,13 @@
 }
 
 .list:has(.item:hover) .item:not(:hover) {
-  opacity: 0.34;
+  opacity: 0.35;
 }
 
 .item:hover,
 .item:focus-visible {
   opacity: 1;
-  border-bottom-color: rgba(224, 221, 215, 0.3);
+  border-bottom-color: rgba(224, 221, 215, 0.35);
 }
 
 .itemHeader {
@@ -80,46 +81,47 @@
 
 .meta {
   color: var(--muted);
-  opacity: 0.8;
+  opacity: 0.85;
 }
 
 .title {
-  font-family: var(--font-serif);
-  font-size: clamp(3rem, 6vw, 5rem);
+  font-family: var(--font-display);
+  font-weight: 300;
+  font-size: clamp(2.6rem, 5.2vw, 4.6rem);
   color: var(--foreground);
-  line-height: 1;
+  line-height: 1.04;
   letter-spacing: -0.02em;
+  margin: 0;
 }
 
 .description {
   font-family: var(--font-serif);
   font-style: italic;
-  font-size: 1.5rem;
+  font-size: 1.25rem;
+  line-height: 1.6;
   color: var(--muted);
+  max-width: 60ch;
+  margin: 0;
 }
 
 @media (max-width: 768px) {
   .container {
-    padding: 6rem 0 8rem;
+    padding: 5.5rem 0 7rem;
   }
   .topMeta {
     padding: 0 1.25rem;
-    margin-bottom: 3rem;
+    margin-bottom: 2.5rem;
     font-size: 0.6rem;
   }
   .header {
     padding: 0 1.25rem;
-    margin-bottom: 3rem;
+    margin-bottom: 2.5rem;
   }
   .list {
     padding: 0 1.25rem;
-    gap: 4rem;
+    gap: 3.5rem;
   }
   .title {
-    font-size: clamp(2rem, 7vw, 3rem);
-  }
-  .description {
-    font-size: 1.15rem;
-    line-height: 1.5;
+    font-size: clamp(1.9rem, 7vw, 2.75rem);
   }
 }
