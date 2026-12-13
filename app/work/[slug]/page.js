@@ -2,6 +2,7 @@ import styles from './project.module.css';
 import { getContentBySlug, getPublishedContent } from '@/lib/content.js';
 import { notFound } from 'next/navigation';
 import Link from 'next/link';
+import ArchiveMedia from '@/components/ArchiveMedia';
 
 export async function generateMetadata({ params }) {
   const { slug } = await params;
@@ -212,10 +213,12 @@ export default async function ProjectDetail({ params }) {
               controls
             />
           ) : (
-            <img 
-              src={heroVisual} 
-              className={`${styles.heroImage} reveal-image`} 
-              alt={project.title} 
+            <ArchiveMedia
+              src={heroVisual}
+              className={`${styles.heroImage} reveal-image`}
+              alt={project.title}
+              sizes="(max-width: 768px) 100vw, 92vw"
+              isLcp
             />
           )}
         </div>

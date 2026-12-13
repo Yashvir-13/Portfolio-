@@ -82,6 +82,26 @@ export default function PhotographyExperience({ photos = [], onInspectPhoto }) {
   const scrollStateRef = useRef({ progress: 0, velocity: 0, enter: 0, zoomIn: 0 });
   const prefersReducedMotion = usePrefersReducedMotion();
   const [inView, setInView] = useState(true);
+  const [shouldLoadCanvas, setShouldLoadCanvas] = useState(false);
+
+  // Three.js and its texture loader are a large below-the-fold cost. Import and
+  // initialize them only when this scroll chapter is approaching the viewport.
+  useEffect(() => {
+    const section = sectionRef.current;
+    if (!section || prefersReducedMotion || typeof IntersectionObserver !== 'function') return undefined;
+
+    const observer = new IntersectionObserver(
+      (entries) => {
+        if (entries[0]?.isIntersecting) {
+          setShouldLoadCanvas(true);
+          observer.disconnect();
+        }
+      },
+      { rootMargin: '600px 0px' }
+    );
+    observer.observe(section);
+    return () => observer.disconnect();
+  }, [prefersReducedMotion]);
 
   useEffect(() => {
     const section = sectionRef.current;
@@ -209,14 +229,18 @@ export default function PhotographyExperience({ photos = [], onInspectPhoto }) {
       ) : (
         <div ref={stageRef} className={styles.stickyStage}>
           <div className={styles.canvasWrap}>
-            <WebglBoundary fallback={fallbackView}>
-              <PhotographyRibbonsCanvas
-                photos={photos}
-                scrollRef={scrollStateRef}
-                inView={inView}
-                onSelectPhoto={(idx) => onInspectPhoto?.(idx, null)}
-              />
-            </WebglBoundary>
+            {shouldLoadCanvas ? (
+              <WebglBoundary fallback={fallbackView}>
+                <PhotographyRibbonsCanvas
+                  photos={photos}
+                  scrollRef={scrollStateRef}
+                  inView={inView}
+                  onSelectPhoto={(idx) => onInspectPhoto?.(idx, null)}
+                />
+              </WebglBoundary>
+            ) : (
+              <div className={styles.canvasLoading} aria-hidden="true" />
+            )}
           </div>
 
           <div className={`${styles.vignette} ${styles.vignetteTop}`} aria-hidden="true" />

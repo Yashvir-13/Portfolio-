@@ -1,6 +1,7 @@
 import styles from './film.module.css';
 import { getContentBySlug } from '@/lib/content.js';
 import { notFound } from 'next/navigation';
+import ArchiveMedia from '@/components/ArchiveMedia';
 
 export default async function FilmDetail({ params }) {
   const { slug } = await params;
@@ -45,7 +46,12 @@ export default async function FilmDetail({ params }) {
               film.hero_image.match(/\.(mp4|webm|ogg)$/i) ? (
                 <video src={film.hero_image} controls autoPlay playsInline style={{ width: '100%', height: '100%', objectFit: 'cover', background: 'black' }} />
               ) : (
-                <img src={film.hero_image} alt={film.title} style={{ width: '100%', height: '100%', objectFit: 'cover' }} />
+                <ArchiveMedia
+                  src={film.hero_image}
+                  alt={film.title}
+                  sizes="100vw"
+                  isLcp
+                />
               )
             ) : (
               <span className={`${styles.videoLabel} text-mono fade-in`} style={{ animationDelay: '2s' }}>{timeString}</span>
