@@ -1,91 +1,289 @@
 'use client';
 
+import { useEffect, useRef, useState, ViewTransition } from 'react';
 import Link from 'next/link';
-import DarkroomLens3D from './DarkroomLens3D';
-import ScrubType from './ScrubType';
+import gsap from 'gsap';
+import { ScrollTrigger } from 'gsap/ScrollTrigger';
+import ArchiveMedia from './ArchiveMedia';
+import KineticTokens from './KineticTokens';
+import { usePrefersReducedMotion } from '@/lib/useReducedMotion';
+import { getWritingActiveIndex } from '@/lib/writingChamber';
 import styles from './IlluminatedVerse.module.css';
 
+if (typeof window !== 'undefined') {
+  gsap.registerPlugin(ScrollTrigger);
+}
+
 /**
- * IlluminatedVerse — Scroll-only manuscript centerpiece.
- * Renders the primary poem/fragment with line-by-line tungsten filament write-in
- * paired asymmetrically with a 3D emerging darkroom photograph. Additional returned
- * writings follow cleanly on scroll with zero tab clicks required.
+ * IlluminatedVerse — Sticky Z-axis darkroom manuscript chamber.
+ * Preserves continuous vertical scroll momentum after ScreeningGate while gliding
+ * poems (with true stanza lineation), essays, and fragments through 3D Z-depth.
  */
-export default function IlluminatedVerse({ writings = [], proofPhoto, onInspectPhoto }) {
+export default function IlluminatedVerse({ writings = [] }) {
+  const runwayRef = useRef(null);
+  const zoomStageRef = useRef(null);
+  const slideRefs = useRef([]);
+  const textLayerRefs = useRef([]);
+  const prefersReducedMotion = usePrefersReducedMotion();
+  const [activeIdx, setActiveIdx] = useState(0);
+
+  useEffect(() => {
+    const runway = runwayRef.current;
+    const zoomStage = zoomStageRef.current;
+    if (!runway || !zoomStage || !writings.length || prefersReducedMotion) return undefined;
+
+    const count = writings.length;
+
+    const ctx = gsap.context(() => {
+      gsap.set(zoomStage, { z: -320, scale: 0.88, opacity: 0.14 });
+
+      const envelopeTl = gsap.timeline({
+        scrollTrigger: {
+          trigger: runway,
+          start: 'top top',
+          end: 'bottom bottom',
+          scrub: 0.45,
+          invalidateOnRefresh: true,
+        },
+      });
+
+      envelopeTl
+        .to(zoomStage, { z: 0, scale: 1, opacity: 1, duration: 0.09, ease: 'power3.out' }, 0)
+        .to(zoomStage, { z: 0, scale: 1, opacity: 1, duration: 0.79, ease: 'none' }, 0.09)
+        .to(zoomStage, { z: -420, scale: 0.74, opacity: 0, duration: 0.12, ease: 'power2.in' }, 0.88);
+
+      writings.forEach((_, idx) => {
+        const slideEl = slideRefs.current[idx];
+        const textLayer = textLayerRefs.current[idx];
+        const chars = textLayer ? textLayer.querySelectorAll(`.${styles.verseChar}`) : [];
+
+        if (!slideEl) return;
+        if (idx === 0) {
+          gsap.set(slideEl, { z: 0, yPercent: 0, scale: 1, opacity: 1, filter: 'blur(0px)' });
+          if (chars.length) {
+            gsap.set(chars, { opacity: 1, yPercent: 0, color: '#e0ddd7' });
+          }
+        } else {
+          gsap.set(slideEl, {
+            z: -480,
+            yPercent: 4,
+            scale: 0.92,
+            opacity: 0.16,
+            filter: 'blur(4px)',
+          });
+          if (chars.length) {
+            gsap.set(chars, { opacity: 0.18, yPercent: 28, color: '#732626' });
+          }
+        }
+      });
+
+      if (count <= 1) return;
+
+      const segment = 1 / count;
+      const slidesTl = gsap.timeline({
+        scrollTrigger: {
+          trigger: runway,
+          start: 'top top',
+          end: '86% bottom',
+          scrub: 0.5,
+          invalidateOnRefresh: true,
+          onUpdate: (self) => {
+            const next = getWritingActiveIndex(self.progress, count);
+            setActiveIdx((prev) => (prev === next ? prev : next));
+          },
+        },
+      });
+
+      for (let i = 0; i < count - 1; i++) {
+        const transStart = (i + 0.52) * segment;
+        const transDur = segment * 0.48;
+        const outSlide = slideRefs.current[i];
+        const inSlide = slideRefs.current[i + 1];
+        const inChars = textLayerRefs.current[i + 1]?.querySelectorAll(`.${styles.verseChar}`) || [];
+
+        if (outSlide) {
+          slidesTl.to(
+            outSlide,
+            {
+              z: 280,
+              yPercent: -6,
+              scale: 1.06,
+              opacity: 0,
+              filter: 'blur(3px)',
+              ease: 'power2.in',
+              duration: transDur * 0.72,
+            },
+            transStart
+          );
+        }
+
+        if (inSlide) {
+          slidesTl.to(
+            inSlide,
+            {
+              z: 0,
+              yPercent: 0,
+              scale: 1,
+              opacity: 1,
+              filter: 'blur(0px)',
+              ease: 'power2.out',
+              duration: transDur * 0.8,
+            },
+            transStart + transDur * 0.15
+          );
+        }
+
+        if (inChars.length) {
+          slidesTl.to(
+            inChars,
+            {
+              opacity: 1,
+              yPercent: 0,
+              color: '#e0ddd7',
+              stagger: 0.008,
+              ease: 'power2.out',
+              duration: transDur * 0.72,
+            },
+            transStart + transDur * 0.22
+          );
+        }
+      }
+    }, runwayRef);
+
+    return () => ctx.revert();
+  }, [writings, prefersReducedMotion]);
+
   if (!writings.length) return null;
-  const primary = writings[0];
-  const secondary = writings.slice(1, 3);
+
+  const safeIdx = Math.min(activeIdx, writings.length - 1);
+  const runwayStyle = { '--writing-count': Math.max(1, writings.length) };
+  const totalLabel = String(writings.length).padStart(2, '0');
 
   return (
-    <div data-testid="illuminated-verse" className={styles.stage}>
-      <div className={styles.primaryGrid}>
-        <article className={styles.manuscriptCol}>
-          <div className={styles.headerRow}>
-            <span className="text-mono">
-              WRITING / {primary.kind} / {primary.year}
-            </span>
-          </div>
+    <section
+      ref={runwayRef}
+      data-testid="illuminated-verse"
+      data-active-index={safeIdx}
+      className={styles.stage}
+      style={runwayStyle}
+      aria-label="Selected Writing"
+    >
+      <div className={styles.stickyStage}>
+        <div ref={zoomStageRef} className={styles.zoomStage}>
+          {writings.map((piece, idx) => {
+            const isFocal = prefersReducedMotion || idx === safeIdx;
+            const indexLabel = String(idx + 1).padStart(2, '0');
+            const isPoem = piece.kind === 'POEM' && Array.isArray(piece.stanzaLines) && piece.stanzaLines.length > 0;
+            const quoteText = piece.pullQuote || piece.preview;
+            const laneClass = idx % 2 === 1 ? styles.laneRight : styles.laneLeft;
 
-          <ScrubType
-            text={primary.preview}
-            as="p"
-            className={styles.verseText}
-            splitBy="chars"
-            start="top 88%"
-            end="center 48%"
-          />
+            const titleHeading = (
+              <h2 className={isPoem ? styles.poemTitle : styles.essayTitle}>{piece.title}</h2>
+            );
 
-          <div className={styles.verseFooter}>
-            <span className={styles.verseTitle}>{primary.title}</span>
-            <Link href={`/writing/${primary.slug}`} className={styles.readLink} data-cursor="READ">
-              READ MANUSCRIPT →
-            </Link>
-          </div>
-        </article>
+            return (
+              <article
+                key={piece.slug || indexLabel}
+                ref={(el) => {
+                  slideRefs.current[idx] = el;
+                }}
+                data-testid="writing-chamber-slide"
+                data-active={isFocal ? 'true' : 'false'}
+                inert={!isFocal}
+                style={{
+                  zIndex: isFocal ? 4 : 2,
+                  pointerEvents: isFocal ? 'auto' : 'none',
+                }}
+                className={styles.slide}
+              >
+                <div className={`${styles.manuscriptFrame} ${laneClass}`}>
+                  {piece.backdropImage ? (
+                    <div className={styles.backdropWrap} aria-hidden="true">
+                      <ArchiveMedia
+                        src={piece.backdropImage}
+                        alt=""
+                        className={styles.backdropMedia}
+                        sizes="(max-width: 768px) 90vw, 56vw"
+                      />
+                    </div>
+                  ) : (
+                    <span aria-hidden="true" className={styles.ghostNumeral}>
+                      {indexLabel}
+                    </span>
+                  )}
 
-        {proofPhoto ? (
-          <div className={styles.floatingProofSlot}>
-            <DarkroomLens3D
-              photo={proofPhoto}
-              index={2}
-              lean="left"
-              aspect="tall"
-              sizes="(max-width: 768px) 84vw, 30vw"
-              onInspect={onInspectPhoto}
-            />
+                  <Link
+                    href={`/writing/${piece.slug}`}
+                    tabIndex={isFocal ? 0 : -1}
+                    data-cursor="READ"
+                    className={styles.manuscriptLink}
+                  >
+                    <div className={styles.metaRow}>
+                      <span className={styles.accentDot} aria-hidden="true" />
+                      <span className="text-meta">
+                        {indexLabel} / {totalLabel} · {piece.kind} · {piece.year}
+                      </span>
+                      <span className={styles.hairline} aria-hidden="true" />
+                    </div>
+
+                    {isFocal && !prefersReducedMotion ? (
+                      <ViewTransition name={`writing-title-${piece.slug}`} share="morph" default="none">
+                        {titleHeading}
+                      </ViewTransition>
+                    ) : (
+                      titleHeading
+                    )}
+
+                    <div
+                      ref={(el) => {
+                        textLayerRefs.current[idx] = el;
+                      }}
+                      className={styles.bodyLayer}
+                    >
+                      {isPoem ? (
+                        <div className={styles.stanzaBlock} aria-label={piece.stanzaLines.join(' ')}>
+                          {piece.stanzaLines.map((line, lineIdx) => (
+                            <p key={lineIdx} className={styles.stanzaLine}>
+                              {prefersReducedMotion ? (
+                                line
+                              ) : (
+                                <KineticTokens text={line} charClassName={styles.verseChar} />
+                              )}
+                            </p>
+                          ))}
+                        </div>
+                      ) : quoteText ? (
+                        <p className={styles.pullQuote} aria-label={quoteText}>
+                          {prefersReducedMotion ? (
+                            quoteText
+                          ) : (
+                            <KineticTokens text={quoteText} charClassName={styles.verseChar} />
+                          )}
+                        </p>
+                      ) : null}
+                    </div>
+
+                    <span className={styles.readLink}>READ MANUSCRIPT →</span>
+                  </Link>
+                </div>
+              </article>
+            );
+          })}
+        </div>
+
+        {writings.length > 1 ? (
+          <div className={styles.depthRail} aria-hidden="true">
+            {writings.map((piece, idx) => (
+              <span
+                key={piece.slug || idx}
+                className={`${styles.railTick} ${idx === safeIdx ? styles.railTickActive : ''}`}
+              >
+                {String(idx + 1).padStart(2, '0')}
+              </span>
+            ))}
           </div>
         ) : null}
       </div>
-
-      {secondary.length > 0 ? (
-        <div className={styles.secondaryList}>
-          {secondary.map((piece, idx) => (
-            <article
-              key={piece.slug}
-              className={`${styles.secondaryItem} ${idx % 2 === 1 ? styles.secondaryRight : ''}`}
-            >
-              <span className="text-meta">
-                {piece.kind} / {piece.year}
-              </span>
-              <ScrubType
-                text={piece.preview}
-                as="p"
-                className={styles.secondaryText}
-                splitBy="words"
-                start="top 90%"
-                end="center 56%"
-              />
-              <Link
-                href={`/writing/${piece.slug}`}
-                className={styles.readLink}
-                data-cursor="READ"
-              >
-                {piece.title.toUpperCase()} →
-              </Link>
-            </article>
-          ))}
-        </div>
-      ) : null}
-    </div>
+    </section>
   );
 }

@@ -1,3 +1,4 @@
+import { ViewTransition } from 'react';
 import styles from './piece.module.css';
 import { getContentBySlug } from '@/lib/content.js';
 import { notFound } from 'next/navigation';
@@ -30,7 +31,9 @@ export default async function WritingPiece({ params }) {
       </div>
 
       <header className={styles.header}>
-        <h1 className={`${styles.title} fade-in`}>{piece.title}</h1>
+        <ViewTransition name={`writing-title-${piece.slug}`} share="morph" default="none">
+          <h1 className={`${styles.title} fade-in`}>{piece.title}</h1>
+        </ViewTransition>
       </header>
 
       <div className={`${styles.content} ${contentClass} fade-in`} style={{ animationDelay: '1s' }}>

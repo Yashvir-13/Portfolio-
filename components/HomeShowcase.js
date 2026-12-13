@@ -84,11 +84,7 @@ export default function HomeShowcase({
 
         <section data-shot="4" className={styles.beat4}>
           <ScreeningGate film={activeFilm} />
-          <IlluminatedVerse
-            writings={featuredWritings}
-            proofPhoto={featuredPhotos[2]}
-            onInspectPhoto={handleInspectPhoto}
-          />
+          <IlluminatedVerse writings={featuredWritings} />
         </section>
 
         <DeskMarginalia activeNotes={activeNotes} activeNotYet={activeNotYet} />

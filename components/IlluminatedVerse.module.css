@@ -1,137 +1,341 @@
 .stage {
   position: relative;
   width: 100%;
-  padding: 14vh 4vw;
-  display: flex;
-  flex-direction: column;
-  gap: 14vh;
+  margin-top: 2vh;
+  min-height: calc(110svh + (var(--writing-count, 3) - 1) * 75svh);
+  background: #000000;
+  overflow-x: clip;
+  z-index: 2;
 }
 
-.primaryGrid {
+.stickyStage {
+  position: sticky;
+  top: 0;
+  width: 100%;
+  height: 100svh;
+  min-height: 100svh;
+  overflow: hidden;
   display: grid;
-  grid-template-columns: minmax(0, 1.2fr) minmax(0, 0.8fr);
-  gap: 6vw;
-  align-items: center;
+  place-items: center;
+  perspective: 1300px;
+  transform-style: preserve-3d;
+  background: #000000;
 }
 
-.manuscriptCol {
-  max-width: 760px;
+.zoomStage {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  display: grid;
+  place-items: center;
+  transform-style: preserve-3d;
+  will-change: transform, opacity;
+}
+
+.slide {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  padding: 5.5rem 6vw 4rem;
+  transform-style: preserve-3d;
+  will-change: transform, opacity, filter;
+}
+
+.manuscriptFrame {
+  position: relative;
+  width: 100%;
+  max-width: 820px;
+}
+
+.laneLeft {
+  margin-right: auto;
+  padding-left: 2vw;
+}
+
+.laneRight {
+  margin-left: auto;
+  padding-right: 4vw;
+}
+
+.backdropWrap {
+  position: absolute;
+  inset: -10vh -6vw;
+  pointer-events: none;
+  z-index: 0;
+  -webkit-mask-image: radial-gradient(ellipse 68% 66% at 50% 50%, #000 18%, transparent 74%);
+  mask-image: radial-gradient(ellipse 68% 66% at 50% 50%, #000 18%, transparent 74%);
+}
+
+.backdropMedia {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+  opacity: 0.08;
+  filter: grayscale(100%) contrast(1.12);
+  transition: opacity 0.8s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.manuscriptLink:hover .backdropMedia,
+.manuscriptLink:focus-visible .backdropMedia {
+  opacity: 0.14;
+}
+
+.ghostNumeral {
+  position: absolute;
+  top: -0.32em;
+  right: -0.05em;
+  font-family: var(--font-display);
+  font-weight: 300;
+  font-size: clamp(6rem, 15vw, 13rem);
+  line-height: 0.8;
+  color: var(--foreground);
+  opacity: 0.035;
+  pointer-events: none;
+  user-select: none;
+  z-index: 0;
+  transition: opacity 0.6s ease;
+}
+
+.manuscriptLink {
+  position: relative;
+  z-index: 2;
   display: flex;
   flex-direction: column;
-  gap: 2.2rem;
+  gap: 1.6rem;
+  outline-offset: 10px;
 }
 
-.headerRow {
+.manuscriptLink:hover .ghostNumeral {
+  opacity: 0.07;
+}
+
+.manuscriptLink:focus-visible {
+  outline: 2px solid var(--foreground);
+  outline-offset: 10px;
+}
+
+.metaRow {
+  display: flex;
+  align-items: center;
+  gap: 0.85rem;
   color: var(--muted);
-  border-bottom: 1px solid var(--border);
-  padding-bottom: 1rem;
 }
 
-.verseText {
-  font-family: var(--font-serif);
-  font-size: clamp(2.1rem, 4vw, 3.6rem);
-  line-height: 1.22;
+.accentDot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background-color: var(--accent-red);
+  flex-shrink: 0;
+}
+
+.hairline {
+  flex: 1;
+  height: 1px;
+  background-color: var(--border);
+  transition: background-color 0.45s ease;
+}
+
+.manuscriptLink:hover .hairline,
+.manuscriptLink:focus-visible .hairline {
+  background-color: rgba(224, 221, 215, 0.28);
+}
+
+.essayTitle {
+  font-family: var(--font-display);
+  font-weight: 300;
+  font-size: clamp(2.4rem, 5.4vw, 5rem);
+  line-height: 1.02;
+  letter-spacing: -0.025em;
   color: var(--foreground);
   margin: 0;
+  text-shadow: 0 8px 36px rgba(0, 0, 0, 0.94);
 }
 
-.verseFooter {
-  display: flex;
-  justify-content: space-between;
-  align-items: baseline;
-  gap: 1.5rem;
-  flex-wrap: wrap;
-}
-
-.verseTitle {
+.poemTitle {
   font-family: var(--font-serif);
   font-style: italic;
-  font-size: 1.1rem;
+  font-weight: 400;
+  font-size: clamp(1.2rem, 2.1vw, 1.65rem);
+  line-height: 1.25;
   color: var(--muted);
+  margin: 0;
+  transition: color 0.35s ease;
+}
+
+.manuscriptLink:hover .poemTitle,
+.manuscriptLink:focus-visible .poemTitle {
+  color: var(--foreground);
+}
+
+.bodyLayer {
+  position: relative;
+}
+
+.stanzaBlock {
+  display: flex;
+  flex-direction: column;
+  gap: 0.45rem;
+}
+
+.stanzaLine {
+  font-family: var(--font-display);
+  font-weight: 300;
+  font-size: clamp(1.75rem, 3.6vw, 3.2rem);
+  line-height: 1.28;
+  color: var(--foreground);
+  margin: 0;
+  text-shadow: 0 6px 28px rgba(0, 0, 0, 0.96);
+}
+
+.pullQuote {
+  font-family: var(--font-serif);
+  font-size: clamp(1.2rem, 2.2vw, 1.75rem);
+  line-height: 1.55;
+  color: rgba(224, 221, 215, 0.84);
+  margin: 0;
+  max-width: 44ch;
+  text-shadow: 0 6px 28px rgba(0, 0, 0, 0.96);
+}
+
+.verseChar {
+  display: inline-block;
+  will-change: transform, opacity, color;
 }
 
 .readLink {
   font-family: var(--font-mono);
   font-size: 0.64rem;
-  letter-spacing: 0.18em;
+  letter-spacing: 0.2em;
   color: var(--foreground);
   border-bottom: 1px solid rgba(224, 221, 215, 0.3);
-  padding-bottom: 0.2rem;
+  padding-bottom: 0.25rem;
   width: fit-content;
-  transition: border-color 0.25s ease, transform 0.25s ease;
+  margin-top: 0.4rem;
+  opacity: 0.72;
+  transition: border-color 0.3s ease, transform 0.3s ease, opacity 0.3s ease;
 }
 
-.readLink:hover {
+.manuscriptLink:hover .readLink,
+.manuscriptLink:focus-visible .readLink {
   border-color: var(--foreground);
+  opacity: 1;
   transform: translateX(4px);
 }
 
-.readLink:focus-visible {
-  outline: 2px solid var(--foreground);
-  outline-offset: 4px;
-}
-
-.floatingProofSlot {
-  width: 100%;
-  max-width: 400px;
-  justify-self: center;
-}
-
-.secondaryList {
+.depthRail {
+  position: absolute;
+  right: 3vw;
+  top: 50%;
+  transform: translateY(-50%);
   display: flex;
   flex-direction: column;
-  gap: 9vh;
-  border-top: 1px solid rgba(28, 28, 26, 0.72);
-  padding-top: 8vh;
+  gap: 1rem;
+  z-index: 6;
+  pointer-events: none;
 }
 
-.secondaryItem {
-  max-width: 660px;
-  display: flex;
-  flex-direction: column;
-  gap: 1.25rem;
+.railTick {
+  font-family: var(--font-mono);
+  font-size: 0.55rem;
+  letter-spacing: 0.16em;
+  color: var(--muted);
+  opacity: 0.38;
+  padding-right: 0.55rem;
+  border-right: 1px solid transparent;
+  transition: opacity 0.35s ease, color 0.35s ease, border-color 0.35s ease;
 }
 
-.secondaryRight {
-  align-self: flex-end;
-}
-
-.secondaryText {
-  font-family: var(--font-serif);
-  font-size: clamp(1.5rem, 2.7vw, 2.35rem);
-  line-height: 1.28;
+.railTickActive {
   color: var(--foreground);
-  margin: 0;
+  opacity: 1;
+  border-right-color: var(--accent-red);
+}
+
+@media (max-width: 899px) {
+  .depthRail {
+    display: none;
+  }
 }
 
 @media (max-width: 768px) {
-  .stage {
-    padding: 5rem 1.25rem;
-    gap: 4.5rem;
+  .slide {
+    padding: 5rem 1.25rem 4rem;
   }
 
-  .primaryGrid {
-    grid-template-columns: 1fr;
-    gap: 3.5rem;
+  .laneLeft,
+  .laneRight {
+    padding-left: 0;
+    padding-right: 0;
   }
 
-  .floatingProofSlot {
-    max-width: 84vw;
-    justify-self: end;
+  .manuscriptLink {
+    gap: 1.15rem;
   }
 
-  .secondaryList {
-    gap: 3.5rem;
-    padding-top: 3.5rem;
+  .essayTitle {
+    font-size: clamp(1.95rem, 8.5vw, 3rem);
   }
 
-  .secondaryRight {
-    align-self: flex-start;
+  .stanzaLine {
+    font-size: clamp(1.35rem, 5.6vw, 1.95rem);
+    line-height: 1.35;
+  }
+
+  .pullQuote {
+    font-size: 1.08rem;
+    line-height: 1.55;
+  }
+
+  .ghostNumeral {
+    font-size: 4.5rem;
   }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .readLink {
+  .stage {
+    margin-top: 0;
+    min-height: auto;
+    padding: 4rem 4vw;
+  }
+
+  .stickyStage {
+    position: relative;
+    top: auto;
+    height: auto;
+    min-height: auto;
+    perspective: none;
+  }
+
+  .zoomStage {
+    height: auto;
+    display: flex;
+    flex-direction: column;
+    gap: 5rem;
+    transform: none !important;
+    opacity: 1 !important;
+  }
+
+  .slide {
+    position: relative;
+    inset: auto;
+    padding: 1.5rem 0;
+    opacity: 1 !important;
+    filter: none !important;
+    transform: none !important;
+    pointer-events: auto !important;
+  }
+
+  .depthRail {
+    display: none;
+  }
+
+  .readLink,
+  .poemTitle,
+  .hairline,
+  .backdropMedia {
     transition: none;
   }
 }
