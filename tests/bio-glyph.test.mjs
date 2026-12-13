@@ -5,6 +5,7 @@ import {
   sampleLuminanceGridToGlyphs,
   stepGlyphPhysics,
   findHoveredGlyphMeta,
+  evaluateStormEntrance,
 } from '../lib/bioGlyphSampler.js';
 
 test('stripBioPlainText strips HTML and falls back cleanly on empty bio', () => {
@@ -63,4 +64,30 @@ test('findHoveredGlyphMeta detects encoded sentence and keyword theme under poin
   const hit = findHoveredGlyphMeta(glyphs, 14, 12);
   assert.equal(hit.keyword, 'cs');
   assert.equal(hit.sentence, 'I study computer science.');
+});
+
+test('evaluateStormEntrance scatters in 3D orbit at t=0 and converges onto home coordinates at t=1', () => {
+  const glyphs = [
+    {
+      homeX: 180,
+      homeY: 220,
+      x: 180,
+      y: 220,
+      z: 0,
+      scale: 1,
+      orbitAngle: 0.8,
+      orbitRadius: 210,
+      orbitZ: 180,
+      spinSpeed: 2.1,
+      settleDelay: 0.1,
+    },
+  ];
+  const settledAtStart = evaluateStormEntrance(glyphs, 0.05, 400, 520);
+  assert.equal(settledAtStart, false);
+  assert.ok(Math.hypot(glyphs[0].x - 180, glyphs[0].y - 220) > 20);
+
+  const settledAtEnd = evaluateStormEntrance(glyphs, 1, 400, 520);
+  assert.equal(settledAtEnd, true);
+  assert.equal(glyphs[0].x, 180);
+  assert.equal(glyphs[0].y, 220);
 });

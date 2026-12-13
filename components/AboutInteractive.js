@@ -72,13 +72,11 @@ export default function AboutInteractive({
       </div>
 
       <div className={aboutStyles.content}>
-        <div className={aboutStyles.portraitWrapper} data-cursor="PORTRAIT">
+        <div className={aboutStyles.portraitWrapper}>
           <BioGlyphPortrait
             src={profilePicUrl}
             bioText={aboutText}
-            portraitClassName={`${aboutStyles.portrait} cinematic-image`}
-            activeKeyword={activeKey}
-            onHoverKeyword={setActiveKey}
+            portraitClassName={aboutStyles.portrait}
           />
         </div>
 

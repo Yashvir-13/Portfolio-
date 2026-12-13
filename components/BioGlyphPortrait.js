@@ -4,46 +4,37 @@ import { useEffect, useRef, useState } from 'react';
 import ZoomAperture from './ZoomAperture';
 import { optimizeMediaUrl } from '@/lib/contentHydration';
 import {
-  findHoveredGlyphMeta,
+  evaluateStormEntrance,
   sampleLuminanceGridToGlyphs,
-  stepGlyphPhysics,
   stripBioPlainText,
 } from '@/lib/bioGlyphSampler';
 import { usePrefersReducedMotion } from '@/lib/useReducedMotion';
 import styles from './BioGlyphPortrait.module.css';
 
+const STORM_DURATION_MS = 2300;
+
 /**
- * BioGlyphPortrait — Renders the About portrait out of sequential characters from the
- * user's bio text with damped spring physics on cursor hover/press, inline keyword
- * dimming/highlighting, an on-hover optical sentence ribbon for legibility, and
- * off-screen pausing via `contentvisibilityautostatechange` / `IntersectionObserver`.
+ * BioGlyphPortrait — High-resolution (~104x138) monochrome portrait woven from sequential
+ * bio characters with normalized luminance contrast, soft frame edge feathering (never oval
+ * cropped), and a 3D orbital vortex entrance storm that converges smoothly into form.
+ * Groups canvas font state changes into 4 tonal buckets for 60fps convergence.
  */
 export default function BioGlyphPortrait({
   src,
   bioText = '',
   portraitClassName = '',
-  activeKeyword = null,
-  onHoverKeyword = null,
 }) {
   const wrapRef = useRef(null);
   const canvasRef = useRef(null);
   const glyphsRef = useRef([]);
-  const pointerRef = useRef({ x: -9999, y: -9999, active: false, attract: false });
-  const activeKeywordRef = useRef(activeKeyword);
-  const onHoverKeywordRef = useRef(onHoverKeyword);
   const offscreenPausedRef = useRef(false);
-  const lastGlyphKeywordRef = useRef(null);
+  const stormStartRef = useRef(null);
+  const stormSettledRef = useRef(false);
   const prefersReducedMotion = usePrefersReducedMotion();
 
   const [mode, setMode] = useState('glyphs');
   const [paused, setPaused] = useState(false);
   const [loadFailed, setLoadFailed] = useState(false);
-  const [hoveredSentence, setHoveredSentence] = useState(null);
-
-  useEffect(() => {
-    activeKeywordRef.current = activeKeyword;
-    onHoverKeywordRef.current = onHoverKeyword;
-  }, [activeKeyword, onHoverKeyword]);
 
   const resolvedSrc = optimizeMediaUrl(src || '/images/sky.jpg', 640);
   const plainBio = stripBioPlainText(bioText);
@@ -70,45 +61,89 @@ export default function BioGlyphPortrait({
       ctx.textBaseline = 'middle';
 
       const glyphs = glyphsRef.current;
-      const focusedKey = activeKeywordRef.current;
-      const cols = w < 380 ? 44 : 60;
-      const cellSize = Math.max(7.5, Math.round((w / cols) * 1.15));
-      ctx.font = `400 ${cellSize}px "IBM Plex Mono", "Courier New", monospace`;
+      const cols = w < 340 ? 78 : 104;
+      const baseCell = Math.max(3.6, (w / cols) * 1.18);
 
+      // Partition settled glyphs across 4 tonal tiers to avoid per-character ctx.font switches
+      if (stormSettledRef.current) {
+        const tiers = [
+          { font: `300 ${(baseCell * 0.78).toFixed(1)}px "IBM Plex Mono", monospace`, items: [] },
+          { font: `400 ${(baseCell * 0.96).toFixed(1)}px "IBM Plex Mono", monospace`, items: [] },
+          { font: `500 ${(baseCell * 1.12).toFixed(1)}px "IBM Plex Mono", monospace`, items: [] },
+          { font: `600 ${(baseCell * 1.24).toFixed(1)}px "IBM Plex Mono", monospace`, items: [] },
+        ];
+        for (let i = 0; i < glyphs.length; i++) {
+          const g = glyphs[i];
+          const b = g.brightness;
+          const tierIdx = b > 0.76 ? 3 : b > 0.52 ? 2 : b > 0.28 ? 1 : 0;
+          tiers[tierIdx].items.push(g);
+        }
+        for (let t = 0; t < tiers.length; t++) {
+          const tier = tiers[t];
+          if (!tier.items.length) continue;
+          ctx.font = tier.font;
+          for (let j = 0; j < tier.items.length; j++) {
+            const g = tier.items[j];
+            const lum = Math.round(145 + g.brightness * 110);
+            const alpha = Math.min(1, 0.14 + g.brightness * 0.86).toFixed(2);
+            ctx.fillStyle = `rgba(${lum}, ${Math.round(lum * 0.99)}, ${Math.round(lum * 0.96)}, ${alpha})`;
+            ctx.fillText(g.char, g.x, g.y);
+          }
+        }
+        return;
+      }
+
+      // During 3D vortex convergence: project per-glyph perspective size smoothly
       for (let i = 0; i < glyphs.length; i++) {
         const g = glyphs[i];
-        const isMatched = focusedKey && g.keyword === focusedKey;
-        const dimFactor = focusedKey ? (isMatched ? 1.15 : 0.36) : 1;
-        const alpha = Math.min(1, (0.14 + g.brightness * 0.86) * dimFactor).toFixed(2);
+        const pScale = g.scale || 1;
+        const depthFade = g.z ? Math.max(0.18, Math.min(1.2, 1 - g.z / 520)) : 1;
+        const pxSize = Math.max(3.2, baseCell * (0.82 + g.brightness * 0.42) * pScale);
+        const alpha = Math.min(1, (0.14 + g.brightness * 0.86) * depthFade).toFixed(2);
+        const lum = Math.round(160 + g.brightness * 95);
 
-        if (isMatched) {
-          ctx.fillStyle = `rgba(255, 255, 255, ${alpha})`;
-        } else if (g.isEmber) {
-          ctx.fillStyle = `rgba(176, 68, 68, ${alpha})`;
-        } else {
-          ctx.fillStyle = `rgba(224, 221, 215, ${alpha})`;
-        }
+        ctx.font = `400 ${pxSize.toFixed(1)}px "IBM Plex Mono", monospace`;
+        ctx.fillStyle = `rgba(${lum}, ${Math.round(lum * 0.99)}, ${Math.round(lum * 0.96)}, ${alpha})`;
         ctx.fillText(g.char, g.x, g.y);
       }
     };
 
-    const tick = () => {
+    const tick = (now) => {
       if (cancelled || paused || offscreenPausedRef.current) {
         rafId = null;
         return;
       }
+
       const glyphs = glyphsRef.current;
-      const moving = stepGlyphPhysics(glyphs, pointerRef.current);
-      drawFrame();
-      if (moving || pointerRef.current.active) {
-        rafId = window.requestAnimationFrame(tick);
+      const rect = wrap.getBoundingClientRect();
+
+      if (!stormSettledRef.current && glyphs.length > 0) {
+        if (stormStartRef.current === null) stormStartRef.current = now;
+        const elapsed = now - stormStartRef.current;
+        const p = Math.min(1, elapsed / STORM_DURATION_MS);
+        const allSettled = evaluateStormEntrance(glyphs, p, rect.width, rect.height);
+        drawFrame();
+        if (allSettled || p >= 1) {
+          stormSettledRef.current = true;
+          drawFrame();
+          rafId = null;
+        } else {
+          rafId = window.requestAnimationFrame(tick);
+        }
       } else {
+        drawFrame();
         rafId = null;
       }
     };
 
     const scheduleTick = () => {
-      if (!cancelled && !paused && !offscreenPausedRef.current && rafId === null) {
+      if (
+        !cancelled &&
+        !paused &&
+        !offscreenPausedRef.current &&
+        !stormSettledRef.current &&
+        rafId === null
+      ) {
         rafId = window.requestAnimationFrame(tick);
       }
     };
@@ -116,8 +151,8 @@ export default function BioGlyphPortrait({
     const buildGrid = (img) => {
       if (cancelled) return;
       const rect = wrap.getBoundingClientRect();
-      const w = Math.max(260, Math.round(rect.width));
-      const h = Math.max(320, Math.round(rect.height));
+      const w = Math.max(240, Math.round(rect.width));
+      const h = Math.max(300, Math.round(rect.height));
       const dpr = Math.min(window.devicePixelRatio || 1, 2);
 
       canvas.width = w * dpr;
@@ -125,8 +160,8 @@ export default function BioGlyphPortrait({
       const ctx = canvas.getContext('2d');
       if (ctx) ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
 
-      const cols = w < 380 ? 44 : 60;
-      const rows = Math.max(38, Math.round((cols * h) / w));
+      const cols = w < 340 ? 78 : 104;
+      const rows = Math.max(88, Math.round((cols * h) / w));
 
       const off = document.createElement('canvas');
       off.width = cols;
@@ -159,10 +194,17 @@ export default function BioGlyphPortrait({
         canvasWidth: w,
         canvasHeight: h,
         bioText: plainBio,
-        minBrightness: 0.045,
+        minBrightness: 0.16,
+        edgeFeather: true,
+        autoLevels: true,
+        gamma: 1.35,
       });
 
+      stormStartRef.current = null;
+      stormSettledRef.current = false;
+      evaluateStormEntrance(glyphsRef.current, 0.02, w, h);
       drawFrame();
+      scheduleTick();
     };
 
     const img = new Image();
@@ -193,50 +235,13 @@ export default function BioGlyphPortrait({
       io.observe(wrap);
     }
 
-    const onPointerWake = () => scheduleTick();
-    canvas.addEventListener('pointermove', onPointerWake);
-    canvas.addEventListener('pointerdown', onPointerWake);
-    canvas.addEventListener('pointerup', onPointerWake);
-    canvas.addEventListener('pointerleave', onPointerWake);
-
     return () => {
       cancelled = true;
       if (rafId !== null) window.cancelAnimationFrame(rafId);
       wrap.removeEventListener('contentvisibilityautostatechange', onAutoStateChange);
       if (io) io.disconnect();
-      canvas.removeEventListener('pointermove', onPointerWake);
-      canvas.removeEventListener('pointerdown', onPointerWake);
-      canvas.removeEventListener('pointerup', onPointerWake);
-      canvas.removeEventListener('pointerleave', onPointerWake);
     };
   }, [resolvedSrc, plainBio, paused, showPhotoFallback]);
-
-  const updatePointer = (event, active, attract) => {
-    const canvas = canvasRef.current;
-    if (!canvas) return;
-    const rect = canvas.getBoundingClientRect();
-    const x = event.clientX - rect.left;
-    const y = event.clientY - rect.top;
-    pointerRef.current = { x, y, active, attract };
-
-    if (active) {
-      const hit = findHoveredGlyphMeta(glyphsRef.current, x, y);
-      setHoveredSentence(hit.sentence);
-      if (hit.keyword !== lastGlyphKeywordRef.current) {
-        lastGlyphKeywordRef.current = hit.keyword;
-        onHoverKeywordRef.current?.(hit.keyword);
-      }
-    }
-  };
-
-  const handleLeaveCanvas = () => {
-    pointerRef.current = { x: -9999, y: -9999, active: false, attract: false };
-    setHoveredSentence(null);
-    if (lastGlyphKeywordRef.current !== null) {
-      lastGlyphKeywordRef.current = null;
-      onHoverKeywordRef.current?.(null);
-    }
-  };
 
   return (
     <div data-testid="bio-glyph-portrait" className={styles.wrapper}>
@@ -254,18 +259,8 @@ export default function BioGlyphPortrait({
             ref={canvasRef}
             aria-hidden="true"
             className={styles.canvas}
-            onPointerMove={(e) => updatePointer(e, true, e.buttons > 0)}
-            onPointerDown={(e) => updatePointer(e, true, true)}
-            onPointerUp={(e) => updatePointer(e, true, false)}
-            onPointerLeave={handleLeaveCanvas}
           />
         )}
-
-        {!showPhotoFallback && hoveredSentence ? (
-          <div className={styles.readingRibbon} aria-live="polite">
-            <p className={styles.readingLine}>{hoveredSentence}</p>
-          </div>
-        ) : null}
       </div>
 
       <div className={styles.controls}>

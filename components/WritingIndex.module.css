@@ -121,11 +121,12 @@
 
 .previewColumn {
   position: relative;
+  min-height: 1px;
 }
 
 .previewSticky {
-  position: sticky;
-  top: 7rem;
+  position: relative;
+  z-index: 12;
   padding: 2.5rem;
   border: 1px solid var(--border);
   background: #050504;

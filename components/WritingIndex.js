@@ -1,6 +1,6 @@
 'use client';
 
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import Link from 'next/link';
 import ArchiveMedia from './ArchiveMedia';
 import SoftLaborFilter from './SoftLaborFilter';
@@ -17,11 +17,15 @@ const FORM_TABS = [
 
 /**
  * WritingIndex — Soft Labor dissolved-to-crisp editorial ledger with form filtering
- * and a sticky desktop stanza/pull-quote preview stage.
+ * and a fixed-on-scroll desktop stanza/pull-quote preview stage.
  */
 export default function WritingIndex({ items = [] }) {
+  const splitRef = useRef(null);
+  const slotRef = useRef(null);
+  const cardRef = useRef(null);
   const [formFilter, setFormFilter] = useState('ALL');
   const [activeKey, setActiveKey] = useState(null);
+  const [fixedStyle, setFixedStyle] = useState(null);
 
   const counts = getWritingFormCounts(items);
   const visibleItems = filterWritingsByForm(items, formFilter);
@@ -36,6 +40,43 @@ export default function WritingIndex({ items = [] }) {
     Array.isArray(resolvedActive?.stanzaLines) &&
     resolvedActive.stanzaLines.length > 0;
   const previewQuote = resolvedActive?.pullQuote || resolvedActive?.preview || '';
+
+  useEffect(() => {
+    const updateDock = () => {
+      const slot = slotRef.current;
+      const card = cardRef.current;
+      const split = splitRef.current;
+      if (window.innerWidth >= 1024 && slot && card && split) {
+        const slotRect = slot.getBoundingClientRect();
+        const splitRect = split.getBoundingClientRect();
+        const cardHeight = card.offsetHeight || 340;
+        const navClearance = 136;
+
+        if (slotRect.top <= navClearance) {
+          const maxTop = splitRect.bottom - cardHeight;
+          const clampedTop = Math.min(navClearance, maxTop);
+          setFixedStyle({
+            position: 'fixed',
+            top: `${clampedTop}px`,
+            left: `${slotRect.left}px`,
+            width: `${slotRect.width}px`,
+          });
+        } else {
+          setFixedStyle(null);
+        }
+      } else {
+        setFixedStyle(null);
+      }
+    };
+
+    updateDock();
+    window.addEventListener('scroll', updateDock, { passive: true });
+    window.addEventListener('resize', updateDock, { passive: true });
+    return () => {
+      window.removeEventListener('scroll', updateDock);
+      window.removeEventListener('resize', updateDock);
+    };
+  }, [formFilter, visibleItems.length, resolvedActive?.slug]);
 
   return (
     <div className={styles.wrap}>
@@ -66,7 +107,7 @@ export default function WritingIndex({ items = [] }) {
         })}
       </div>
 
-      <div className={styles.splitStage}>
+      <div ref={splitRef} className={styles.splitStage}>
         <div className={styles.ledger}>
           {visibleItems.map((piece, index) => {
             const itemKey = `${piece.slug}-${piece.kind}-${index}`;
@@ -104,8 +145,12 @@ export default function WritingIndex({ items = [] }) {
         </div>
 
         {resolvedActive ? (
-          <aside className={styles.previewColumn} aria-label="Active manuscript preview">
-            <div className={styles.previewSticky}>
+          <aside ref={slotRef} className={styles.previewColumn} aria-label="Active manuscript preview">
+            <div
+              ref={cardRef}
+              className={styles.previewSticky}
+              style={fixedStyle || undefined}
+            >
               {resolvedActive.backdropImage ? (
                 <div className={styles.backdropWrap} aria-hidden="true">
                   <ArchiveMedia

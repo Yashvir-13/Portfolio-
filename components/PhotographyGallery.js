@@ -17,10 +17,10 @@ const subscribeNoop = () => () => {};
 const ARCH_PHRASE = 'OBSERVED IN SILENCE';
 
 /**
- * PhotographyGallery — Codrops Staggered3DGridAnimations choreography matching
- * StaggeredBridgeGrid: 60fps GPU-only staggered 2-column 3D card emergence (rotateX 70->0->-50,
- * rotateZ +/-5, skewX +/-18, z 280->0->240 + inner scaleY 1.55->1->1.42), scroll-scrubbed
- * horizontal ticker, center-outward arched phrase, and column-staggered radial contact matrix.
+ * PhotographyGallery — Codrops Staggered3DGridAnimations choreography using
+ * strictly unique photos (zero duplicates) and clean hover framing (no color/zoom distortion).
+ * `SEQUENCE` presents the 2-column 3D emergence corridor + horizontal ticker;
+ * `INDEX` presents the multi-column contact matrix rising symmetrically from center.
  */
 export default function PhotographyGallery({ photos = [] }) {
   const rootRef = useRef(null);
@@ -35,51 +35,47 @@ export default function PhotographyGallery({ photos = [] }) {
   const prefersReducedMotion = usePrefersReducedMotion();
   const hydrated = useSyncExternalStore(subscribeNoop, () => true, () => false);
 
-  const streamPlates = useMemo(() => {
-    if (!photos.length) return [];
-    const targetCount = Math.max(photos.length, 10);
-    return Array.from({ length: targetCount }, (_, idx) => ({
-      ...photos[idx % photos.length],
-      photoIndex: idx % photos.length,
-      slotKey: `stream-${idx}`,
-    }));
-  }, [photos]);
+  const uniquePlates = useMemo(
+    () =>
+      photos.map((photo, idx) => ({
+        ...photo,
+        photoIndex: idx,
+        slotKey: photo.id || `plate-${idx}`,
+      })),
+    [photos]
+  );
 
+  // Distribute each unique photograph cleanly across columns without duplicating any photo
   const matrixColumns = useMemo(() => {
-    if (!photos.length) return [];
-    const colCount = Math.min(7, Math.max(5, photos.length));
+    if (!uniquePlates.length) return [];
+    const colCount = Math.min(5, Math.max(1, uniquePlates.length));
     const cols = Array.from({ length: colCount }, () => []);
-    const tileCount = Math.max(photos.length, colCount * 2);
-    for (let i = 0; i < tileCount; i++) {
-      cols[i % colCount].push({
-        ...photos[i % photos.length],
-        photoIndex: i % photos.length,
-        slotKey: `matrix-${i}`,
-      });
-    }
+    uniquePlates.forEach((plate, idx) => {
+      cols[idx % colCount].push(plate);
+    });
     return cols;
-  }, [photos]);
+  }, [uniquePlates]);
 
   const tickerLine = useMemo(() => {
-    if (!photos.length) return 'STILL LIGHT · SILENT OBSERVATIONS';
-    return photos
+    if (!uniquePlates.length) return 'STILL LIGHT · SILENT OBSERVATIONS';
+    return uniquePlates
       .map((p) => [p.title, p.location].filter((v) => v && v !== 'Unknown').join(' · '))
       .filter(Boolean)
       .join('   ·   ');
-  }, [photos]);
+  }, [uniquePlates]);
 
   useEffect(() => {
     const root = rootRef.current;
-    if (!root || !photos.length || prefersReducedMotion) return undefined;
+    if (!root || !uniquePlates.length || prefersReducedMotion) return undefined;
 
     const ctx = gsap.context(() => {
       if (viewMode === 'stream') {
         if (tickerRef.current) {
           gsap.fromTo(
             tickerRef.current,
-            { xPercent: 14, opacity: 0.16 },
+            { xPercent: 12, opacity: 0.25 },
             {
-              xPercent: -34,
+              xPercent: -30,
               opacity: 0.52,
               ease: 'none',
               scrollTrigger: {
@@ -97,27 +93,29 @@ export default function PhotographyGallery({ photos = [] }) {
           if (!cardEl || !innerEl) return;
 
           const isLeft = idx % 2 === 0;
-          const enterX = isLeft ? -38 : 38;
-          const enterZRot = isLeft ? 5 : -5;
-          const enterSkew = isLeft ? -18 : 18;
+          const enterX = isLeft ? -34 : 34;
+          const enterZRot = isLeft ? 4.5 : -4.5;
+          const enterSkew = isLeft ? -16 : 16;
+          const isInitialPair = idx < 2;
 
+          // Keep the opening pair framed and visible immediately on load while still 3D-scrubbing on scroll
           gsap.set(cardEl, {
-            z: 280,
-            rotateX: 70,
-            rotateZ: enterZRot,
-            xPercent: enterX,
-            skewX: enterSkew,
-            yPercent: 72,
-            opacity: 0.08,
+            z: isInitialPair ? 40 : 260,
+            rotateX: isInitialPair ? 14 : 68,
+            rotateZ: isInitialPair ? enterZRot * 0.2 : enterZRot,
+            xPercent: isInitialPair ? enterX * 0.15 : enterX,
+            skewX: isInitialPair ? enterSkew * 0.2 : enterSkew,
+            yPercent: isInitialPair ? 0 : 56,
+            opacity: isInitialPair ? 0.92 : 0.14,
           });
-          gsap.set(innerEl, { scaleY: 1.55 });
+          gsap.set(innerEl, { scaleY: isInitialPair ? 1.08 : 1.52 });
 
           const cardTl = gsap.timeline({
             scrollTrigger: {
               trigger: cardEl,
-              start: 'top bottom+=10%',
-              end: 'bottom top-=18%',
-              scrub: 0.9,
+              start: isInitialPair ? 'top 88%' : 'top bottom+=8%',
+              end: 'bottom top-=16%',
+              scrub: 0.85,
               invalidateOnRefresh: true,
             },
           });
@@ -142,18 +140,18 @@ export default function PhotographyGallery({ photos = [] }) {
             .to(
               cardEl,
               {
-                z: 240,
-                rotateX: -50,
+                z: 220,
+                rotateX: -48,
                 rotateZ: -enterZRot * 0.35,
                 xPercent: -enterX * 0.4,
                 skewX: -enterSkew * 0.5,
-                opacity: 0.14,
+                opacity: 0.16,
                 ease: 'power2.in',
-                duration: 0.34,
+                duration: 0.35,
               },
-              0.66
+              0.65
             )
-            .to(innerEl, { scaleY: 1.42, ease: 'power2.in', duration: 0.34 }, 0.66);
+            .to(innerEl, { scaleY: 1.4, ease: 'power2.in', duration: 0.35 }, 0.65);
         });
 
         if (archRef.current) {
@@ -161,17 +159,17 @@ export default function PhotographyGallery({ photos = [] }) {
           if (glyphs.length) {
             gsap.fromTo(
               glyphs,
-              { yPercent: 180, opacity: 0.1 },
+              { yPercent: 160, opacity: 0.15 },
               {
                 yPercent: 0,
                 opacity: 1,
                 ease: 'power2.out',
-                stagger: { each: 0.04, from: 'center' },
+                stagger: { each: 0.035, from: 'center' },
                 scrollTrigger: {
                   trigger: archRef.current,
-                  start: 'top 90%',
-                  end: 'center 42%',
-                  scrub: 0.9,
+                  start: 'top 92%',
+                  end: 'center 52%',
+                  scrub: 0.85,
                 },
               }
             );
@@ -179,28 +177,19 @@ export default function PhotographyGallery({ photos = [] }) {
         }
       }
 
-      if (matrixRef.current) {
+      if (viewMode === 'grid' && matrixRef.current) {
         const cols = matrixRef.current.querySelectorAll(`.${styles.matrixCol}`);
         if (cols.length) {
           gsap.fromTo(
             cols,
-            { yPercent: viewMode === 'grid' ? 35 : 140, opacity: 0.08, scale: 0.94 },
+            { yPercent: 28, opacity: 0.12, scale: 0.95 },
             {
               yPercent: 0,
               opacity: 1,
               scale: 1,
               ease: 'power2.out',
               stagger: { each: 0.06, from: 'center' },
-              scrollTrigger:
-                viewMode === 'grid'
-                  ? undefined
-                  : {
-                      trigger: matrixRef.current,
-                      start: 'top 94%',
-                      end: 'center 52%',
-                      scrub: 0.9,
-                    },
-              duration: viewMode === 'grid' ? 0.75 : undefined,
+              duration: 0.75,
             }
           );
         }
@@ -208,7 +197,7 @@ export default function PhotographyGallery({ photos = [] }) {
     }, rootRef);
 
     return () => ctx.revert();
-  }, [viewMode, photos.length, streamPlates.length, prefersReducedMotion]);
+  }, [viewMode, uniquePlates.length, prefersReducedMotion]);
 
   const handleClose = () => {
     const returnIdx = activeIndex;
@@ -245,7 +234,7 @@ export default function PhotographyGallery({ photos = [] }) {
           className={`${styles.modeBtn} ${viewMode === 'grid' ? styles.modeActive : ''}`}
           onClick={() => setViewMode('grid')}
         >
-          INDEX [{String(photos.length).padStart(2, '0')}]
+          INDEX [{String(uniquePlates.length).padStart(2, '0')}]
         </button>
       </div>
 
@@ -257,9 +246,8 @@ export default function PhotographyGallery({ photos = [] }) {
             </div>
           </div>
 
-          {/* Grid 1: Dense Staggered 2-column 3D darkroom corridor */}
           <div className={styles.gridWrap}>
-            {streamPlates.map((plate, idx) => (
+            {uniquePlates.map((plate, idx) => (
               <figure
                 key={plate.slotKey}
                 ref={(el) => {
@@ -269,10 +257,10 @@ export default function PhotographyGallery({ photos = [] }) {
               >
                 <button
                   ref={(el) => {
-                    if (idx < photos.length) triggerRefs.current[plate.photoIndex] = el;
+                    triggerRefs.current[plate.photoIndex] = el;
                   }}
                   type="button"
-                  data-testid={idx < photos.length ? 'photo-trigger' : undefined}
+                  data-testid="photo-trigger"
                   data-cursor="INSPECT"
                   className={styles.trigger}
                   onClick={() => (plate.hero_image ? setActiveIndex(plate.photoIndex) : null)}
@@ -314,46 +302,45 @@ export default function PhotographyGallery({ photos = [] }) {
             </p>
           </div>
         </section>
-      ) : null}
-
-      {/* Grid 2: Symmetrical multi-column matrix rising from center with edge vignette */}
-      <section className={styles.matrixSection}>
-        <div
-          ref={matrixRef}
-          className={styles.matrixGrid}
-          style={{
-            gridTemplateColumns: `repeat(${Math.max(1, matrixColumns.length)}, minmax(0, 1fr))`,
-          }}
-        >
-          {matrixColumns.map((colItems, colIdx) => (
-            <div key={`col-${colIdx}`} className={styles.matrixCol}>
-              {colItems.map((item) => (
-                <button
-                  key={item.slotKey}
-                  ref={(el) => {
-                    if (viewMode === 'grid') triggerRefs.current[item.photoIndex] = el;
-                  }}
-                  type="button"
-                  data-testid={viewMode === 'grid' ? 'photo-trigger' : undefined}
-                  data-cursor="INSPECT"
-                  className={styles.matrixTileBtn}
-                  onClick={() => (item.hero_image ? setActiveIndex(item.photoIndex) : null)}
-                  aria-label={`Inspect ${item.title || 'Archive photograph'} in Lighttable`}
-                >
-                  <div className={styles.matrixTile}>
-                    <ArchiveMedia
-                      src={item.hero_image}
-                      alt={item.title || 'Archive photograph'}
-                      className={`${styles.media} cinematic-image`}
-                      sizes="15vw"
-                    />
-                  </div>
-                </button>
-              ))}
-            </div>
-          ))}
-        </div>
-      </section>
+      ) : (
+        <section className={styles.matrixSection}>
+          <div
+            ref={matrixRef}
+            className={styles.matrixGrid}
+            style={{
+              gridTemplateColumns: `repeat(${Math.max(1, matrixColumns.length)}, minmax(0, 1fr))`,
+            }}
+          >
+            {matrixColumns.map((colItems, colIdx) => (
+              <div key={`col-${colIdx}`} className={styles.matrixCol}>
+                {colItems.map((item) => (
+                  <button
+                    key={item.slotKey}
+                    ref={(el) => {
+                      triggerRefs.current[item.photoIndex] = el;
+                    }}
+                    type="button"
+                    data-testid="photo-trigger"
+                    data-cursor="INSPECT"
+                    className={styles.matrixTileBtn}
+                    onClick={() => (item.hero_image ? setActiveIndex(item.photoIndex) : null)}
+                    aria-label={`Inspect ${item.title || 'Archive photograph'} in Lighttable`}
+                  >
+                    <div className={styles.matrixTile}>
+                      <ArchiveMedia
+                        src={item.hero_image}
+                        alt={item.title || 'Archive photograph'}
+                        className={`${styles.media} cinematic-image`}
+                        sizes="20vw"
+                      />
+                    </div>
+                  </button>
+                ))}
+              </div>
+            ))}
+          </div>
+        </section>
+      )}
 
       <LighttableModal
         photos={photos}
