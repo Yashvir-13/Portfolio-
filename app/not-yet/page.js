@@ -2,6 +2,8 @@ import styles from './notYet.module.css';
 import { getPublishedContent } from '@/lib/content.js';
 import DecodeText from '@/components/DecodeText';
 import KineticLine from '@/components/KineticLine';
+import SoftLaborFilter from '@/components/SoftLaborFilter';
+import softStyles from '@/components/SoftLabor.module.css';
 
 export default async function NotYet() {
   const notYet = await getPublishedContent('unfinished');
@@ -14,6 +16,8 @@ export default async function NotYet() {
 
   return (
     <div className={styles.container}>
+      <SoftLaborFilter />
+
       <div className={styles.topMeta}>
         <span className="text-mono fade-in">ARCHIVE / NOT YET</span>
         <span className="text-mono fade-in">
@@ -27,30 +31,26 @@ export default async function NotYet() {
 
       <ul className={styles.list}>
         {notYet.map((item, index) => (
-          <li key={item.slug} className={styles.item}>
-            <h2
-              className={`${styles.title} fade-in`}
-              style={{ animationDelay: `${0.15 + index * 0.08}s` }}
-            >
-              {item.title}
-            </h2>
-            <div
-              className={`${styles.meta} fade-in`}
-              style={{ animationDelay: `${0.3 + index * 0.08}s` }}
-            >
-              <DecodeText
-                className="text-mono"
-                text={`${item.metadata?.unfinished_type || 'Unknown'} / ${
-                  item.date ? item.date.getFullYear() : 'Unknown'
-                }`}
-              />
+          <li
+            key={item.slug}
+            tabIndex={0}
+            className={`${styles.item} ${softStyles.dissolveTrigger}`}
+          >
+            <div className={styles.itemHeader}>
+              <span className={styles.accentDot} aria-hidden="true" />
+              <span className="text-mono">NO. {String(index + 1).padStart(2, '0')}</span>
+              <span className={styles.hairline} aria-hidden="true" />
+              <div className={styles.meta}>
+                <DecodeText
+                  className="text-mono"
+                  text={`${item.metadata?.unfinished_type || 'DRAFT'} / ${
+                    item.date ? item.date.getFullYear() : '2026'
+                  }`}
+                />
+              </div>
             </div>
-            <p
-              className={`${styles.description} drift-up`}
-              style={{ animationDelay: `${0.45 + index * 0.08}s` }}
-            >
-              {item.excerpt}
-            </p>
+            <h2 className={`${styles.title} ${softStyles.dissolveTitle}`}>{item.title}</h2>
+            {item.excerpt ? <p className={styles.description}>{item.excerpt}</p> : null}
           </li>
         ))}
       </ul>

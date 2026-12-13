@@ -1,0 +1,257 @@
+.wrap {
+  display: flex;
+  flex-direction: column;
+  gap: 4rem;
+}
+
+.filterBar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem 1.75rem;
+  border-bottom: 1px solid var(--border);
+  padding-bottom: 1.25rem;
+}
+
+.filterBtn {
+  background: none;
+  border: none;
+  padding: 0.25rem 0;
+  display: inline-flex;
+  align-items: baseline;
+  gap: 0.45rem;
+  font-family: var(--font-mono);
+  font-size: 0.65rem;
+  letter-spacing: 0.18em;
+  color: var(--muted);
+  cursor: pointer;
+  border-bottom: 1px solid transparent;
+  transition: color 0.25s ease, border-color 0.25s ease;
+}
+
+.filterBtn:hover,
+.filterBtn:focus-visible {
+  color: var(--foreground);
+}
+
+.filterBtn:focus-visible {
+  outline: 1px solid var(--foreground);
+  outline-offset: 4px;
+}
+
+.filterActive {
+  color: var(--foreground);
+  border-bottom-color: var(--accent-red);
+}
+
+.filterCount {
+  font-size: 0.55rem;
+  opacity: 0.65;
+}
+
+.splitStage {
+  display: grid;
+  grid-template-columns: minmax(0, 1.15fr) minmax(0, 0.85fr);
+  gap: 5vw;
+  align-items: start;
+}
+
+.ledger {
+  display: flex;
+  flex-direction: column;
+}
+
+.row {
+  display: flex;
+  flex-direction: column;
+  gap: 0.85rem;
+  padding: 2.25rem 0;
+  border-bottom: 1px solid var(--border);
+  transition: border-color 0.35s ease, transform 0.35s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.row:hover,
+.row:focus-visible {
+  border-bottom-color: rgba(224, 221, 215, 0.32);
+  transform: translateX(6px);
+}
+
+.row:focus-visible {
+  outline: 1px solid var(--foreground);
+  outline-offset: 6px;
+}
+
+.rowMeta {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  color: var(--muted);
+}
+
+.dot {
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+  background-color: var(--border);
+  transition: background-color 0.3s ease;
+}
+
+.row[data-active='true'] .dot,
+.row:hover .dot,
+.row:focus-visible .dot {
+  background-color: var(--accent-red);
+}
+
+.rowTitle {
+  font-family: var(--font-display);
+  font-weight: 300;
+  font-size: clamp(1.9rem, 3.6vw, 3.1rem);
+  line-height: 1.08;
+  margin: 0;
+  color: var(--foreground);
+}
+
+.mobileExcerpt {
+  display: none;
+  font-family: var(--font-serif);
+  font-size: 0.98rem;
+  line-height: 1.55;
+  color: var(--muted);
+  margin: 0;
+}
+
+.previewColumn {
+  position: relative;
+}
+
+.previewSticky {
+  position: sticky;
+  top: 7rem;
+  padding: 2.5rem;
+  border: 1px solid var(--border);
+  background: #050504;
+  overflow: hidden;
+  min-height: 320px;
+}
+
+.backdropWrap {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  z-index: 0;
+  -webkit-mask-image: radial-gradient(ellipse 75% 75% at 50% 50%, #000 10%, transparent 78%);
+  mask-image: radial-gradient(ellipse 75% 75% at 50% 50%, #000 10%, transparent 78%);
+}
+
+.backdropMedia {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  opacity: 0.11;
+  filter: grayscale(100%) contrast(1.1);
+}
+
+.previewInner {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 1.5rem;
+}
+
+.previewHeader {
+  display: flex;
+  align-items: center;
+  gap: 0.85rem;
+}
+
+.previewRule {
+  flex: 1;
+  height: 1px;
+  background: var(--border);
+}
+
+.previewTitle {
+  font-family: var(--font-display);
+  font-weight: 300;
+  font-size: clamp(1.75rem, 2.6vw, 2.4rem);
+  line-height: 1.08;
+  color: var(--foreground);
+  margin: 0;
+}
+
+.stanzaBlock {
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+}
+
+.stanzaLine {
+  font-family: var(--font-serif);
+  font-size: 1.15rem;
+  line-height: 1.55;
+  color: rgba(224, 221, 215, 0.88);
+  margin: 0;
+}
+
+.pullQuote {
+  font-family: var(--font-serif);
+  font-size: 1.1rem;
+  line-height: 1.65;
+  color: rgba(224, 221, 215, 0.82);
+  margin: 0;
+}
+
+.readAction {
+  font-family: var(--font-mono);
+  font-size: 0.62rem;
+  letter-spacing: 0.2em;
+  color: var(--foreground);
+  border-bottom: 1px solid rgba(224, 221, 215, 0.35);
+  padding-bottom: 0.25rem;
+  width: fit-content;
+  margin-top: 0.5rem;
+  transition: border-color 0.25s ease, transform 0.25s ease;
+}
+
+.readAction:hover {
+  border-color: var(--foreground);
+  transform: translateX(4px);
+}
+
+@media (max-width: 1023px) {
+  .splitStage {
+    grid-template-columns: 1fr;
+    gap: 2rem;
+  }
+
+  .previewColumn {
+    display: none;
+  }
+
+  .mobileExcerpt {
+    display: block;
+  }
+}
+
+@media (max-width: 768px) {
+  .wrap {
+    gap: 2.25rem;
+  }
+
+  .row {
+    padding: 1.5rem 0;
+  }
+
+  .rowTitle {
+    font-size: clamp(1.55rem, 6.5vw, 2.1rem);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .row,
+  .filterBtn,
+  .dot,
+  .readAction {
+    transition: none;
+  }
+}
