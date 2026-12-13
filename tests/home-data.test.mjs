@@ -80,7 +80,7 @@ test('buildHomeData formats poem stanzaLines, decodes essay entities, and exclud
         title: 'Quiet Essay',
         type: 'essay',
         date: new Date('2025-11-10'),
-        body: '<p>Notes on&nbsp;memory &amp; cinema&rsquo;s stillness.</p><div class="subscription-widget-wrap">Subscribe</div>',
+        body: '<p>Notes on&nbsp;memory &amp; cinema&rsquo;s stillness.</p><p>others jumped in vainThey all stood</p><div class="subscription-widget-wrap">Subscribe</div>',
         thumbnail: 'https://youtu.be/dQw4w9WgXcQ',
       },
     ],
@@ -97,7 +97,10 @@ test('buildHomeData formats poem stanzaLines, decodes essay entities, and exclud
   assert.equal(result.featuredWritings[0].backdropImage, null);
 
   assert.deepEqual(result.featuredWritings[1].stanzaLines, []);
-  assert.equal(result.featuredWritings[1].pullQuote, 'Notes on memory & cinema’s stillness.');
+  assert.equal(
+    result.featuredWritings[1].pullQuote,
+    'Notes on memory & cinema’s stillness. others jumped in vain. They all stood'
+  );
   assert.equal(
     result.featuredWritings[1].backdropImage,
     'https://img.youtube.com/vi/dQw4w9WgXcQ/maxresdefault.jpg'

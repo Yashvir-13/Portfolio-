@@ -48,9 +48,9 @@ export default function IlluminatedVerse({ writings = [] }) {
       });
 
       envelopeTl
-        .to(zoomStage, { z: 0, scale: 1, opacity: 1, duration: 0.09, ease: 'power3.out' }, 0)
-        .to(zoomStage, { z: 0, scale: 1, opacity: 1, duration: 0.79, ease: 'none' }, 0.09)
-        .to(zoomStage, { z: -420, scale: 0.74, opacity: 0, duration: 0.12, ease: 'power2.in' }, 0.88);
+        .to(zoomStage, { z: 0, scale: 1, opacity: 1, duration: 0.06, ease: 'power3.out' }, 0)
+        .to(zoomStage, { z: 0, scale: 1, opacity: 1, duration: 0.84, ease: 'none' }, 0.06)
+        .to(zoomStage, { z: -420, scale: 0.74, opacity: 0, duration: 0.1, ease: 'power2.in' }, 0.9);
 
       writings.forEach((_, idx) => {
         const slideEl = slideRefs.current[idx];
@@ -72,7 +72,7 @@ export default function IlluminatedVerse({ writings = [] }) {
             filter: 'blur(4px)',
           });
           if (chars.length) {
-            gsap.set(chars, { opacity: 0.18, yPercent: 28, color: '#732626' });
+            gsap.set(chars, { opacity: 0.48, yPercent: 18, color: '#8f4343' });
           }
         }
       });
@@ -84,8 +84,8 @@ export default function IlluminatedVerse({ writings = [] }) {
         scrollTrigger: {
           trigger: runway,
           start: 'top top',
-          end: '86% bottom',
-          scrub: 0.5,
+          end: '88% bottom',
+          scrub: 0.35,
           invalidateOnRefresh: true,
           onUpdate: (self) => {
             const next = getWritingActiveIndex(self.progress, count);
@@ -95,8 +95,8 @@ export default function IlluminatedVerse({ writings = [] }) {
       });
 
       for (let i = 0; i < count - 1; i++) {
-        const transStart = (i + 0.52) * segment;
-        const transDur = segment * 0.48;
+        const transStart = (i + 0.6) * segment;
+        const transDur = segment * 0.4;
         const outSlide = slideRefs.current[i];
         const inSlide = slideRefs.current[i + 1];
         const inChars = textLayerRefs.current[i + 1]?.querySelectorAll(`.${styles.verseChar}`) || [];
@@ -111,7 +111,7 @@ export default function IlluminatedVerse({ writings = [] }) {
               opacity: 0,
               filter: 'blur(3px)',
               ease: 'power2.in',
-              duration: transDur * 0.72,
+              duration: transDur * 0.85,
             },
             transStart
           );
@@ -127,9 +127,9 @@ export default function IlluminatedVerse({ writings = [] }) {
               opacity: 1,
               filter: 'blur(0px)',
               ease: 'power2.out',
-              duration: transDur * 0.8,
+              duration: transDur * 0.9,
             },
-            transStart + transDur * 0.15
+            transStart + transDur * 0.08
           );
         }
 
@@ -140,11 +140,11 @@ export default function IlluminatedVerse({ writings = [] }) {
               opacity: 1,
               yPercent: 0,
               color: '#e0ddd7',
-              stagger: 0.008,
+              stagger: { amount: transDur * 0.35 },
               ease: 'power2.out',
-              duration: transDur * 0.72,
+              duration: transDur * 0.45,
             },
-            transStart + transDur * 0.22
+            transStart + transDur * 0.08
           );
         }
       }

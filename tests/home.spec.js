@@ -30,6 +30,14 @@ test.describe('Home Floaty Diagonal, Bridge & R3F Scrollytelling', () => {
     await expect(page.locator('[data-testid="illuminated-verse"]')).toBeVisible();
     await expect(page.locator('[data-testid="desk-marginalia"]')).toBeVisible();
 
+    const writingSlides = page.locator('[data-testid="writing-chamber-slide"]');
+    const writingCount = await writingSlides.count();
+    expect(writingCount).toBeGreaterThanOrEqual(1);
+    for (let i = 0; i < writingCount; i++) {
+      const opacity = await writingSlides.nth(i).evaluate((el) => getComputedStyle(el).opacity);
+      expect(opacity).toBe('1');
+    }
+
     // Reduced motion keeps all 4 diagonal project links visible at opacity 1
     const slides = page.locator('[data-testid="diagonal-project-slide"]');
     for (let i = 0; i < 4; i++) {
@@ -232,5 +240,45 @@ test.describe('Home Floaty Diagonal, Bridge & R3F Scrollytelling', () => {
       }).length;
     });
     expect(proxiedRemoteCount).toBe(0);
+  });
+
+  test('IlluminatedVerse cycles focal manuscripts along Z-depth on scroll and reverses cleanly', async ({ page }) => {
+    await page.goto('/', { waitUntil: 'domcontentloaded' });
+    await expect(page.locator('[data-scroll-ready="true"]')).toBeAttached({ timeout: 10000 });
+    await expect(page.locator('.pin-spacer')).toHaveCount(0);
+
+    const chamber = page.locator('[data-testid="illuminated-verse"]');
+    await expect(chamber).toBeVisible();
+
+    const slideCount = await chamber.locator('[data-testid="writing-chamber-slide"]').count();
+    expect(slideCount).toBeGreaterThanOrEqual(1);
+
+    if (slideCount > 1) {
+      const { startY, height } = await chamber.evaluate((el) => {
+        const rect = el.getBoundingClientRect();
+        return { startY: window.scrollY + rect.top, height: rect.height };
+      });
+
+      await page.evaluate((y) => window.scrollTo(0, y), startY + height * 0.65);
+      await page.waitForTimeout(550);
+      const midIdx = Number(await chamber.getAttribute('data-active-index'));
+      expect(midIdx).toBeGreaterThanOrEqual(1);
+
+      // Reverse scroll back to first manuscript and confirm focal slide restores opacity >= 0.95
+      await page.evaluate((y) => window.scrollTo(0, y), startY + height * 0.06);
+      await page.waitForTimeout(600);
+      await expect(chamber).toHaveAttribute('data-active-index', '0');
+
+      const firstSlideOpacity = await chamber
+        .locator('[data-testid="writing-chamber-slide"]')
+        .first()
+        .evaluate((el) => Number.parseFloat(getComputedStyle(el).opacity) || 0);
+      expect(firstSlideOpacity).toBeGreaterThanOrEqual(0.95);
+    }
+
+    const overflow = await page.evaluate(
+      () => document.documentElement.scrollWidth > window.innerWidth
+    );
+    expect(overflow).toBe(false);
   });
 });
