@@ -1,0 +1,55 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {
+  stripBioPlainText,
+  sampleLuminanceGridToGlyphs,
+  stepGlyphPhysics,
+} from '../lib/bioGlyphSampler.js';
+
+test('stripBioPlainText strips HTML and falls back cleanly on empty bio', () => {
+  assert.equal(stripBioPlainText('<p>Hello <em>world</em>.</p>'), 'Hello world.');
+  assert.ok(stripBioPlainText('').includes('Yashvir Singh'));
+});
+
+test('sampleLuminanceGridToGlyphs skips dark shadow cells and assigns sequential bio characters', () => {
+  // 2x2 RGBA buffer: top-left black, top-right bright white, bottom-left mid-gray, bottom-right black
+  const rgba = new Uint8ClampedArray([
+    0, 0, 0, 255,
+    255, 255, 255, 255,
+    140, 140, 140, 255,
+    0, 0, 0, 255,
+  ]);
+
+  const glyphs = sampleLuminanceGridToGlyphs({
+    rgba,
+    width: 2,
+    height: 2,
+    cols: 2,
+    rows: 2,
+    canvasWidth: 200,
+    canvasHeight: 200,
+    bioText: 'AB',
+  });
+
+  assert.equal(glyphs.length, 2);
+  assert.equal(glyphs[0].char, 'A');
+  assert.equal(glyphs[1].char, 'B');
+  assert.ok(glyphs[0].brightness > glyphs[1].brightness);
+});
+
+test('stepGlyphPhysics repels nearby glyphs on hover and springs them home when pointer leaves', () => {
+  const glyphs = [
+    { homeX: 100, homeY: 100, x: 100, y: 100, vx: 0, vy: 0, char: 'Y', brightness: 0.9 },
+  ];
+
+  // Pointer just left of particle triggers rightward repulsion
+  stepGlyphPhysics(glyphs, { x: 90, y: 100, active: true, attract: false }, { radius: 80 });
+  assert.ok(glyphs[0].x > 100);
+
+  // Release pointer -> particle springs smoothly back toward homeX
+  const displacedX = glyphs[0].x;
+  for (let i = 0; i < 40; i++) {
+    stepGlyphPhysics(glyphs, { x: -999, y: -999, active: false, attract: false });
+  }
+  assert.ok(Math.abs(glyphs[0].x - 100) < Math.abs(displacedX - 100));
+});

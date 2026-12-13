@@ -2,8 +2,8 @@
 
 import { useState } from 'react';
 import { AnimatePresence, motion } from 'motion/react';
-import TactileFrame from './TactileFrame';
-import ZoomAperture from './ZoomAperture';
+import BioGlyphPortrait from './BioGlyphPortrait';
+import { optimizeMediaUrl } from '@/lib/contentHydration';
 import aboutStyles from '@/app/about/about.module.css';
 import styles from './AboutInteractive.module.css';
 
@@ -38,6 +38,23 @@ const KEYWORD_PRINTS = {
   },
 };
 
+function AboutKeyword({ id, activeKey, onHover, onToggle, children }) {
+  return (
+    <button
+      type="button"
+      data-testid="about-keyword"
+      className={`${styles.keywordBtn} ${activeKey === id ? styles.keywordActive : ''}`}
+      onMouseEnter={() => onHover(id)}
+      onMouseLeave={() => onHover(null)}
+      onFocus={() => onHover(id)}
+      onBlur={() => onHover(null)}
+      onClick={() => onToggle(id)}
+    >
+      {children}
+    </button>
+  );
+}
+
 export default function AboutInteractive({
   timeString,
   profilePicUrl,
@@ -46,22 +63,23 @@ export default function AboutInteractive({
   email,
 }) {
   const [activeKey, setActiveKey] = useState(null);
+  const [copied, setCopied] = useState(false);
   const activePrint = activeKey ? KEYWORD_PRINTS[activeKey] : null;
+  const resolvedEmail = email || 'yashvir.126@gmail.com';
 
-  const Keyword = ({ id, children }) => (
-    <button
-      type="button"
-      data-testid="about-keyword"
-      className={`${styles.keywordBtn} ${activeKey === id ? styles.keywordActive : ''}`}
-      onMouseEnter={() => setActiveKey(id)}
-      onMouseLeave={() => setActiveKey(null)}
-      onFocus={() => setActiveKey(id)}
-      onBlur={() => setActiveKey(null)}
-      onClick={() => setActiveKey((prev) => (prev === id ? null : id))}
-    >
-      {children}
-    </button>
-  );
+  const handleCopyEmail = async () => {
+    try {
+      await navigator.clipboard.writeText(resolvedEmail);
+      setCopied(true);
+      window.setTimeout(() => setCopied(false), 2000);
+    } catch {
+      setCopied(false);
+    }
+  };
+
+  const toggleKeyword = (id) => {
+    setActiveKey((prev) => (prev === id ? null : id));
+  };
 
   return (
     <div className={aboutStyles.container}>
@@ -72,19 +90,11 @@ export default function AboutInteractive({
 
       <div className={aboutStyles.content}>
         <div className={aboutStyles.portraitWrapper} data-cursor="PORTRAIT">
-          <TactileFrame intensity={3.5} shift={14}>
-            <ZoomAperture mode="pullback">
-              {profilePicUrl ? (
-                <img
-                  src={profilePicUrl}
-                  className={`${aboutStyles.portrait} cinematic-image`}
-                  alt="Portrait"
-                />
-              ) : (
-                <div className={`${aboutStyles.portrait} cinematic-image`} />
-              )}
-            </ZoomAperture>
-          </TactileFrame>
+          <BioGlyphPortrait
+            src={profilePicUrl}
+            bioText={aboutText}
+            portraitClassName={`${aboutStyles.portrait} cinematic-image`}
+          />
         </div>
 
         <div className={aboutStyles.textSection}>
@@ -121,18 +131,52 @@ export default function AboutInteractive({
               }`}
             >
               <p className={`${aboutStyles.intro} drift-up`} style={{ animationDelay: '0.35s' }}>
-                I’m Yashvir Singh. I study <Keyword id="cs">computer science</Keyword>, make
-                software, take photographs, write sometimes, and have been trying to make{' '}
-                <Keyword id="film">films</Keyword> for longer than I’d like to admit.
+                I’m Yashvir Singh. I study{' '}
+                <AboutKeyword
+                  id="cs"
+                  activeKey={activeKey}
+                  onHover={setActiveKey}
+                  onToggle={toggleKeyword}
+                >
+                  computer science
+                </AboutKeyword>
+                , make software, take photographs, write sometimes, and have been trying to make{' '}
+                <AboutKeyword
+                  id="film"
+                  activeKey={activeKey}
+                  onHover={setActiveKey}
+                  onToggle={toggleKeyword}
+                >
+                  films
+                </AboutKeyword>{' '}
+                for longer than I’d like to admit.
               </p>
               <p className={`${aboutStyles.body} drift-up`} style={{ animationDelay: '0.45s' }}>
                 I tend to jump between things. I’ll spend a week building something, get distracted
-                by a <Keyword id="camera">camera</Keyword>, disappear into a film, and eventually
+                by a{' '}
+                <AboutKeyword
+                  id="camera"
+                  activeKey={activeKey}
+                  onHover={setActiveKey}
+                  onToggle={toggleKeyword}
+                >
+                  camera
+                </AboutKeyword>
+                , disappear into a film, and eventually
                 come back with another idea I probably don’t have time for.
               </p>
               <p className={`${aboutStyles.body} drift-up`} style={{ animationDelay: '0.55s' }}>
                 I’m interested in cinema, photography, technology, writing, time, memory, and
-                whatever else happens to keep me awake at <Keyword id="late">2 AM</Keyword>. I like
+                whatever else happens to keep me awake at{' '}
+                <AboutKeyword
+                  id="late"
+                  activeKey={activeKey}
+                  onHover={setActiveKey}
+                  onToggle={toggleKeyword}
+                >
+                  2 AM
+                </AboutKeyword>
+                . I like
                 seeing what happens when I approach the same idea from a different direction.
               </p>
               <p className={`${aboutStyles.body} drift-up`} style={{ animationDelay: '0.65s' }}>
@@ -169,9 +213,18 @@ export default function AboutInteractive({
               </a>
             )}
 
-            <a href={`mailto:${email || 'yashvir.126@gmail.com'}`} className="text-mono">
-              {email || 'yashvir.126@gmail.com'}
-            </a>
+            <div className={styles.emailRow}>
+              <a href={`mailto:${resolvedEmail}`} className="text-mono">
+                {resolvedEmail}
+              </a>
+              <button
+                type="button"
+                className={styles.copyBtn}
+                onClick={handleCopyEmail}
+              >
+                {copied ? '[COPIED]' : '[COPY]'}
+              </button>
+            </div>
 
             <a
               href="https://github.com/Yashvir-13"
@@ -217,7 +270,11 @@ export default function AboutInteractive({
                   ease: [0.16, 1, 0.3, 1],
                 }}
               >
-                <img src={card.src} alt="" className={styles.contactImg} />
+                <img
+                  src={optimizeMediaUrl(card.src, 420)}
+                  alt=""
+                  className={styles.contactImg}
+                />
                 <span className={styles.contactLabel}>{card.caption}</span>
               </motion.div>
             ))}

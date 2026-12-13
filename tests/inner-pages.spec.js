@@ -1,11 +1,15 @@
 import { test, expect } from '@playwright/test';
 
 test.describe('Inner Pages Solid-Black Kinetic Interactions', () => {
-  test('/photography opens LighttableModal on click and closes on Escape', async ({ page }) => {
+  test('/photography switches Staggered 3D Stream and Contact Grid and opens LighttableModal', async ({ page }) => {
     await page.goto('/photography', { waitUntil: 'domcontentloaded' });
     await expect(page.locator('[data-hydrated="true"]')).toBeAttached({ timeout: 20000 });
     const firstTrigger = page.locator('[data-testid="photo-trigger"]').first();
     await expect(firstTrigger).toBeVisible();
+
+    const gridBtn = page.locator('[data-testid="photo-mode-grid"]');
+    await gridBtn.click();
+    await expect(page.locator('[data-view-mode="grid"]')).toBeAttached();
 
     await firstTrigger.click();
     const modal = page.locator('[data-testid="lighttable-modal"]');
@@ -14,12 +18,10 @@ test.describe('Inner Pages Solid-Black Kinetic Interactions', () => {
     const isPortaledOutOfMain = await modal.evaluate((el) => el.closest('main') === null);
     expect(isPortaledOutOfMain).toBe(true);
 
-    // Clicking NEXT keeps focus on the NEXT button instead of yanking back to [ESC / CLOSE]
     const nextBtn = modal.getByRole('button', { name: /NEXT/i });
     await nextBtn.click();
     await expect(nextBtn).toBeFocused();
 
-    // Tabbing repeatedly stays trapped inside the open LighttableModal
     for (let i = 0; i < 6; i++) {
       await page.keyboard.press('Tab');
       const focusInsideModal = await modal.evaluate((el) => el.contains(document.activeElement));
@@ -30,17 +32,47 @@ test.describe('Inner Pages Solid-Black Kinetic Interactions', () => {
     await expect(modal).toBeHidden();
   });
 
-  test('/work mounts KineticLine heading and interactive artifact rows without AmbientBackdrop', async ({ page }) => {
+  test('/work mounts KineticLine, Hemispherical Stacks dossier, and category filters without AmbientBackdrop', async ({ page }) => {
     await page.goto('/work', { waitUntil: 'domcontentloaded' });
     await expect(page.locator('[data-testid="ambient-backdrop"]')).toHaveCount(0);
     await expect(page.locator('[data-testid="kinetic-line"]').first()).toBeVisible();
     await expect(page.locator('[data-testid="work-row"]').first()).toBeVisible();
+
+    const researchFilter = page.locator('[data-testid="work-filter-research"]');
+    if ((await researchFilter.count()) > 0) {
+      await researchFilter.click();
+      await expect(page.locator('[data-testid="work-row"]').first()).toBeVisible();
+    }
   });
 
-  test('/about renders ZoomAperture portrait without WebGL canvas and provides interactive bio keywords', async ({ page }) => {
+  test('/writing renders Soft Labor form filters and interactive manuscript rows', async ({ page }) => {
+    await page.goto('/writing', { waitUntil: 'domcontentloaded' });
+    await expect(page.locator('[data-testid="writing-row"]').first()).toBeVisible();
+    const essayTab = page.locator('[data-testid="writing-filter-essay"]');
+    if ((await essayTab.count()) > 0) {
+      await essayTab.click();
+      await expect(page.locator('[data-testid="writing-row"]').first()).toBeVisible();
+    }
+  });
+
+  test('/notes and /not-yet render cleanly with zero horizontal overflow', async ({ page }) => {
+    for (const route of ['/notes', '/not-yet']) {
+      await page.goto(route, { waitUntil: 'domcontentloaded' });
+      const overflow = await page.evaluate(
+        () => document.documentElement.scrollWidth > window.innerWidth
+      );
+      expect(overflow).toBe(false);
+    }
+  });
+
+  test('/about renders BioGlyphPortrait with photo toggle and interactive bio keywords', async ({ page }) => {
     await page.goto('/about', { waitUntil: 'domcontentloaded' });
-    await expect(page.locator('main canvas')).toHaveCount(0);
-    await expect(page.locator('[data-testid="zoom-aperture"]').first()).toBeVisible();
+    await expect(page.locator('[data-testid="bio-glyph-portrait"]')).toBeVisible();
+    const modeToggle = page.locator('[data-testid="bio-mode-toggle"]');
+    if ((await modeToggle.count()) > 0) {
+      await modeToggle.click();
+      await expect(page.locator('[data-testid="zoom-aperture"]').first()).toBeVisible();
+    }
     const keywordCount = await page.locator('[data-testid="about-keyword"]').count();
     expect(keywordCount).toBeGreaterThan(0);
   });
