@@ -6,7 +6,10 @@ test('buildHomeData supplies 4 projects, 6 Lighttable-ready photos, and clean fa
   const result = buildHomeData({});
   assert.equal(result.featuredProjects.length, 4);
   assert.equal(result.featuredPhotos.length, 6);
-  assert.ok(result.featuredWritings.length >= 1);
+  assert.equal(result.featuredWritings.length, 3);
+  assert.equal(result.featuredWritings[0].slug, 'again');
+  assert.equal(result.featuredWritings[0].kind, 'POEM');
+  assert.ok(result.featuredWritings[0].stanzaLines.length >= 2);
   assert.ok(result.activeFilm.slug);
   assert.equal(result.activeNotes.length, 2);
   assert.equal(result.activeNotYet.length, 2);
@@ -59,4 +62,44 @@ test('buildHomeData avoids duplicate project slugs when DB contains only a singl
   const slugs = result.featuredProjects.map((p) => p.slug);
   assert.equal(slugs.length, 4);
   assert.equal(new Set(slugs).size, 4);
+});
+
+test('buildHomeData formats poem stanzaLines, decodes essay entities, and excludes video backdrops', () => {
+  const result = buildHomeData({
+    writings: [
+      {
+        slug: 'long-poem',
+        title: 'Long Poem',
+        type: 'poem',
+        date: new Date('2026-03-01'),
+        body: 'Line one\n\nLine two\nLine three\nLine four\nLine five\nLine six',
+        hero_image: 'https://example.com/reel.mp4',
+      },
+      {
+        slug: 'quiet-essay',
+        title: 'Quiet Essay',
+        type: 'essay',
+        date: new Date('2025-11-10'),
+        body: '<p>Notes on&nbsp;memory &amp; cinema&rsquo;s stillness.</p><div class="subscription-widget-wrap">Subscribe</div>',
+        thumbnail: 'https://youtu.be/dQw4w9WgXcQ',
+      },
+    ],
+  });
+
+  assert.equal(result.featuredWritings.length, 2);
+  assert.deepEqual(result.featuredWritings[0].stanzaLines, [
+    'Line one',
+    'Line two',
+    'Line three',
+    'Line four',
+    'Line five…',
+  ]);
+  assert.equal(result.featuredWritings[0].backdropImage, null);
+
+  assert.deepEqual(result.featuredWritings[1].stanzaLines, []);
+  assert.equal(result.featuredWritings[1].pullQuote, 'Notes on memory & cinema’s stillness.');
+  assert.equal(
+    result.featuredWritings[1].backdropImage,
+    'https://img.youtube.com/vi/dQw4w9WgXcQ/maxresdefault.jpg'
+  );
 });
