@@ -19,7 +19,7 @@ export default async function About() {
   return (
     <AboutInteractive
       timeString={timeString}
-      profilePicUrl={settings.profile_pic_url || ''}
+      profilePicUrl="/images/about-portrait.jpg"
       aboutText={settings.about_text || ''}
       cvUrl={settings.cv_url || ''}
       email={settings.email || 'yashvir.126@gmail.com'}

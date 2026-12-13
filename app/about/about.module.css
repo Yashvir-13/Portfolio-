@@ -1,18 +1,14 @@
 .container {
-  min-height: 100svh;
-  padding: 5.25rem 0 2.5rem;
+  padding: 8.5rem 0 10rem;
   width: 100%;
   overflow-x: clip;
-  display: flex;
-  flex-direction: column;
-  justify-content: space-between;
 }
 
 .topMeta {
   display: flex;
   justify-content: space-between;
   padding: 0 5vw;
-  margin-bottom: 1rem;
+  margin-bottom: 4vh;
   opacity: 0.38;
 }
 
@@ -20,13 +16,11 @@
   display: flex;
   flex-direction: column;
   align-items: center;
-  justify-content: center;
-  flex: 1;
   padding: 0 5vw;
 }
 
 .portraitWrapper {
-  width: min(390px, 41svh, 88vw);
+  width: min(560px, 88vw);
   z-index: 1;
 }
 
@@ -40,12 +34,12 @@
 }
 
 .links {
-  margin-top: 1.5rem;
+  margin-top: 3rem;
   display: flex;
   flex-wrap: wrap;
   justify-content: center;
   align-items: baseline;
-  gap: 1rem 2.25rem;
+  gap: 1.35rem 2.5rem;
   z-index: 2;
   position: relative;
 }
@@ -66,22 +60,21 @@
 
 @media (max-width: 768px) {
   .container {
-    min-height: auto;
-    padding: 5.25rem 0 4.5rem;
+    padding: 5.5rem 0 6.5rem;
   }
   .topMeta {
     padding: 0 1.25rem;
-    margin-bottom: 1.5rem;
+    margin-bottom: 2rem;
     font-size: 0.6rem;
   }
   .content {
     padding: 0 1.25rem;
   }
   .portraitWrapper {
-    width: min(360px, 88vw);
+    width: 100%;
   }
   .links {
-    margin-top: 1.75rem;
-    gap: 1rem 1.5rem;
+    margin-top: 2rem;
+    gap: 1.1rem 1.75rem;
   }
 }

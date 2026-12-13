@@ -6,6 +6,7 @@ import {
   stepGlyphPhysics,
   findHoveredGlyphMeta,
   evaluateStormEntrance,
+  detectLightBackdropMask,
 } from '../lib/bioGlyphSampler.js';
 
 test('stripBioPlainText strips HTML and falls back cleanly on empty bio', () => {
@@ -90,4 +91,24 @@ test('evaluateStormEntrance scatters in 3D orbit at t=0 and converges onto home 
   assert.equal(settledAtEnd, true);
   assert.equal(glyphs[0].x, 180);
   assert.equal(glyphs[0].y, 220);
+});
+
+test('detectLightBackdropMask removes outer white studio wall while preserving dark center subject', () => {
+  // 5x5 grid: white outer wall (240,240,240), dark silhouette (45,45,45) at center (2,2) & (3,2)
+  const colors = new Float32Array(25 * 3);
+  for (let i = 0; i < 25; i++) {
+    colors[i * 3] = 240;
+    colors[i * 3 + 1] = 240;
+    colors[i * 3 + 2] = 240;
+  }
+  for (const idx of [12, 17, 22]) {
+    colors[idx * 3] = 45;
+    colors[idx * 3 + 1] = 45;
+    colors[idx * 3 + 2] = 45;
+  }
+  const mask = detectLightBackdropMask(colors, 5, 5);
+  assert.equal(mask[0], 1);
+  assert.equal(mask[4], 1);
+  assert.equal(mask[12], 0);
+  assert.equal(mask[17], 0);
 });
