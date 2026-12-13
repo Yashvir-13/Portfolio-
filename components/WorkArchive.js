@@ -1,112 +1,169 @@
 'use client';
 
-import { useEffect, useRef } from 'react';
+import { useState } from 'react';
 import Link from 'next/link';
-import gsap from 'gsap';
-import { ScrollTrigger } from 'gsap/ScrollTrigger';
+import ArchiveMedia from './ArchiveMedia';
 import TactileFrame from './TactileFrame';
 import ZoomAperture from './ZoomAperture';
+import {
+  filterWorkProjects,
+  getDepthOfFieldStyle,
+  getWorkFilterCounts,
+} from '@/lib/workFilter';
 import styles from '@/app/work/page.module.css';
 
-if (typeof window !== 'undefined') {
-  gsap.registerPlugin(ScrollTrigger);
-}
+const WORK_TABS = [
+  { key: 'ALL', label: 'ALL' },
+  { key: 'RESEARCH', label: 'AI / RESEARCH' },
+  { key: 'SYSTEMS', label: 'SYSTEMS' },
+  { key: 'ACTIVE', label: 'ACTIVE' },
+];
 
-function isVideoUrl(url) {
-  return Boolean(url && url.match(/\.(mp4|webm|ogg)$/i));
-}
+/**
+ * WorkArchive — Hemispherical Stacks depth-of-field index paired with a sticky
+ * right-hand Artifact Dossier on desktop, collapsing cleanly on tablet/mobile.
+ */
+export default function WorkArchive({ projects = [] }) {
+  const [filterKey, setFilterKey] = useState('ALL');
+  const [activeSlug, setActiveSlug] = useState(null);
 
-export default function WorkArchive({ projects }) {
-  const listRef = useRef(null);
-
-  useEffect(() => {
-    const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-    if (prefersReducedMotion || !listRef.current) return undefined;
-
-    const ctx = gsap.context(() => {
-      const rows = listRef.current.querySelectorAll(`.${styles.projectItem}`);
-      rows.forEach((row) => {
-        gsap.fromTo(
-          row,
-          { opacity: 0.2, y: 18 },
-          {
-            opacity: 1,
-            y: 0,
-            duration: 0.75,
-            ease: 'power2.out',
-            scrollTrigger: {
-              trigger: row,
-              start: 'top 90%',
-              once: true,
-            },
-          }
-        );
-      });
-    }, listRef);
-
-    return () => ctx.revert();
-  }, []);
+  const counts = getWorkFilterCounts(projects);
+  const visibleProjects = filterWorkProjects(projects, filterKey);
+  const activeIdx = Math.max(
+    0,
+    visibleProjects.findIndex((p) => p.slug === activeSlug)
+  );
+  const activeProject = visibleProjects[activeIdx] || visibleProjects[0] || null;
 
   return (
-    <div ref={listRef} className={styles.projectList}>
-      {projects.map((project, index) => (
-        <Link
-          key={project.slug}
-          href={`/work/${project.slug}`}
-          data-testid="work-row"
-          data-cursor="OPEN"
-          className={styles.projectItem}
-        >
-          <div className={styles.itemInfo}>
-            <div className={styles.metaRow}>
-              <span className={styles.indexNum}>{(index + 1).toString().padStart(2, '0')}</span>
-              <span className="text-mono">{project.year}</span>
-              <span className={`${styles.category} text-mono`}>{project.category}</span>
-              <span
-                className={`${styles.statusPill} ${project.isActive ? styles.active : ''}`}
+    <div className={styles.archiveWrap}>
+      <div className={styles.filterBar} role="tablist" aria-label="Filter projects by domain">
+        {WORK_TABS.map((tab) => {
+          const count = counts[tab.key] || 0;
+          if (tab.key !== 'ALL' && count === 0) return null;
+          const isSelected = filterKey === tab.key;
+          return (
+            <button
+              key={tab.key}
+              type="button"
+              role="tab"
+              aria-selected={isSelected}
+              data-testid={`work-filter-${tab.key.toLowerCase()}`}
+              className={`${styles.filterBtn} ${isSelected ? styles.filterActive : ''}`}
+              onClick={() => {
+                setFilterKey(tab.key);
+                setActiveSlug(null);
+              }}
+            >
+              <span>{tab.label}</span>
+              <span className={styles.filterCount}>[{String(count).padStart(2, '0')}]</span>
+            </button>
+          );
+        })}
+      </div>
+
+      <div className={styles.hemisphericalStage}>
+        <div className={styles.projectList}>
+          {visibleProjects.map((project, index) => {
+            const dof = getDepthOfFieldStyle(index - activeIdx);
+            const isFocal = activeProject?.slug === project.slug;
+
+            return (
+              <Link
+                key={project.slug}
+                href={`/work/${project.slug}`}
+                data-testid="work-row"
+                data-cursor="OPEN"
+                data-active={isFocal ? 'true' : 'false'}
+                className={styles.projectItem}
+                style={{
+                  opacity: dof.opacity,
+                  transform: `scale(${dof.scale})`,
+                }}
+                onMouseEnter={() => setActiveSlug(project.slug)}
+                onFocus={() => setActiveSlug(project.slug)}
               >
-                {project.status}
-              </span>
-            </div>
+                <div className={styles.itemInfo}>
+                  <div className={styles.metaRow}>
+                    <span className={styles.accentDot} aria-hidden="true" />
+                    <span className={styles.indexNum}>
+                      {(index + 1).toString().padStart(2, '0')}
+                    </span>
+                    <span className="text-mono">{project.year}</span>
+                    <span className={`${styles.category} text-mono`}>{project.category}</span>
+                    <span className={`${styles.statusPill} ${project.isActive ? styles.active : ''}`}>
+                      {project.status}
+                    </span>
+                  </div>
 
-            <h2 className={styles.itemTitle}>{project.title}</h2>
-            <p className={styles.statement}>{project.excerpt}</p>
+                  <h2 className={styles.itemTitle}>{project.title}</h2>
+                  <p className={styles.mobileExcerpt}>{project.excerpt}</p>
+                </div>
 
-            {project.stack.length > 0 && (
-              <div className={styles.stackList}>
-                {project.stack.map((item, idx) => (
-                  <span key={idx} className={styles.stackBadge}>
-                    {item}
-                  </span>
-                ))}
+                {/* Inline visual fallback shown only below desktop (<= 1023px) */}
+                <div className={styles.mobileVisual}>
+                  <div className={styles.previewContainer}>
+                    <ArchiveMedia
+                      src={project.heroImg}
+                      alt={project.title}
+                      className={styles.previewImage}
+                      sizes="(max-width: 768px) 92vw, 72vw"
+                    />
+                  </div>
+                </div>
+              </Link>
+            );
+          })}
+        </div>
+
+        {activeProject ? (
+          <aside className={styles.dossierColumn} aria-label="Active project dossier">
+            <div className={styles.dossierSticky}>
+              <div className={styles.dossierHeader}>
+                <span className="text-meta">
+                  {(activeIdx + 1).toString().padStart(2, '0')} /{' '}
+                  {visibleProjects.length.toString().padStart(2, '0')} ·{' '}
+                  {activeProject.category.toUpperCase()}
+                </span>
+                <span className={`${styles.statusPill} ${activeProject.isActive ? styles.active : ''}`}>
+                  {activeProject.status}
+                </span>
               </div>
-            )}
-          </div>
 
-          <TactileFrame className={styles.previewContainer} intensity={3.5} shift={10}>
-            <ZoomAperture mode="dolly-in">
-              {isVideoUrl(project.heroImg) ? (
-                <video
-                  src={project.heroImg}
-                  className={styles.previewImage}
-                  autoPlay
-                  muted
-                  loop
-                  playsInline
-                />
-              ) : (
-                <img
-                  src={project.heroImg}
-                  className={styles.previewImage}
-                  alt={project.title}
-                  loading="lazy"
-                />
-              )}
-            </ZoomAperture>
-            <div className={styles.arrowHint}>VIEW ARTIFACT →</div>
-          </TactileFrame>
-        </Link>
-      ))}
+              <TactileFrame className={styles.previewContainer} intensity={3.2} shift={10}>
+                <ZoomAperture mode="dolly-in">
+                  <ArchiveMedia
+                    src={activeProject.heroImg}
+                    alt={activeProject.title}
+                    className={styles.previewImage}
+                    sizes="38vw"
+                  />
+                </ZoomAperture>
+              </TactileFrame>
+
+              <p className={styles.statement}>{activeProject.excerpt}</p>
+
+              {activeProject.stack.length > 0 ? (
+                <div className={styles.stackList}>
+                  {activeProject.stack.map((item, idx) => (
+                    <span key={idx} className={styles.stackBadge}>
+                      {item}
+                    </span>
+                  ))}
+                </div>
+              ) : null}
+
+              <Link
+                href={`/work/${activeProject.slug}`}
+                className={styles.dossierLink}
+                data-cursor="OPEN"
+              >
+                OPEN MONOGRAPH →
+              </Link>
+            </div>
+          </aside>
+        ) : null}
+      </div>
     </div>
   );
 }
