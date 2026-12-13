@@ -40,6 +40,11 @@
   padding: 5.5rem 6vw 4rem;
   transform-style: preserve-3d;
   will-change: transform, opacity;
+  transition: filter 0.45s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.slide[data-active='false'] {
+  filter: blur(8px);
 }
 
 .manuscriptFrame {

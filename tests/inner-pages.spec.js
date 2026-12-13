@@ -65,14 +65,11 @@ test.describe('Inner Pages Solid-Black Kinetic Interactions', () => {
     }
   });
 
-  test('/about renders BioGlyphPortrait with photo toggle and interactive bio keywords', async ({ page }) => {
+  test('/about renders BioGlyphPortrait canvas and interactive bio keywords', async ({ page }) => {
     await page.goto('/about', { waitUntil: 'domcontentloaded' });
-    await expect(page.locator('[data-testid="bio-glyph-portrait"]')).toBeVisible();
-    const modeToggle = page.locator('[data-testid="bio-mode-toggle"]');
-    if ((await modeToggle.count()) > 0) {
-      await modeToggle.click();
-      await expect(page.locator('[data-testid="zoom-aperture"]').first()).toBeVisible();
-    }
+    const portrait = page.locator('[data-testid="bio-glyph-portrait"]');
+    await expect(portrait).toBeVisible();
+    await expect(portrait.locator('canvas')).toBeVisible();
     const keywordCount = await page.locator('[data-testid="about-keyword"]').count();
     expect(keywordCount).toBeGreaterThan(0);
   });

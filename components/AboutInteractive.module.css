@@ -1,9 +1,8 @@
 .keywordStrip {
   display: flex;
-  flex-wrap: wrap;
-  justify-content: center;
-  gap: 0.75rem 1.5rem;
-  margin-top: 0.65rem;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 0.7rem;
   z-index: 2;
 }
 
@@ -31,8 +30,8 @@
 
 .contactDeck {
   position: fixed;
-  right: 4vw;
-  top: 26vh;
+  left: 24vw;
+  top: 28vh;
   display: flex;
   gap: 1.25rem;
   pointer-events: none;
