@@ -269,9 +269,6 @@ export default function BioGlyphPortrait({
       </div>
 
       <div className={styles.controls}>
-        <span className="text-meta">
-          {showPhotoFallback ? 'STILL PLATE' : 'BIO-GLYPH PORTRAIT · HOVER TO READ & DISPERSE'}
-        </span>
         <div className={styles.btnGroup}>
           {!prefersReducedMotion && mode === 'glyphs' ? (
             <button

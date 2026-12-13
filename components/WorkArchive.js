@@ -19,15 +19,19 @@ const WORK_TABS = [
 
 /**
  * WorkArchive — True Hemispherical Stacks focal publication index:
- * full-viewport pointer-lit atmospheric scene, pinned left excerpt + stepper controls,
- * and a centered-right 2-column ledger where only the focal plane sits razor-sharp
- * while surrounding entries attenuate into progressive Gaussian depth-of-field blur.
+ * full-viewport pointer-lit atmospheric scene, fixed-on-scroll left excerpt + stepper
+ * controls, and a 2-column ledger where only the focal plane sits razor-sharp while
+ * surrounding entries attenuate into progressive Gaussian depth-of-field blur.
  */
 export default function WorkArchive({ projects = [] }) {
   const stageRef = useRef(null);
+  const gridRef = useRef(null);
+  const dossierSlotRef = useRef(null);
+  const dossierCardRef = useRef(null);
   const pointerHoveredRef = useRef(false);
   const [filterKey, setFilterKey] = useState('ALL');
   const [activeSlug, setActiveSlug] = useState(null);
+  const [fixedStyle, setFixedStyle] = useState(null);
 
   const counts = getWorkFilterCounts(projects);
   const visibleProjects = filterWorkProjects(projects, filterKey);
@@ -37,32 +41,66 @@ export default function WorkArchive({ projects = [] }) {
   );
   const activeProject = visibleProjects[activeIdx] || visibleProjects[0] || null;
 
-  // Sweep optical focal plane naturally on scroll unless user is hovering a specific row
   useEffect(() => {
     const stage = stageRef.current;
     if (!stage) return undefined;
 
-    const handleScroll = () => {
-      if (pointerHoveredRef.current) return;
-      const rows = stage.querySelectorAll('[data-work-slug]');
-      if (!rows.length) return;
-      const targetY = window.innerHeight * 0.46;
-      let bestSlug = null;
-      let bestDist = Infinity;
-      rows.forEach((row) => {
-        const rect = row.getBoundingClientRect();
-        const center = rect.top + rect.height * 0.5;
-        const dist = Math.abs(center - targetY);
-        if (dist < bestDist) {
-          bestDist = dist;
-          bestSlug = row.getAttribute('data-work-slug');
+    const updateLayout = () => {
+      const isDesktop = window.innerWidth >= 1024;
+
+      // Keep left dossier fixed smoothly below navbar once scrolled past header
+      const slot = dossierSlotRef.current;
+      const card = dossierCardRef.current;
+      const grid = gridRef.current;
+      if (isDesktop && slot && card && grid) {
+        const slotRect = slot.getBoundingClientRect();
+        const gridRect = grid.getBoundingClientRect();
+        const cardHeight = card.offsetHeight || 380;
+        const navClearance = 136;
+
+        if (slotRect.top <= navClearance) {
+          const maxTop = gridRect.bottom - cardHeight;
+          const clampedTop = Math.min(navClearance, maxTop);
+          setFixedStyle({
+            position: 'fixed',
+            top: `${clampedTop}px`,
+            left: `${slotRect.left}px`,
+            width: `${slotRect.width}px`,
+          });
+        } else {
+          setFixedStyle(null);
         }
-      });
-      if (bestSlug) setActiveSlug(bestSlug);
+      } else {
+        setFixedStyle(null);
+      }
+
+      // Sweep optical focal plane naturally on scroll unless hovering a specific row
+      if (!pointerHoveredRef.current) {
+        const rows = stage.querySelectorAll('[data-work-slug]');
+        if (!rows.length) return;
+        const targetY = window.innerHeight * 0.46;
+        let bestSlug = null;
+        let bestDist = Infinity;
+        rows.forEach((row) => {
+          const rect = row.getBoundingClientRect();
+          const center = rect.top + rect.height * 0.5;
+          const dist = Math.abs(center - targetY);
+          if (dist < bestDist) {
+            bestDist = dist;
+            bestSlug = row.getAttribute('data-work-slug');
+          }
+        });
+        if (bestSlug) setActiveSlug(bestSlug);
+      }
     };
 
-    window.addEventListener('scroll', handleScroll, { passive: true });
-    return () => window.removeEventListener('scroll', handleScroll);
+    updateLayout();
+    window.addEventListener('scroll', updateLayout, { passive: true });
+    window.addEventListener('resize', updateLayout, { passive: true });
+    return () => {
+      window.removeEventListener('scroll', updateLayout);
+      window.removeEventListener('resize', updateLayout);
+    };
   }, [filterKey, visibleProjects.length]);
 
   const handleStep = (delta) => {
@@ -130,10 +168,14 @@ export default function WorkArchive({ projects = [] }) {
         })}
       </div>
 
-      <div className={styles.hemisphericalStage}>
+      <div ref={gridRef} className={styles.hemisphericalStage}>
         {activeProject ? (
-          <aside className={styles.dossierColumn} aria-label="Active project dossier">
-            <div className={styles.dossierSticky}>
+          <aside ref={dossierSlotRef} className={styles.dossierColumn} aria-label="Active project dossier">
+            <div
+              ref={dossierCardRef}
+              className={styles.dossierSticky}
+              style={fixedStyle || undefined}
+            >
               <div className={styles.dossierHeader}>
                 <span className="text-meta">
                   {(activeIdx + 1).toString().padStart(2, '0')} /{' '}

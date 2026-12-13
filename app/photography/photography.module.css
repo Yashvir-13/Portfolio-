@@ -1,23 +1,24 @@
 .container {
-  padding: 9rem 0 14rem;
+  padding: 9rem 0 12rem;
   width: 100%;
   overflow-x: clip;
+  background: #000000;
 }
 
 .topMeta {
   display: flex;
   justify-content: space-between;
   padding: 0 5vw;
-  margin-bottom: 3rem;
+  margin-bottom: 2.5rem;
   opacity: 0.45;
 }
 
 .modeBar {
   display: flex;
   justify-content: center;
-  gap: 2rem;
-  padding: 0 5vw 1.25rem;
-  margin-bottom: 4vh;
+  gap: 2.25rem;
+  padding: 0 5vw 1.15rem;
+  margin-bottom: 3vh;
   border-bottom: 1px solid var(--border);
 }
 
@@ -49,172 +50,173 @@
   border-bottom-color: var(--accent-red);
 }
 
-/* Primary Staggered3DGridAnimations Centered 2-Column Stack */
 .streamSection {
   position: relative;
-  padding-top: 6vh;
+  width: 100%;
+  padding: 4vh 4vw 6vh;
+  overflow-x: clip;
 }
 
-.marqueeOverlay {
-  position: sticky;
-  top: 46vh;
-  height: 0;
-  z-index: 6;
-  pointer-events: none;
-  mix-blend-mode: difference;
-  overflow: visible;
-  -webkit-mask-image: linear-gradient(to right, transparent 0%, #000 18%, #000 82%, transparent 100%);
-  mask-image: linear-gradient(to right, transparent 0%, #000 18%, #000 82%, transparent 100%);
+.tickerMask {
+  width: 100%;
+  overflow: hidden;
+  margin-bottom: 8vh;
+  -webkit-mask-image: linear-gradient(90deg, transparent, #000000 18%, #000000 82%, transparent);
+  mask-image: linear-gradient(90deg, transparent, #000000 18%, #000000 82%, transparent);
 }
 
-.marqueeTrack {
-  display: flex;
-  gap: 5rem;
+.tickerTrack {
   white-space: nowrap;
-  font-family: var(--font-mono);
-  font-size: clamp(1rem, 1.85vw, 1.55rem);
-  letter-spacing: 0.24em;
-  text-transform: uppercase;
-  color: #ffffff;
-  will-change: transform;
+  font-size: 0.7rem;
+  letter-spacing: 0.28em;
+  color: rgba(224, 221, 215, 0.38);
+  will-change: transform, opacity;
 }
 
-.centeredGrid {
-  position: relative;
-  z-index: 2;
-  width: min(500px, 88vw);
+.gridWrap {
+  width: min(640px, 88vw);
   margin: 0 auto;
-  padding: 6vh 0 10vh;
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 5.5rem 2.25rem;
-  perspective: 1100px;
+  gap: 5vh 3.5vw;
+  align-items: start;
 }
 
-.stackCard {
+.card {
   margin: 0;
-  display: flex;
-  flex-direction: column;
-  gap: 0.65rem;
-  perspective: 1000px;
+  perspective: 800px;
+  will-change: transform, opacity;
 }
 
-.staggerFrame {
-  transform-style: preserve-3d;
+.cardStaggerRight {
+  margin-top: 7vh;
+}
+
+.trigger {
+  appearance: none;
+  background: transparent;
+  border: 0;
+  padding: 0;
+  width: 100%;
+  display: block;
+  cursor: zoom-in;
+}
+
+.trigger:focus-visible {
+  outline: 2px solid var(--foreground);
+  outline-offset: 6px;
+}
+
+.frame3d {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 1 / 1.15;
   overflow: hidden;
-  border-radius: 3px;
-  background-color: var(--surface);
-  will-change: transform, opacity, filter;
+  background: #0a0a09;
+  border-radius: 4px;
 }
 
-.staggerInner {
+.mediaWrap {
+  position: relative;
+  width: 100%;
+  height: 100%;
   transform-origin: center center;
   will-change: transform;
 }
 
-.stackImg {
+.media {
   width: 100%;
-  aspect-ratio: 4 / 5;
+  height: 100%;
   object-fit: cover;
   display: block;
-  background-color: var(--surface);
 }
 
-.stackCaption {
+.archWrap {
+  padding: 16vh 4vw 10vh;
   display: flex;
-  justify-content: space-between;
-  opacity: 0.65;
+  justify-content: center;
 }
 
-.sectionDivider {
-  display: flex;
-  align-items: center;
-  gap: 1.5rem;
-  padding: 10vh 5vw 4vh;
-  color: var(--muted);
+.archPhrase {
+  margin: 0;
+  font-family: var(--font-mono);
+  font-size: clamp(1.15rem, 3.2vw, 2.5rem);
+  letter-spacing: 0.24em;
+  color: var(--foreground);
+  text-align: center;
+  white-space: nowrap;
 }
 
-.dividerRule {
-  flex: 1;
-  height: 1px;
-  background: var(--border);
+.archChar {
+  display: inline-block;
+  will-change: transform, opacity;
 }
 
-/* Full-width Staggered Contact Grid (.grid--full) with radial center-spotlight */
-.contactSection {
+.archSpace {
+  display: inline-block;
+  width: 0.65em;
+}
+
+.matrixSection {
   position: relative;
-  padding: 4vh 3.5vw 6vh;
+  padding: 4vh 3vw 6vh;
 }
 
-.contactGrid {
-  position: relative;
+.matrixGrid {
+  width: min(1320px, 94vw);
+  margin: 0 auto;
   display: grid;
-  grid-template-columns: repeat(5, minmax(0, 1fr));
-  gap: 1.25rem;
+  gap: 0.9rem;
+  position: relative;
 }
 
-.contactGrid::after {
+.matrixGrid::after {
   content: '';
   position: fixed;
   inset: 0;
   pointer-events: none;
-  background: radial-gradient(ellipse 68% 64% at 50% 50%, transparent 32%, rgba(0, 0, 0, 0.72) 100%);
+  background: radial-gradient(ellipse 68% 64% at 50% 50%, transparent 34%, rgba(0, 0, 0, 0.7) 100%);
   z-index: 3;
 }
 
-.gridItem {
-  position: relative;
-  z-index: 1;
-  margin: 0;
+.matrixCol {
   display: flex;
   flex-direction: column;
-  gap: 0.5rem;
+  gap: 0.9rem;
+  will-change: transform, opacity;
 }
 
-.gridFrame {
-  overflow: hidden;
-  border-radius: 4px;
-  background-color: var(--surface);
-  border: 1px solid rgba(224, 221, 215, 0.08);
-  transition: transform 0.5s cubic-bezier(0.16, 1, 0.3, 1), border-color 0.35s ease;
-}
-
-.gridItem:hover .gridFrame {
-  transform: scale(1.03);
-  border-color: rgba(224, 221, 215, 0.45);
-  z-index: 5;
-}
-
-.gridImg {
-  width: 100%;
-  aspect-ratio: 1 / 1;
-  object-fit: cover;
-  display: block;
-}
-
-.gridCaption {
-  opacity: 0.65;
-}
-
-.photoButton {
-  background: none;
-  border: none;
+.matrixTileBtn {
+  appearance: none;
+  background: transparent;
+  border: 0;
   padding: 0;
   width: 100%;
   display: block;
-  text-align: left;
   cursor: zoom-in;
+  position: relative;
+  z-index: 1;
 }
 
-.photoButton:focus-visible {
-  outline: 1px solid rgba(224, 221, 215, 0.8);
-  outline-offset: 6px;
+.matrixTileBtn:focus-visible {
+  outline: 1px solid var(--foreground);
+  outline-offset: 4px;
 }
 
-@media (max-width: 1024px) {
-  .contactGrid {
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-  }
+.matrixTile {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 1.35;
+  overflow: hidden;
+  border-radius: 3px;
+  background: #0a0a09;
+  opacity: 0.84;
+  transition: opacity 0.35s ease, transform 0.4s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.matrixTileBtn:hover .matrixTile {
+  opacity: 1;
+  transform: scale(1.03);
 }
 
 @media (max-width: 768px) {
@@ -224,47 +226,46 @@
 
   .topMeta {
     padding: 0 1.25rem;
-    margin-bottom: 2rem;
+    margin-bottom: 1.75rem;
     font-size: 0.6rem;
   }
 
-  .modeBar {
-    padding: 0 1.25rem 1rem;
-    margin-bottom: 2.5rem;
+  .gridWrap {
+    grid-template-columns: minmax(0, 1fr);
+    width: min(340px, 84vw);
+    gap: 5vh;
   }
 
-  .centeredGrid {
-    width: 92vw;
-    gap: 2.5rem 1rem;
-    padding: 2rem 0 4rem;
+  .cardStaggerRight {
+    margin-top: 0;
   }
 
-  .marqueeOverlay {
+  .archPhrase {
+    font-size: clamp(0.88rem, 4.4vw, 1.3rem);
+    letter-spacing: 0.14em;
+    white-space: normal;
+  }
+
+  .matrixGrid {
+    grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
+  }
+
+  .matrixCol:nth-child(n + 4) {
     display: none;
   }
 
-  .contactSection {
-    padding: 2rem 1.25rem 3rem;
-  }
-
-  .contactGrid {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 0.9rem;
-  }
-
-  .contactGrid::after {
+  .matrixGrid::after {
     display: none;
   }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .staggerFrame,
-  .staggerInner,
-  .marqueeTrack,
-  .gridFrame {
+  .card,
+  .mediaWrap,
+  .archChar,
+  .matrixCol,
+  .tickerTrack {
     transform: none !important;
-    filter: none !important;
     opacity: 1 !important;
-    transition: none !important;
   }
 }
