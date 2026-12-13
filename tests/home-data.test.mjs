@@ -80,13 +80,21 @@ test('buildHomeData formats poem stanzaLines, decodes essay entities, and exclud
         title: 'Quiet Essay',
         type: 'essay',
         date: new Date('2025-11-10'),
-        body: '<p>Notes on&nbsp;memory &amp; cinema&rsquo;s stillness.</p><p>others jumped in vainThey all stood</p><div class="subscription-widget-wrap">Subscribe</div>',
+        body: '<p>Notes on&nbsp;memory &amp; cinema&#8217;s stillness&hellip;</p><p>others jumped in vainThey all stood</p><div class="subscription-widget-wrap">Subscribe</div>',
+        hero_image: 'https://example.com/clip.mov#t=1',
         thumbnail: 'https://youtu.be/dQw4w9WgXcQ',
+      },
+      {
+        slug: 'hindi-poem',
+        title: 'कविता',
+        type: 'poem',
+        date: new Date('2026-04-01'),
+        body: '<p>पहली पंक्ति<br class="ProseMirror-trailingBreak">दूसरी पंक्ति</p>',
       },
     ],
   });
 
-  assert.equal(result.featuredWritings.length, 2);
+  assert.equal(result.featuredWritings.length, 3);
   assert.deepEqual(result.featuredWritings[0].stanzaLines, [
     'Line one',
     'Line two',
@@ -99,10 +107,12 @@ test('buildHomeData formats poem stanzaLines, decodes essay entities, and exclud
   assert.deepEqual(result.featuredWritings[1].stanzaLines, []);
   assert.equal(
     result.featuredWritings[1].pullQuote,
-    'Notes on memory & cinema’s stillness. others jumped in vain. They all stood'
+    'Notes on memory & cinema’s stillness… others jumped in vain. They all stood'
   );
   assert.equal(
     result.featuredWritings[1].backdropImage,
     'https://img.youtube.com/vi/dQw4w9WgXcQ/maxresdefault.jpg'
   );
+
+  assert.deepEqual(result.featuredWritings[2].stanzaLines, ['पहली पंक्ति', 'दूसरी पंक्ति']);
 });

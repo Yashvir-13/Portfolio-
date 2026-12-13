@@ -245,6 +245,7 @@ test.describe('Home Floaty Diagonal, Bridge & R3F Scrollytelling', () => {
   test('IlluminatedVerse cycles focal manuscripts along Z-depth on scroll and reverses cleanly', async ({ page }) => {
     await page.goto('/', { waitUntil: 'domcontentloaded' });
     await expect(page.locator('[data-scroll-ready="true"]')).toBeAttached({ timeout: 10000 });
+    await expect(page.locator('[data-testid="cinema-leader"]')).toBeHidden({ timeout: 5000 });
     await expect(page.locator('.pin-spacer')).toHaveCount(0);
 
     const chamber = page.locator('[data-testid="illuminated-verse"]');
@@ -259,26 +260,48 @@ test.describe('Home Floaty Diagonal, Bridge & R3F Scrollytelling', () => {
         return { startY: window.scrollY + rect.top, height: rect.height };
       });
 
-      await page.evaluate((y) => window.scrollTo(0, y), startY + height * 0.65);
+      await page.evaluate((y) => window.scrollTo(0, y), startY + height * 0.55);
       await page.waitForTimeout(550);
       const midIdx = Number(await chamber.getAttribute('data-active-index'));
       expect(midIdx).toBeGreaterThanOrEqual(1);
 
-      // Reverse scroll back to first manuscript and confirm focal slide restores opacity >= 0.95
+      // Scroll past IlluminatedVerse into DeskMarginalia (where zoomStage exits), then reverse back cleanly
+      await page.locator('[data-testid="desk-marginalia"]').scrollIntoViewIfNeeded();
+      await page.waitForTimeout(450);
+
       await page.evaluate((y) => window.scrollTo(0, y), startY + height * 0.06);
       await page.waitForTimeout(600);
       await expect(chamber).toHaveAttribute('data-active-index', '0');
+
+      const zoomStageOpacity = await chamber
+        .locator(':scope > div > div')
+        .first()
+        .evaluate((el) => Number.parseFloat(getComputedStyle(el).opacity) || 0);
+      expect(zoomStageOpacity).toBeGreaterThanOrEqual(0.95);
 
       const firstSlideOpacity = await chamber
         .locator('[data-testid="writing-chamber-slide"]')
         .first()
         .evaluate((el) => Number.parseFloat(getComputedStyle(el).opacity) || 0);
       expect(firstSlideOpacity).toBeGreaterThanOrEqual(0.95);
+
+      // Screen-reader accessible text must not be empty or rely on aria-label on <p>
+      const accessibleQuote = await chamber
+        .locator('[data-testid="writing-chamber-slide"]')
+        .first()
+        .locator('a')
+        .innerText();
+      expect(accessibleQuote.trim().length).toBeGreaterThan(5);
     }
 
     const overflow = await page.evaluate(
       () => document.documentElement.scrollWidth > window.innerWidth
     );
     expect(overflow).toBe(false);
+
+    // Click focal manuscript link into /writing/[slug]
+    await chamber.locator('[data-testid="writing-chamber-slide"][data-active="true"] a').first().click();
+    await expect(page).toHaveURL(/\/writing\/.+/, { timeout: 15000 });
+    await expect(page.locator('article h1')).toBeVisible({ timeout: 15000 });
   });
 });

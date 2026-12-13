@@ -32,7 +32,7 @@ export default async function WritingPiece({ params }) {
 
       <header className={styles.header}>
         <ViewTransition name={`writing-title-${piece.slug}`} share="morph" default="none">
-          <h1 className={`${styles.title} fade-in`}>{piece.title}</h1>
+          <h1 className={styles.title}>{piece.title}</h1>
         </ViewTransition>
       </header>
 

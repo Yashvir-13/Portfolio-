@@ -2,7 +2,7 @@
   position: relative;
   width: 100%;
   margin-top: 2vh;
-  min-height: calc(110svh + (var(--writing-count, 3) - 1) * 75svh);
+  min-height: calc(145svh + (var(--writing-count, 3) - 1) * 75svh);
   background: #000000;
   overflow-x: clip;
   z-index: 2;
@@ -205,6 +205,18 @@
   will-change: transform, opacity, color;
 }
 
+.srOnly {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+
 .readLink {
   font-family: var(--font-mono);
   font-size: 0.64rem;
@@ -291,6 +303,17 @@
 
   .ghostNumeral {
     font-size: 4.5rem;
+  }
+}
+
+@media (max-height: 700px) and (max-width: 768px) {
+  .slide {
+    padding: 4.25rem 1.25rem 3.25rem;
+  }
+
+  .stanzaLine {
+    font-size: clamp(1.15rem, 4.6vw, 1.55rem);
+    line-height: 1.25;
   }
 }
 

@@ -35,22 +35,25 @@ export default function IlluminatedVerse({ writings = [] }) {
     const count = writings.length;
 
     const ctx = gsap.context(() => {
-      gsap.set(zoomStage, { z: -320, scale: 0.88, opacity: 0.14 });
-
-      const envelopeTl = gsap.timeline({
-        scrollTrigger: {
-          trigger: runway,
-          start: 'top top',
-          end: 'bottom bottom',
-          scrub: 0.45,
-          invalidateOnRefresh: true,
-        },
-      });
-
-      envelopeTl
-        .to(zoomStage, { z: 0, scale: 1, opacity: 1, duration: 0.06, ease: 'power3.out' }, 0)
-        .to(zoomStage, { z: 0, scale: 1, opacity: 1, duration: 0.84, ease: 'none' }, 0.06)
-        .to(zoomStage, { z: -420, scale: 0.74, opacity: 0, duration: 0.1, ease: 'power2.in' }, 0.9);
+      // Pre-sticky approach: glide cleanly to crisp focal depth before top-top docking
+      gsap.fromTo(
+        zoomStage,
+        { z: -240, scale: 0.92, opacity: 0.25 },
+        {
+          z: 0,
+          scale: 1,
+          opacity: 1,
+          ease: 'power2.out',
+          immediateRender: true,
+          scrollTrigger: {
+            trigger: runway,
+            start: 'top 92%',
+            end: 'top 12%',
+            scrub: 0.4,
+            invalidateOnRefresh: true,
+          },
+        }
+      );
 
       writings.forEach((_, idx) => {
         const slideEl = slideRefs.current[idx];
@@ -77,14 +80,12 @@ export default function IlluminatedVerse({ writings = [] }) {
         }
       });
 
-      if (count <= 1) return;
-
-      const segment = 1 / count;
-      const slidesTl = gsap.timeline({
+      // Unified 0..1 sticky timeline: [0..0.88] manuscripts, [0.88..1.00] Z-recession
+      const tl = gsap.timeline({
         scrollTrigger: {
           trigger: runway,
           start: 'top top',
-          end: '88% bottom',
+          end: 'bottom bottom',
           scrub: 0.35,
           invalidateOnRefresh: true,
           onUpdate: (self) => {
@@ -94,60 +95,71 @@ export default function IlluminatedVerse({ writings = [] }) {
         },
       });
 
-      for (let i = 0; i < count - 1; i++) {
-        const transStart = (i + 0.6) * segment;
-        const transDur = segment * 0.4;
-        const outSlide = slideRefs.current[i];
-        const inSlide = slideRefs.current[i + 1];
-        const inChars = textLayerRefs.current[i + 1]?.querySelectorAll(`.${styles.verseChar}`) || [];
+      if (count > 1) {
+        const band = 0.88 / count;
+        for (let i = 0; i < count - 1; i++) {
+          const transStart = (i + 0.6) * band;
+          const transDur = band * 0.4;
+          const outSlide = slideRefs.current[i];
+          const inSlide = slideRefs.current[i + 1];
+          const inChars = textLayerRefs.current[i + 1]?.querySelectorAll(`.${styles.verseChar}`) || [];
 
-        if (outSlide) {
-          slidesTl.to(
-            outSlide,
-            {
-              z: 280,
-              yPercent: -6,
-              scale: 1.06,
-              opacity: 0,
-              filter: 'blur(3px)',
-              ease: 'power2.in',
-              duration: transDur * 0.85,
-            },
-            transStart
-          );
-        }
+          if (outSlide) {
+            tl.to(
+              outSlide,
+              {
+                z: 280,
+                yPercent: -6,
+                scale: 1.06,
+                opacity: 0,
+                filter: 'blur(3px)',
+                ease: 'power2.in',
+                duration: transDur * 0.85,
+              },
+              transStart
+            );
+          }
 
-        if (inSlide) {
-          slidesTl.to(
-            inSlide,
-            {
-              z: 0,
-              yPercent: 0,
-              scale: 1,
-              opacity: 1,
-              filter: 'blur(0px)',
-              ease: 'power2.out',
-              duration: transDur * 0.9,
-            },
-            transStart + transDur * 0.08
-          );
-        }
+          if (inSlide) {
+            tl.to(
+              inSlide,
+              {
+                z: 0,
+                yPercent: 0,
+                scale: 1,
+                opacity: 1,
+                filter: 'blur(0px)',
+                ease: 'power2.out',
+                duration: transDur * 0.9,
+              },
+              transStart + transDur * 0.08
+            );
+          }
 
-        if (inChars.length) {
-          slidesTl.to(
-            inChars,
-            {
-              opacity: 1,
-              yPercent: 0,
-              color: '#e0ddd7',
-              stagger: { amount: transDur * 0.35 },
-              ease: 'power2.out',
-              duration: transDur * 0.45,
-            },
-            transStart + transDur * 0.08
-          );
+          if (inChars.length) {
+            tl.to(
+              inChars,
+              {
+                opacity: 1,
+                yPercent: 0,
+                color: '#e0ddd7',
+                stagger: { amount: transDur * 0.35 },
+                ease: 'power2.out',
+                duration: transDur * 0.45,
+              },
+              transStart + transDur * 0.08
+            );
+          }
         }
       }
+
+      // Hold zoomStage crisp across [0..0.88], then recede cleanly into #000000 before DeskMarginalia
+      tl.fromTo(
+        zoomStage,
+        { z: 0, scale: 1, opacity: 1 },
+        { z: -420, scale: 0.74, opacity: 0, ease: 'power2.in', duration: 0.12, immediateRender: false },
+        0.88
+      );
     }, runwayRef);
 
     return () => ctx.revert();
@@ -241,23 +253,31 @@ export default function IlluminatedVerse({ writings = [] }) {
                       className={styles.bodyLayer}
                     >
                       {isPoem ? (
-                        <div className={styles.stanzaBlock} aria-label={piece.stanzaLines.join(' ')}>
-                          {piece.stanzaLines.map((line, lineIdx) => (
-                            <p key={lineIdx} className={styles.stanzaLine}>
-                              {prefersReducedMotion ? (
-                                line
-                              ) : (
-                                <KineticTokens text={line} charClassName={styles.verseChar} />
-                              )}
-                            </p>
-                          ))}
-                        </div>
+                        <>
+                          {!prefersReducedMotion ? (
+                            <span className={styles.srOnly}>{piece.stanzaLines.join(' ')}</span>
+                          ) : null}
+                          <div className={styles.stanzaBlock}>
+                            {piece.stanzaLines.map((line, lineIdx) => (
+                              <p key={lineIdx} className={styles.stanzaLine}>
+                                {prefersReducedMotion ? (
+                                  line
+                                ) : (
+                                  <KineticTokens text={line} charClassName={styles.verseChar} />
+                                )}
+                              </p>
+                            ))}
+                          </div>
+                        </>
                       ) : quoteText ? (
-                        <p className={styles.pullQuote} aria-label={quoteText}>
+                        <p className={styles.pullQuote}>
                           {prefersReducedMotion ? (
                             quoteText
                           ) : (
-                            <KineticTokens text={quoteText} charClassName={styles.verseChar} />
+                            <>
+                              <span className={styles.srOnly}>{quoteText}</span>
+                              <KineticTokens text={quoteText} charClassName={styles.verseChar} />
+                            </>
                           )}
                         </p>
                       ) : null}
