@@ -218,7 +218,7 @@ function DualDiagonalScene({ photos, externalScrollRef, onSelectPhoto }) {
   const scrollStateRef = useRef({
     travel: 0,
     smoothVelocity: 0,
-    smoothEnter: 0.25,
+    smoothEnter: 0,
     smoothZoom: 0,
     ambient: 0,
   });
@@ -361,7 +361,7 @@ function DualDiagonalScene({ photos, externalScrollRef, onSelectPhoto }) {
     const targetVel = Math.max(-1.6, Math.min(1.6, (ext?.velocity || 0) * 0.00055));
     state.smoothVelocity += (targetVel - state.smoothVelocity) * Math.min(1, dt * 8);
 
-    const targetEnter = Math.max(0.25, Math.min(1, ext?.enter ?? 0.25));
+    const targetEnter = Math.max(0, Math.min(1, ext?.enter ?? 0));
     state.smoothEnter += (targetEnter - state.smoothEnter) * Math.min(1, dt * 11);
 
     const targetZoom = Math.max(0, Math.min(1, ext?.zoomIn || 0));
@@ -386,7 +386,7 @@ function DualDiagonalScene({ photos, externalScrollRef, onSelectPhoto }) {
       groupRef.current.scale.set(zoomScale, zoomScale, 1);
     }
 
-    const enterAlpha = Math.min(1, Math.max(0.45, (state.smoothEnter - 0.01) / 0.16));
+    const enterAlpha = Math.min(1, Math.max(0, (state.smoothEnter - 0.01) / 0.16));
     const diveFade = Math.max(0, 1 - Math.max(0, state.smoothZoom - 0.62) / 0.34);
     const masterOpacity = enterAlpha * diveFade;
 
@@ -413,9 +413,9 @@ function DualDiagonalScene({ photos, externalScrollRef, onSelectPhoto }) {
   return (
     <group
       ref={groupRef}
-      position={[0, 0, 1.55]}
+      position={[0, 0, 2.92]}
       rotation={[0, 0, Math.PI / 4]}
-      scale={responsiveScale * 1.41}
+      scale={responsiveScale * 1.78}
     >
       <group ref={leftGroupRef}>
         {leftSlots.map((slotData) => (

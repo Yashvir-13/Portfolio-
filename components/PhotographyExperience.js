@@ -79,7 +79,7 @@ export default function PhotographyExperience({ photos = [], onInspectPhoto }) {
   const stageRef = useRef(null);
   const controlsRef = useRef(null);
   const statementRef = useRef(null);
-  const scrollStateRef = useRef({ progress: 0, velocity: 0, enter: 0.25, zoomIn: 0 });
+  const scrollStateRef = useRef({ progress: 0, velocity: 0, enter: 0, zoomIn: 0 });
   const prefersReducedMotion = usePrefersReducedMotion();
   const [inView, setInView] = useState(true);
 
@@ -118,9 +118,7 @@ export default function PhotographyExperience({ photos = [], onInspectPhoto }) {
         onUpdate: (self) => {
           scrollStateRef.current.progress = self.progress;
           scrollStateRef.current.velocity = self.getVelocity();
-          // Start ribbons already emerging as the sticky stage docks so the top of the
-          // section never renders as a solid black dead-zone.
-          scrollStateRef.current.enter = Math.min(1, 0.25 + self.progress / 0.2);
+          scrollStateRef.current.enter = Math.min(1, self.progress / 0.22);
           scrollStateRef.current.zoomIn = Math.max(0, Math.min(1, (self.progress - 0.56) / 0.34));
         },
       });
