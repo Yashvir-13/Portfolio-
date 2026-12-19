@@ -35,7 +35,7 @@ export default function MediaPage() {
 
       const { uploadUrl, method, headers, publicUrl } = data;
 
-      // 2. Upload the actual file bytes directly to Neon Object Storage
+      // 2. Upload the actual file bytes directly to Supabase Storage
       const uploadRes = await fetch(uploadUrl, {
         method: method || 'PUT',
         headers: {
@@ -66,7 +66,7 @@ export default function MediaPage() {
       
       <div style={{ maxWidth: '600px' }}>
         <p className="text-mono" style={{ color: 'var(--muted)', marginBottom: '2rem', lineHeight: '1.6' }}>
-          Upload media directly to Neon Object Storage. The bucket is configured to branch with your database, ensuring your assets are perfectly synced with your content.
+          Upload media directly to Supabase Storage. Uploaded assets are served from the public media bucket and remain independent from Neon&apos;s quota.
         </p>
         
         <div style={{ padding: '2rem', backgroundColor: 'rgba(255,255,255,0.02)', border: '1px solid rgba(255,255,255,0.1)' }}>
@@ -88,7 +88,7 @@ export default function MediaPage() {
               disabled={uploading}
               style={{ alignSelf: 'flex-start', marginTop: '1rem', opacity: uploading ? 0.5 : 1 }}
             >
-              {uploading ? 'UPLOADING...' : 'UPLOAD TO NEON STORAGE'}
+              {uploading ? 'UPLOADING...' : 'UPLOAD TO SUPABASE STORAGE'}
             </button>
           </form>
 
