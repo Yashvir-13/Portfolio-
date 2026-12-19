@@ -79,29 +79,9 @@ export default function PhotographyExperience({ photos = [], onInspectPhoto }) {
   const stageRef = useRef(null);
   const controlsRef = useRef(null);
   const statementRef = useRef(null);
-  const scrollStateRef = useRef({ progress: 0, velocity: 0, enter: 0, zoomIn: 0 });
+  const scrollStateRef = useRef({ progress: 0, velocity: 0, enter: 0.25, zoomIn: 0 });
   const prefersReducedMotion = usePrefersReducedMotion();
   const [inView, setInView] = useState(true);
-  const [shouldLoadCanvas, setShouldLoadCanvas] = useState(false);
-
-  // Three.js and its texture loader are a large below-the-fold cost. Import and
-  // initialize them only when this scroll chapter is approaching the viewport.
-  useEffect(() => {
-    const section = sectionRef.current;
-    if (!section || prefersReducedMotion || typeof IntersectionObserver !== 'function') return undefined;
-
-    const observer = new IntersectionObserver(
-      (entries) => {
-        if (entries[0]?.isIntersecting) {
-          setShouldLoadCanvas(true);
-          observer.disconnect();
-        }
-      },
-      { rootMargin: '600px 0px' }
-    );
-    observer.observe(section);
-    return () => observer.disconnect();
-  }, [prefersReducedMotion]);
 
   useEffect(() => {
     const section = sectionRef.current;
@@ -138,7 +118,9 @@ export default function PhotographyExperience({ photos = [], onInspectPhoto }) {
         onUpdate: (self) => {
           scrollStateRef.current.progress = self.progress;
           scrollStateRef.current.velocity = self.getVelocity();
-          scrollStateRef.current.enter = Math.min(1, self.progress / 0.22);
+          // Start ribbons already emerging as the sticky stage docks so the top of the
+          // section never renders as a solid black dead-zone.
+          scrollStateRef.current.enter = Math.min(1, 0.25 + self.progress / 0.2);
           scrollStateRef.current.zoomIn = Math.max(0, Math.min(1, (self.progress - 0.56) / 0.34));
         },
       });
@@ -229,18 +211,14 @@ export default function PhotographyExperience({ photos = [], onInspectPhoto }) {
       ) : (
         <div ref={stageRef} className={styles.stickyStage}>
           <div className={styles.canvasWrap}>
-            {shouldLoadCanvas ? (
-              <WebglBoundary fallback={fallbackView}>
-                <PhotographyRibbonsCanvas
-                  photos={photos}
-                  scrollRef={scrollStateRef}
-                  inView={inView}
-                  onSelectPhoto={(idx) => onInspectPhoto?.(idx, null)}
-                />
-              </WebglBoundary>
-            ) : (
-              <div className={styles.canvasLoading} aria-hidden="true" />
-            )}
+            <WebglBoundary fallback={fallbackView}>
+              <PhotographyRibbonsCanvas
+                photos={photos}
+                scrollRef={scrollStateRef}
+                inView={inView}
+                onSelectPhoto={(idx) => onInspectPhoto?.(idx, null)}
+              />
+            </WebglBoundary>
           </div>
 
           <div className={`${styles.vignette} ${styles.vignetteTop}`} aria-hidden="true" />

@@ -12,24 +12,29 @@ export default async function Home() {
   let notes = [];
   let notYet = [];
 
-  try {
-    const results = await Promise.all([
-      getPublishedContent('project', { limit: 25 }),
-      getPublishedContent('film', { limit: 1 }),
-      getPublishedContentMultiType(['poem', 'fragment', 'essay'], { limit: 5, includeBody: true }),
-      getPublishedContent('photograph', { limit: 6 }),
-      getPublishedContent('note', { limit: 2 }),
-      getPublishedContent('unfinished', { limit: 2 }),
-    ]);
-    projects = results[0] || [];
-    films = results[1] || [];
-    writings = results[2] || [];
-    photos = results[3] || [];
-    notes = results[4] || [];
-    notYet = results[5] || [];
-  } catch (err) {
-    console.warn('Database query fallback activated:', err?.message || err);
-  }
+  const results = await Promise.allSettled([
+    getPublishedContent('project', { limit: 25 }),
+    getPublishedContent('film', { limit: 1 }),
+    getPublishedContentMultiType(['poem', 'fragment', 'essay'], { limit: 5, includeBody: true }),
+    getPublishedContent('photograph', { limit: 6 }),
+    getPublishedContent('note', { limit: 2 }),
+    getPublishedContent('unfinished', { limit: 2 }),
+  ]);
+
+  const labels = ['projects', 'films', 'writings', 'photos', 'notes', 'notYet'];
+  const unpack = (idx) => {
+    const entry = results[idx];
+    if (entry.status === 'fulfilled') return entry.value || [];
+    console.warn(`Home ${labels[idx]} query fallback activated:`, entry.reason?.message || entry.reason);
+    return [];
+  };
+
+  projects = unpack(0);
+  films = unpack(1);
+  writings = unpack(2);
+  photos = unpack(3);
+  notes = unpack(4);
+  notYet = unpack(5);
 
   const {
     featuredProjects,

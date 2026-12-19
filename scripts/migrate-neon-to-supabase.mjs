@@ -24,8 +24,8 @@
  *   AWS_REGION                 Defaults to "us-east-2"
  */
 
-import postgres from 'postgres';
 import { S3Client, ListObjectsV2Command, GetObjectCommand } from '@aws-sdk/client-s3';
+import { createPgTaggedClient } from '../lib/db/index.js';
 import { getPublicStorageUrl, getSupabaseStorageConfig } from '../lib/supabaseStorage.js';
 
 const args = new Set(process.argv.slice(2));
@@ -45,8 +45,8 @@ if (neonUrl === supabaseUrl) {
   process.exit(1);
 }
 
-const neon = postgres(neonUrl, { max: 2, prepare: false, ssl: 'require', connect_timeout: 10 });
-const supa = postgres(supabaseUrl, { max: 2, prepare: false, ssl: 'require', connect_timeout: 10 });
+const neon = createPgTaggedClient(neonUrl);
+const supa = createPgTaggedClient(supabaseUrl);
 
 const MIME_BY_EXT = {
   jpg: 'image/jpeg',
