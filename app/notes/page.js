@@ -1,10 +1,28 @@
 import styles from './notes.module.css';
 import { getPublishedContent } from '@/lib/content.js';
 import DecodeText from '@/components/DecodeText';
+import ArchiveUnavailable from '@/components/ArchiveUnavailable';
 import NotesStream from '@/components/NotesStream';
 
 export default async function Notes() {
-  const rawNotes = await getPublishedContent('note');
+  let rawNotes = [];
+  let dbUnavailable = false;
+
+  try {
+    rawNotes = await getPublishedContent('note');
+  } catch (err) {
+    console.warn('Notes archive query fallback activated:', err?.message || err);
+    dbUnavailable = true;
+  }
+
+  if (dbUnavailable) {
+    return (
+      <ArchiveUnavailable
+        section="Notes"
+        message="The marginalia archive is temporarily quiet while the database reconnects."
+      />
+    );
+  }
   const notes = (rawNotes || []).map((note) => {
     const body = String(note.body || '').trim();
     const firstDot = body.indexOf('.');

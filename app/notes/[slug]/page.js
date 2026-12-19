@@ -1,10 +1,24 @@
 import styles from './note.module.css';
 import { getContentBySlug } from '@/lib/content.js';
 import { notFound } from 'next/navigation';
+import ArchiveUnavailable from '@/components/ArchiveUnavailable';
 
 export default async function NoteDetail({ params }) {
   const { slug } = await params;
-  const note = await getContentBySlug(slug, 'note');
+  let note = null;
+  try {
+    note = await getContentBySlug(slug, 'note');
+  } catch (err) {
+    console.warn('Note detail query fallback activated:', err?.message || err);
+    return (
+      <ArchiveUnavailable
+        section="Notes"
+        message="This note is temporarily quiet while the database reconnects."
+        backHref="/notes"
+        backLabel="Return to Notes"
+      />
+    );
+  }
 
   if (!note) {
     notFound();

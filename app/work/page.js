@@ -1,6 +1,7 @@
 import styles from './page.module.css';
 import { getPublishedContent } from '@/lib/content.js';
 import KineticLine from '@/components/KineticLine';
+import ArchiveUnavailable from '@/components/ArchiveUnavailable';
 import WorkArchive from '@/components/WorkArchive';
 
 export const metadata = {
@@ -10,7 +11,24 @@ export const metadata = {
 };
 
 export default async function Work() {
-  const rawProjects = await getPublishedContent('project');
+  let rawProjects = [];
+  let dbUnavailable = false;
+
+  try {
+    rawProjects = await getPublishedContent('project');
+  } catch (err) {
+    console.warn('Work archive query fallback activated:', err?.message || err);
+    dbUnavailable = true;
+  }
+
+  if (dbUnavailable) {
+    return (
+      <ArchiveUnavailable
+        section="Work"
+        message="The project archive is temporarily quiet while the database reconnects."
+      />
+    );
+  }
 
   const projects = rawProjects.map((project) => {
     const year = project.date ? String(new Date(project.date).getFullYear()) : '2026';

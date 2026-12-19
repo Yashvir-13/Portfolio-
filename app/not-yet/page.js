@@ -2,11 +2,29 @@ import styles from './notYet.module.css';
 import { getPublishedContent } from '@/lib/content.js';
 import DecodeText from '@/components/DecodeText';
 import KineticLine from '@/components/KineticLine';
+import ArchiveUnavailable from '@/components/ArchiveUnavailable';
 import SoftLaborFilter from '@/components/SoftLaborFilter';
 import softStyles from '@/components/SoftLabor.module.css';
 
 export default async function NotYet() {
-  const notYet = await getPublishedContent('unfinished');
+  let notYet = [];
+  let dbUnavailable = false;
+
+  try {
+    notYet = await getPublishedContent('unfinished');
+  } catch (err) {
+    console.warn('Not-yet archive query fallback activated:', err?.message || err);
+    dbUnavailable = true;
+  }
+
+  if (dbUnavailable) {
+    return (
+      <ArchiveUnavailable
+        section="Not Yet"
+        message="The workbench index is temporarily quiet while the database reconnects."
+      />
+    );
+  }
 
   const now = new Date();
   const timeString = `${now.getHours().toString().padStart(2, '0')}:${now

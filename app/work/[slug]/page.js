@@ -3,10 +3,17 @@ import { getContentBySlug, getPublishedContent } from '@/lib/content.js';
 import { notFound } from 'next/navigation';
 import Link from 'next/link';
 import ArchiveMedia from '@/components/ArchiveMedia';
+import ArchiveUnavailable from '@/components/ArchiveUnavailable';
 
 export async function generateMetadata({ params }) {
   const { slug } = await params;
-  const project = await getContentBySlug(slug, 'project');
+  let project = null;
+  try {
+    project = await getContentBySlug(slug, 'project');
+  } catch (err) {
+    console.warn('Project metadata query fallback activated:', err?.message || err);
+    return { title: 'Work / Living Archive' };
+  }
 
   if (!project) {
     return {
@@ -77,14 +84,32 @@ function FormattedText({ text }) {
 
 export default async function ProjectDetail({ params }) {
   const { slug } = await params;
-  const project = await getContentBySlug(slug, 'project');
+  let project = null;
+  try {
+    project = await getContentBySlug(slug, 'project');
+  } catch (err) {
+    console.warn('Project detail query fallback activated:', err?.message || err);
+    return (
+      <ArchiveUnavailable
+        section="Work"
+        message="This project dossier is temporarily quiet while the database reconnects."
+        backHref="/work"
+        backLabel="Return to Work"
+      />
+    );
+  }
 
   if (!project) {
     notFound();
   }
 
   // Fetch all projects to calculate next project link
-  const allProjects = await getPublishedContent('project');
+  let allProjects = [];
+  try {
+    allProjects = await getPublishedContent('project');
+  } catch (err) {
+    console.warn('Next-project query skipped:', err?.message || err);
+  }
   const currentIndex = allProjects.findIndex(p => p.slug === slug);
   const nextProject = currentIndex >= 0 && currentIndex < allProjects.length - 1 
     ? allProjects[currentIndex + 1] 

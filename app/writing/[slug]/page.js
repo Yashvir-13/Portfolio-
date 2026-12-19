@@ -2,10 +2,24 @@ import { ViewTransition } from 'react';
 import styles from './piece.module.css';
 import { getContentBySlug } from '@/lib/content.js';
 import { notFound } from 'next/navigation';
+import ArchiveUnavailable from '@/components/ArchiveUnavailable';
 
 export default async function WritingPiece({ params }) {
   const { slug } = await params;
-  const piece = await getContentBySlug(slug);
+  let piece = null;
+  try {
+    piece = await getContentBySlug(slug);
+  } catch (err) {
+    console.warn('Writing detail query fallback activated:', err?.message || err);
+    return (
+      <ArchiveUnavailable
+        section="Writing"
+        message="This manuscript is temporarily quiet while the database reconnects."
+        backHref="/writing"
+        backLabel="Return to Writing"
+      />
+    );
+  }
 
   if (!piece) {
     notFound();

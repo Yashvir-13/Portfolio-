@@ -1,5 +1,6 @@
 import styles from './films.module.css';
 import { getPublishedContent } from '@/lib/content.js';
+import ArchiveUnavailable from '@/components/ArchiveUnavailable';
 import FilmsArchive from '@/components/FilmsArchive';
 import KineticLine from '@/components/KineticLine';
 
@@ -15,7 +16,24 @@ function getThumbnail(url) {
 }
 
 export default async function Films() {
-  const rawFilms = await getPublishedContent('film');
+  let rawFilms = [];
+  let dbUnavailable = false;
+
+  try {
+    rawFilms = await getPublishedContent('film');
+  } catch (err) {
+    console.warn('Films archive query fallback activated:', err?.message || err);
+    dbUnavailable = true;
+  }
+
+  if (dbUnavailable) {
+    return (
+      <ArchiveUnavailable
+        section="Films"
+        message="The screening archive is temporarily quiet while the database reconnects."
+      />
+    );
+  }
   const films = rawFilms.map((film) => ({
     slug: film.slug,
     title: film.title,

@@ -1,9 +1,27 @@
 import styles from './photography.module.css';
 import { getPublishedContent } from '@/lib/content.js';
+import ArchiveUnavailable from '@/components/ArchiveUnavailable';
 import PhotographyGallery from '@/components/PhotographyGallery';
 
 export default async function Photography() {
-  const rawPhotography = await getPublishedContent('photograph');
+  let rawPhotography = [];
+  let dbUnavailable = false;
+
+  try {
+    rawPhotography = await getPublishedContent('photograph');
+  } catch (err) {
+    console.warn('Photography archive query fallback activated:', err?.message || err);
+    dbUnavailable = true;
+  }
+
+  if (dbUnavailable) {
+    return (
+      <ArchiveUnavailable
+        section="Photography"
+        message="The contact sheets are temporarily quiet while the database reconnects."
+      />
+    );
+  }
   const photos = rawPhotography.map((photo) => ({
     id: photo.id,
     title: photo.title || 'Archive photograph',

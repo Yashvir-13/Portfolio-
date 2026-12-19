@@ -2,10 +2,24 @@ import styles from './film.module.css';
 import { getContentBySlug } from '@/lib/content.js';
 import { notFound } from 'next/navigation';
 import ArchiveMedia from '@/components/ArchiveMedia';
+import ArchiveUnavailable from '@/components/ArchiveUnavailable';
 
 export default async function FilmDetail({ params }) {
   const { slug } = await params;
-  const film = await getContentBySlug(slug, 'film');
+  let film = null;
+  try {
+    film = await getContentBySlug(slug, 'film');
+  } catch (err) {
+    console.warn('Film detail query fallback activated:', err?.message || err);
+    return (
+      <ArchiveUnavailable
+        section="Films"
+        message="This screening is temporarily quiet while the database reconnects."
+        backHref="/films"
+        backLabel="Return to Films"
+      />
+    );
+  }
 
   if (!film) {
     notFound();
